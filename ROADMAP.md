@@ -42,6 +42,14 @@ A possible middle path being considered: keep the current organizer-submission t
 ## Security hardening status
 Full status lives in SECURITY.md. Summary: steps 1–9 of the original hardening pass are complete (HTTPS/HSTS, secrets management, frontend-level auth gating, frontend-level admin gating, input validation, error exposure, MongoDB network restriction, CORS, security headers). Rate limiting (step 10) is next. Bot/automation abuse protection, direct API-level authorization testing, admin token storage hardening, and database backups are identified gaps not yet scheduled — see SECURITY.md for detail.
 
+## Security review draft (24 December 2026)
+
+Image Finder now connects to a validated public address per request and redirect,
+with standard HTTP/HTTPS ports only. The preview tests look for a private fixture
+marker in both success and fallback responses. Local regression tests use mocked
+network connections. GitHub CodeQL confirmation and staging checks remain pending.
+The encrypted backup changes are tracked separately in PR #37.
+
 ## Draft encrypted database backups (24 December 2026)
 
 The optional backup route and matching Google Apps Script are under review.

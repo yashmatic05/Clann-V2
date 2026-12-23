@@ -16,7 +16,9 @@ dedup / 401 without an admin token / 422 for a malformed body / always-200
 suggestion outcomes / and that the endpoint is suggestion-only (no DB write).
 """
 
+import asyncio
 import ipaddress
+import ssl
 import os
 import socket
 import sys
@@ -33,6 +35,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+import httpcore
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -82,9 +85,15 @@ class FakeHttp:
     def __init__(self, routes):
         self.routes = routes
         self.seen = []
+        self.cookies = httpx.Cookies()
 
     def stream(self, method, url, headers=None, **kwargs):
         assert method == "GET"
+        # Verify the numeric connection target before mapping the logical
+        # host back to the route table used by these offline tests.
+        assert url.host == PUBLIC_IP
+        assert kwargs["extensions"]["sni_hostname"] == headers["Host"]
+        url = str(url.copy_with(host=headers["Host"]))
         self.seen.append(url)
         route = self.routes.get(url)
         if route is None:
@@ -541,7 +550,10 @@ def test_client_timeouts_are_page_8s_and_image_5s(client, admin_headers, net, mo
     page_timeout, image_timeout = kwargs_seen[0]["timeout"], kwargs_seen[1]["timeout"]
     assert (page_timeout.connect, page_timeout.read) == (8.0, 8.0)
     assert (image_timeout.connect, image_timeout.read) == (5.0, 5.0)
-    assert kwargs_seen[0]["follow_redirects"] is False  # redirects are manual
+    for options in kwargs_seen:
+        assert options["follow_redirects"] is False
+        assert options["trust_env"] is False
+        assert options["limits"].max_keepalive_connections == 0
 
 
 # ---------------------------------------------------------------------------
@@ -593,3 +605,74 @@ def test_page_body_is_capped_at_1_5mb(client, admin_headers, net):
     net.install({PAGE: FakeResp(body=big), poster: image_ok(poster)})
     out = post_lookup(client, admin_headers, PAGE).json()
     assert out["image_url"] == poster  # meta tag at the start is still found in a truncated read
+
+
+@pytest.mark.parametrize("url", [
+    "https://events.example.com:8443/",
+    "https://user@events.example.com/",
+    "https://events.example.com:0/",
+    "https://events.example.com\\path",
+    "https://events.example.com/a\nb",
+    "https://[::ffff:127.0.0.1]/",
+    "http://100.64.0.1/",
+])
+def test_disallowed_destinations_never_fetched(client, admin_headers, net, url):
+    fake = net.install({})
+    assert post_lookup(client, admin_headers, url).json()["reason"] == "blocked_url"
+    assert fake.seen == []
+
+
+@pytest.mark.parametrize("ip", [PUBLIC_IP, "2606:4700:4700::1111"])
+def test_real_http_stack_pins_each_hop(monkeypatch, ip):
+    """Exercise HTTPX and HTTPCore down to the socket boundary, entirely offline."""
+    dns, connections, names, writes = [], [], [], []
+
+    def resolve(host, port, *_args):
+        dns.append(host)
+        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        return [(family, socket.SOCK_STREAM, 6, "", (ip, port))]
+
+    responses = [
+        b"HTTP/1.1 302 Found\r\nLocation: https://cdn.example.com/img?q=a%2Fb\r\n"
+        b"Set-Cookie: tracking=1; Path=/\r\nContent-Length: 0\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: 0\r\n\r\n",
+    ]
+
+    class Stream:
+        async def start_tls(self, ssl_context, server_hostname, **kwargs):
+            assert ssl_context.check_hostname and ssl_context.verify_mode == ssl.CERT_REQUIRED
+            names.append(server_hostname)
+            return self
+
+        async def write(self, buffer, **kwargs):
+            writes.append(buffer)
+
+        async def read(self, *args, **kwargs):
+            return responses.pop(0)
+
+        async def aclose(self):
+            pass
+
+        def get_extra_info(self, name):
+            return None
+
+    async def connect(self, host, port, **kwargs):
+        connections.append((host, port))
+        return Stream()
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(httpcore.AnyIOBackend, "connect_tcp", connect)
+
+    async def run():
+        async with httpx.AsyncClient(trust_env=False, limits=httpx.Limits(max_keepalive_connections=0)) as http:
+            return await app_module._image_lookup_get(http, PAGE, want="image")
+
+    result = asyncio.run(run())
+    assert result["ok"] and result["final_url"] == "https://cdn.example.com/img?q=a%2Fb"
+    assert dns == names == ["events.example.com", "cdn.example.com"]
+    assert connections == [(ip, 443), (ip, 443)]
+    wire = b"".join(writes)
+    assert b"Host: events.example.com\r\n" in wire
+    assert b"Host: cdn.example.com\r\n" in wire
+    assert b"GET /img?q=a%2Fb HTTP/1.1" in wire
+    assert b"cookie:" not in wire.lower()

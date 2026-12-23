@@ -18,7 +18,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EDGE_SRC = readFileSync(path.join(root, "frontend/netlify/edge-functions/event-preview.js"), "utf8");
 const INDEX_HTML = readFileSync(path.join(root, "frontend/public/index.html"), "utf8");
 
-const BACKEND = "https://api.clann-test.internal"; // test-only backend host (must never leak into HTML)
+// Put a unique marker in the mock hostname. Detect disclosure anywhere in
+// rendered HTML, including plain text and URLs with an omitted scheme.
+const BACKEND_MARKER = "clannprivatepreviewfixture";
+const BACKEND = "https://" + BACKEND_MARKER + ".invalid";
+
+function exposesBackend(html) {
+  return html.toLowerCase().includes(BACKEND_MARKER);
+}
 const SITE = "https://clann.netlify.app";
 const LOGO = `${SITE}/brand/clann-logo.png`;
 const SITE_NAME = "Clann — Explore More. Upskill More.";
@@ -217,7 +224,7 @@ function assertEventSuccess(html, res, { title, image, desc, eventId }) {
 
   // Security: no backend/env/private leaks
   // (MongoDB-style "_id" field only — posthog's "get_distinct_id" identifier is legitimate)
-  check("backend URL not leaked", !html.includes(BACKEND));
+  check("backend URL not leaked", !exposesBackend(html));
   check("no _id leaked", !html.includes('"_id"'));
   check("no env var names leaked", !html.includes("CLANN_BACKEND_URL"));
 }
@@ -233,7 +240,7 @@ function assertGenericFallback(html, res, { eventId }) {
   check("fallback desc = brand desc", extractMetaContent(html, "name", "description") === BRAND_DESC);
   check("fallback React root preserved", html.includes('<div id="root"></div>'));
   check("fallback no 'A product of emergent.sh'", !html.includes("A product of emergent.sh"));
-  check("fallback backend URL not leaked", !html.includes(BACKEND));
+  check("fallback backend URL not leaked", !exposesBackend(html));
   check("fallback exactly one og:image", countOccurrences(html, 'property="og:image"') === 1);
   check("fallback exactly one meta description", countOccurrences(html, 'name="description"') === 1);
 }
@@ -242,6 +249,13 @@ async function suite(name, fn) {
   console.log(`\n=== ${name} ===`);
   await fn();
 }
+
+await suite("Backend disclosure guard", async () => {
+  check("detects the full backend URL", exposesBackend(BACKEND + "/api/events/test"));
+  check("detects a bare hostname", exposesBackend(new URL(BACKEND).hostname.toUpperCase()));
+  check("detects an encoded URL", exposesBackend(encodeURIComponent(BACKEND)));
+  check("allows the public site", !exposesBackend(SITE));
+});
 
 // 1. Real event with Cloudinary banner image
 await suite("Real event evt_3e09f460d0 (Cloudinary image)", async () => {

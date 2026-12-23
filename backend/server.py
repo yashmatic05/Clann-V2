@@ -9,8 +9,6 @@ import json
 import asyncio
 import secrets
 import time
-import socket
-import ipaddress
 import string
 import logging
 import uuid
@@ -24,6 +22,8 @@ from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
+
+from image_destination import resolve_destination
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -691,59 +691,6 @@ def _image_lookup_host_gated(hostname: str) -> bool:
     )
 
 
-def _image_lookup_blocked_ip(ip_str: str) -> bool:
-    """SSRF guard: True when an address must never be fetched from. Covers
-    loopback, private (incl. 10/8 and 192.168/16), link-local (incl. the cloud
-    metadata IP 169.254.169.254), multicast, reserved and unspecified ranges
-    for IPv4 and IPv6; also unwraps v4-mapped and 6to4 IPv6 addresses."""
-    try:
-        ip = ipaddress.ip_address(ip_str)
-    except ValueError:
-        return True  # unparseable -> treat as blocked
-    if isinstance(ip, ipaddress.IPv6Address):
-        mapped = getattr(ip, "ipv4_mapped", None)
-        if mapped is not None:
-            return _image_lookup_blocked_ip(str(mapped))
-        sixtofour = getattr(ip, "sixtofour", None)
-        if sixtofour is not None:
-            return _image_lookup_blocked_ip(str(sixtofour))
-    return bool(
-        ip.is_private
-        or ip.is_loopback
-        or ip.is_link_local
-        or ip.is_multicast
-        or ip.is_reserved
-        or ip.is_unspecified
-    )
-
-
-async def _image_lookup_host_is_public(hostname: str, port: int):
-    """Resolve the hostname and require EVERY returned address to be public.
-
-    Returns (ok, reason). Known limitation: httpx performs its own resolution
-    when it connects, so the validated IP cannot be pinned to the actual
-    socket — a DNS-rebinding race is theoretically possible. This endpoint is
-    admin-only, which is why that residual risk is accepted and documented.
-    """
-    try:
-        infos = await asyncio.to_thread(
-            socket.getaddrinfo, hostname, port, 0, socket.SOCK_STREAM
-        )
-    except (socket.gaierror, UnicodeError, OverflowError, OSError):
-        return False, "unreachable"
-    checked = set()
-    for info in infos:
-        ip_str = str(info[4][0]).split("%", 1)[0]
-        if ip_str in checked:
-            continue
-        checked.add(ip_str)
-        if _image_lookup_blocked_ip(ip_str):
-            return False, "blocked_url"
-    if not checked:
-        return False, "unreachable"
-    return True, None
-
-
 async def _image_lookup_get(client, url: str, *, want: str) -> dict:
     """GET with redirects followed MANUALLY (max 3 hops), re-validating the
     scheme and the SSRF rules at every hop. `want` is "html" (read at most
@@ -754,23 +701,20 @@ async def _image_lookup_get(client, url: str, *, want: str) -> dict:
     """
     current = (url or "").strip()
     for hop in range(IMAGE_LOOKUP_MAX_HOPS + 1):
-        try:
-            parts = urlsplit(current)
-            scheme = (parts.scheme or "").lower()
-            hostname = parts.hostname
-            port = parts.port or (443 if scheme == "https" else 80)
-        except ValueError:
-            return {"ok": False, "final_url": current, "reason": "blocked_url", "body": None}
-        if scheme not in ("http", "https") or not hostname:
-            return {"ok": False, "final_url": current, "reason": "blocked_url", "body": None}
-        ok, reason = await _image_lookup_host_is_public(hostname, port)
-        if not ok:
+        destination, reason = await resolve_destination(current)
+        if destination is None:
             return {"ok": False, "final_url": current, "reason": reason, "body": None}
-        headers = {"User-Agent": IMAGE_LOOKUP_UA}
+        headers = {"User-Agent": IMAGE_LOOKUP_UA, "Host": destination.host_header}
         if want == "html":
             headers["Accept"] = "text/html"
         try:
-            async with client.stream("GET", current, headers=headers) as resp:
+            # Different origins may share one numeric IP. Never forward cookies
+            # from a prior response or reuse its TLS connection.
+            client.cookies.clear()
+            async with client.stream(
+                "GET", destination.url, headers=headers,
+                extensions={"sni_hostname": destination.tls_name},
+            ) as resp:
                 status = resp.status_code
                 ctype = str(resp.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
                 if status in (301, 302, 303, 307, 308):
@@ -799,7 +743,9 @@ async def _image_lookup_get(client, url: str, *, want: str) -> dict:
                 return {"ok": True, "final_url": current, "reason": None, "body": body}
         except httpx.TimeoutException:
             return {"ok": False, "final_url": current, "reason": "timeout", "body": None}
-        except (httpx.HTTPError, OSError, UnicodeError):
+        except (httpx.InvalidURL, ValueError):
+            return {"ok": False, "final_url": current, "reason": "blocked_url", "body": None}
+        except (httpx.HTTPError, OSError):
             return {"ok": False, "final_url": current, "reason": "unreachable", "body": None}
     return {"ok": False, "final_url": current, "reason": "http_error", "body": None}
 
@@ -1088,10 +1034,12 @@ async def admin_fetch_image(payload: ImageLookupRequest, _=Depends(require_admin
     try:
         async with httpx.AsyncClient(
             timeout=httpx.Timeout(IMAGE_LOOKUP_PAGE_TIMEOUT),
-            follow_redirects=False,
+            follow_redirects=False, trust_env=False,
+            limits=httpx.Limits(max_keepalive_connections=0),
         ) as page_client, httpx.AsyncClient(
             timeout=httpx.Timeout(IMAGE_LOOKUP_IMAGE_TIMEOUT),
-            follow_redirects=False,
+            follow_redirects=False, trust_env=False,
+            limits=httpx.Limits(max_keepalive_connections=0),
         ) as image_client:
             page = await _image_lookup_get(page_client, url, want="html")
             if not page["ok"]:
