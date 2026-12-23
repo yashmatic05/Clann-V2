@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
+from urllib.parse import urlunsplit
 
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
@@ -20,6 +21,13 @@ from bson.decimal128 import Decimal128
 from backup import PATH, claim, envelope
 from backup_recover import restore_empty
 from backup_local import disposable
+
+
+def synthetic_uri(user):
+    # Validate the actual URI shape with throwaway values. The patched client
+    # below always connects to the disposable loopback replica set.
+    authority = f"{user}:{secrets.token_urlsafe(24)}@example.mongodb.net"
+    return urlunsplit(("mongodb+srv", authority, "/", "", ""))
 
 
 async def check_clock(uri):
@@ -80,8 +88,9 @@ def main():
             source = {name: list(db[name].find().sort("_id"))
                       for name in ("users", "events", "saved_events", "empty")}
             env = dict(CLANN_BACKUP_PUBLIC_KEY=public, DB_NAME=db.name,
-                       MONGO_URL="mongodb+srv://app:fixture@example.mongodb.net/",
-                       CLANN_BACKUP_URI="mongodb+srv://clann_backup:fixture@example.mongodb.net/")
+                       MONGO_URL=synthetic_uri("app"),
+                       CLANN_BACKUP_URI=synthetic_uri("clann_backup"))
+
             def local(target, **options):
                 assert target == env["CLANN_BACKUP_URI"] and options["tls"]
                 from pymongo import MongoClient

@@ -2,9 +2,11 @@
 from pathlib import Path
 import hashlib
 import hmac
+import secrets
 import sys
 import time
 from unittest.mock import AsyncMock, Mock
+from urllib.parse import urlunsplit
 
 from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
@@ -56,21 +58,31 @@ def test_backup_boundary(monkeypatch):
         assert response.status_code == 503 and "private fixture" not in response.text
 
 
-@pytest.mark.parametrize("uri", [
-    "mongodb+srv://clann_backend:dummy@demo.mongodb.net/",
-    "mongodb+srv://clann_backup:dummy@other.mongodb.net/",
-    "mongodb+srv://clann_backup:dummy@demo.mongodb.net/other",
-    "mongodb+srv://clann_backup:dummy@demo.mongodb.net/?tls=false",
-    "mongodb+srv://clann_backup:dummy@demo.mongodb.net/?authSource=other",
-    "mongodb://clann_backup:dummy@demo.mongodb.net/",
+def synthetic_uri(*, user="clann_backup", host="demo.mongodb.net", path="/",
+                  query="", scheme="mongodb+srv"):
+    # Parser inputs only. Each identity gets a fresh, unprovisioned value.
+    authority = f"{user}:{secrets.token_urlsafe(24)}@{host}"
+    return urlunsplit((scheme, authority, path, query, ""))
+
+
+def reader_env(uri):
+    return dict(CLANN_BACKUP_URI=uri, DB_NAME="test_database",
+                MONGO_URL=synthetic_uri(user="clann_backend"))
+
+
+@pytest.mark.parametrize("change", [
+    {"user": "clann_backend"},
+    {"host": "other.mongodb.net"},
+    {"path": "/other"},
+    {"query": "tls=false"},
+    {"query": "authSource=other"},
+    {"scheme": "mongodb"},
 ])
-def test_reader_scope(uri):
+def test_reader_scope(change):
     with pytest.raises(ValueError):
-        backup.reader_uri(dict(CLANN_BACKUP_URI=uri, DB_NAME="test_database",
-                               MONGO_URL="mongodb+srv://clann_backend:dummy@demo.mongodb.net/"))
+        backup.reader_uri(reader_env(synthetic_uri(**change)))
 
 
 def test_accept_same_cluster_reader():
-    uri = "mongodb+srv://clann_backup:dummy@demo.mongodb.net/?retryWrites=true&w=majority"
-    assert backup.reader_uri(dict(CLANN_BACKUP_URI=uri, DB_NAME="test_database",
-                                  MONGO_URL="mongodb+srv://clann_backend:dummy@demo.mongodb.net/")) == uri
+    uri = synthetic_uri(query="retryWrites=true&w=majority")
+    assert backup.reader_uri(reader_env(uri)) == uri
