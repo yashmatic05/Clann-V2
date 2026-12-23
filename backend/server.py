@@ -1826,6 +1826,11 @@ async def root():
 async def health():
     return {"status": "ok"}
 
+# Keep backups and their dependencies opt-in on existing deployments.
+if os.getenv("CLANN_BACKUP_ENABLED") == "1":
+    from backup import install as install_backup
+    install_backup(api_router, db)
+
 # Include router
 app.include_router(api_router)
 

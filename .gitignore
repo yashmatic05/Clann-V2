@@ -89,3 +89,9 @@ credentials.json
 .credentials
 frontend/node_modules/.cache/default-development/0.pack
 archive.zip
+
+# Keep offline backup material out of Git
+*.jwe
+*.pem
+*.bson
+*.bson.gz

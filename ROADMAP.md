@@ -41,3 +41,11 @@ A possible middle path being considered: keep the current organizer-submission t
 
 ## Security hardening status
 Full status lives in SECURITY.md. Summary: steps 1–9 of the original hardening pass are complete (HTTPS/HSTS, secrets management, frontend-level auth gating, frontend-level admin gating, input validation, error exposure, MongoDB network restriction, CORS, security headers). Rate limiting (step 10) is next. Bot/automation abuse protection, direct API-level authorization testing, admin token storage hardening, and database backups are identified gaps not yet scheduled — see SECURITY.md for detail.
+
+## Draft encrypted database backups (24 December 2026)
+
+The optional backup route and matching Google Apps Script are under review.
+They are disabled by default. A local synthetic restore and simulated scheduling
+checks passed. Before activation, verify the Render runtime, Atlas reader grants,
+snapshot support, private Drive upload, failure notifications and an isolated
+restore from a downloaded archive. See [the runbook](ops/drive-backup/README.md).
