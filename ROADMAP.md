@@ -49,3 +49,11 @@ with standard HTTP/HTTPS ports only. The preview tests look for a private fixtur
 marker in both success and fallback responses. Local regression tests use mocked
 network connections. GitHub CodeQL confirmation and staging checks remain pending.
 The encrypted backup changes are tracked separately in PR #37.
+
+## Draft encrypted database backups (24 December 2026)
+
+The optional backup route and matching Google Apps Script are under review.
+They are disabled by default. A local synthetic restore and simulated scheduling
+checks passed. Before activation, verify the Render runtime, Atlas reader grants,
+snapshot support, private Drive upload, failure notifications and an isolated
+restore from a downloaded archive. See [the runbook](ops/drive-backup/README.md).
