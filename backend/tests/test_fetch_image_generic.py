@@ -74,9 +74,15 @@ class FakeHttp:
     def __init__(self, routes):
         self.routes = routes
         self.seen = []
+        self.cookies = httpx.Cookies()
 
     def stream(self, method, url, headers=None, **kwargs):
         assert method == "GET"
+        # Verify the numeric connection target before mapping the logical
+        # host back to the route table used by these offline tests.
+        assert url.host == PUBLIC_IP
+        assert kwargs["extensions"]["sni_hostname"] == headers["Host"]
+        url = str(url.copy_with(host=headers["Host"]))
         self.seen.append(url)
         route = self.routes.get(url)
         if route is None:
