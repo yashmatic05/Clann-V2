@@ -82,7 +82,7 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
         setSaved(true); toast.success("Saved!");
       }
     } catch (err) {
-      console.error("[event-card] save toggle failed", err);
+      console.error("[event-card] save toggle failed");
       toast.error("Something went wrong");
     }
   };
@@ -106,7 +106,7 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
     if (!user) { toast.error("Sign up to register for events"); navigate("/auth"); return; }
     if (!hasRegLink) return;
     try { await api.post(`/events/${event.event_id}/register`); }
-    catch (err) { console.error("[event-card] register track failed", err); }
+    catch (err) { console.error("[event-card] register track failed"); }
     window.open(event.external_link, "_blank", "noopener,noreferrer");
   };
 

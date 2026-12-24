@@ -600,7 +600,7 @@ const AdminPanel = () => {
             duplicate_count++;
             continue;
           }
-          console.error("[admin] bulk row failed", err, raw);
+          console.error("[admin] bulk row failed");
           failed++;
         }
       }
@@ -611,7 +611,7 @@ const AdminPanel = () => {
       if (failed > 0) toast.error(`${failed} row${failed > 1 ? "s" : ""} could not be imported`);
       loadData();
     } catch (err) {
-      console.error("[admin] bulk upload failed", err);
+      console.error("[admin] bulk upload failed");
       toast.error("Could not read that file");
     }
     setUploading(false);
@@ -663,7 +663,7 @@ const AdminPanel = () => {
       XLSX.writeFile(wb, filename);
       toast.success(`${allEvents.length} events exported successfully`);
     } catch (err) {
-      console.error("[admin] export excel failed", err);
+      console.error("[admin] export excel failed");
       if (err.response?.status === 401) toast.error("Admin authentication required");
       else toast.error("Failed to export events. Please try again.");
     } finally {
@@ -689,7 +689,7 @@ const AdminPanel = () => {
       triggerDownload(blob, filename);
       toast.success(`${allEvents.length} events exported successfully`);
     } catch (err) {
-      console.error("[admin] export csv failed", err);
+      console.error("[admin] export csv failed");
       if (err.response?.status === 401) toast.error("Admin authentication required");
       else toast.error("Failed to export events. Please try again.");
     } finally {

@@ -24,7 +24,7 @@ const Saved = () => {
         const { data } = await api.get("/saved");
         setEvents(data);
       } catch (err) {
-        console.error("[saved] load failed", err);
+        console.error("[saved] load failed");
       }
       setReady(true);
     })();

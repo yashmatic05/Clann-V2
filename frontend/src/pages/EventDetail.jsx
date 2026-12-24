@@ -111,7 +111,7 @@ const EventDetail = () => {
         const { data: all } = await api.get("/events");
         setRelated(all.filter((e) => e.event_id !== id).slice(0, 10));
       } catch (err) {
-        console.error("[event-detail] load failed", err);
+        console.error("[event-detail] load failed");
         toast.error("Event not found");
         navigate("/");
       }
@@ -126,13 +126,13 @@ const EventDetail = () => {
         const { data: sv } = await api.get("/saved");
         setSaved(sv.some((e) => e.event_id === id));
       } catch (err) {
-        console.error("[event-detail] load saved failed", err);
+        console.error("[event-detail] load saved failed");
       }
       try {
         const { data: prefs } = await api.get("/reminder-prefs");
         setRemindOn(prefs.includes(id));
       } catch (err) {
-        console.error("[event-detail] load reminder prefs failed", err);
+        console.error("[event-detail] load reminder prefs failed");
       }
     })();
   }, [user, id]);
@@ -197,7 +197,7 @@ const EventDetail = () => {
     if (!user) { toast.error("Sign up to register for events"); navigate("/auth"); return; }
     if (!hasRegLink) return;
     try { await api.post(`/events/${id}/register`); }
-    catch (err) { console.error("[event-detail] register track failed", err); }
+    catch (err) { console.error("[event-detail] register track failed"); }
     window.open(event.external_link, "_blank", "noopener,noreferrer");
   };
 

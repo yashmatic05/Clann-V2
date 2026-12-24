@@ -98,7 +98,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
         toast.success("Saved!");
       }
     } catch (err) {
-      console.error("[compact-card] save toggle failed", err);
+      console.error("[compact-card] save toggle failed");
       toast.error("Something went wrong");
     }
   };
@@ -117,7 +117,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
     try {
       await api.post(`/events/${event.event_id}/register`);
     } catch (err) {
-      console.error("[compact-card] register track failed", err);
+      console.error("[compact-card] register track failed");
     }
     window.open(event.external_link, "_blank", "noopener,noreferrer");
   };

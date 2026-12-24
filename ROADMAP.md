@@ -87,3 +87,17 @@ handling. The deploy preview is not a trusted production authentication origin;
 keep the existing CORS allowlist in place. Live-account verification requires
 an owner-approved trusted environment; use isolated fixture-based regression
 checks before release rather than exposing production credentials to a preview.
+
+## Draft reliability and crash protection (24 December 2026)
+
+After PR #40, the owner confirmed Google login, saving/unsaving and admin
+login work in production. This follow-up adds an app-level React error
+boundary, fixed-code first-party crash reporting to Render, and redacted
+frontend and backend runtime diagnostics. Reports are best-effort and
+untrusted: no stack, URL, user identifier, body content or credentials are
+collected by the new reporter; valid origin and a 128-byte body cap, fixed
+code allowlist and process-local 30-attempt/minute cap constrain abuse.
+No analytics vendor, database, or paid service is added. Backend validation
+responses retain status 422 and detail-list shape but no longer echo inputs.
+See ops/reliability.md for monitoring and limitations; deployment and
+production smoke testing await owner review.

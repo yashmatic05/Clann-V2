@@ -33,7 +33,7 @@ const Home = () => {
       try {
         const { data } = await api.get("/events");
         setBannerPool(data.filter((e) => !e.is_government));
-      } catch (err) { console.error("[home] load banner pool failed", err); }
+      } catch (err) { console.error("[home] load banner pool failed"); }
     })();
   }, []);
 
@@ -42,7 +42,7 @@ const Home = () => {
       try {
         const { data } = await api.get("/events", { params: { is_government: true } });
         setGovEvents(data);
-      } catch (err) { console.error("[home] load government failed", err); }
+      } catch (err) { console.error("[home] load government failed"); }
     })();
   }, []);
 
@@ -52,7 +52,7 @@ const Home = () => {
       try {
         const { data } = await api.get("/saved");
         setSavedIds(new Set(data.map((e) => e.event_id)));
-      } catch (err) { console.error("[home] load saved failed", err); }
+      } catch (err) { console.error("[home] load saved failed"); }
     })();
   }, [user]);
 
@@ -65,7 +65,7 @@ const Home = () => {
       try {
         const { data } = await api.get("/events", { params });
         setEvents(data.filter((e) => !e.is_government));
-      } catch (err) { console.error("[home] load events failed", err); }
+      } catch (err) { console.error("[home] load events failed"); }
       setLoading(false);
     })();
   }, [category]);
