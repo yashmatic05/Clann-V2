@@ -1,5 +1,7 @@
 """Small, opt-in encrypted logical exports. No client-supplied database or key."""
 import base64
+import binascii
+from enum import Enum
 import gzip
 import hashlib
 import hmac
@@ -26,6 +28,28 @@ SKIP = {"user_sessions", "_clann_backup_clock"}
 LOG = logging.getLogger("clann.audit")
 
 
+class BackupReason(Enum):
+    INVALID_PUBLIC_KEY = "INVALID_PUBLIC_KEY"
+    INVALID_DATABASE_NAME = "INVALID_DATABASE_NAME"
+    INVALID_APP_URI = "INVALID_APP_URI"
+    INVALID_READER_URI = "INVALID_READER_URI"
+    READER_HOST_MISMATCH = "READER_HOST_MISMATCH"
+    INVALID_READER_IDENTITY = "INVALID_READER_IDENTITY"
+    INVALID_READER_DATABASE = "INVALID_READER_DATABASE"
+    INVALID_READER_OPTION = "INVALID_READER_OPTION"
+    UNSUPPORTED_COLLECTION = "UNSUPPORTED_COLLECTION"
+    UNSUPPORTED_INDEX = "UNSUPPORTED_INDEX"
+    UNEXPECTED_DATABASE = "UNEXPECTED_DATABASE"
+    RAW_SIZE_LIMIT = "RAW_SIZE_LIMIT"
+    ENCRYPTED_SIZE_LIMIT = "ENCRYPTED_SIZE_LIMIT"
+
+
+class BackupValidationError(ValueError):
+    def __init__(self, reason: BackupReason):
+        self.reason = reason
+        super().__init__(reason.value)
+
+
 def envelope(mode, data, key_path=None, **variables):
     node = shutil.which("node")
     if not node:
@@ -47,18 +71,18 @@ def catalogue(db):
         if name in SKIP or name.startswith("system."):
             continue
         if row["type"] != "collection" or row.get("options"):
-            raise ValueError("Unsupported collection configuration")
+            raise BackupValidationError(BackupReason.UNSUPPORTED_COLLECTION)
         indexes = []
         for spec in db[name].list_indexes():
             if spec["name"] == "_id_":
                 continue
             if set(spec) - {"v", "ns", "key", "name", "unique", "sparse", "expireAfterSeconds",
                             "partialFilterExpression", "background"}:
-                raise ValueError("Unsupported index")
+                raise BackupValidationError(BackupReason.UNSUPPORTED_INDEX)
             indexes.append({k: v for k, v in spec.items() if k not in ("v", "ns", "background")})
         result[name] = {"indexes": indexes, "id": row["info"]["uuid"]}
     if not {"events", "users"} <= result.keys():
-        raise ValueError("Unexpected CLANN database")
+        raise BackupValidationError(BackupReason.UNEXPECTED_DATABASE)
     return result
 
 
@@ -75,7 +99,7 @@ def snapshot(db):
             with collection.find({}, session=session, batch_size=100) as cursor:
                 for row in cursor:
                     if len(body) + len(row.raw) > MAX_RAW:
-                        raise ValueError("Backup size limit")
+                        raise BackupValidationError(BackupReason.RAW_SIZE_LIMIT)
                     body.extend(row.raw)
                     count += 1
             records.append({"name": name, "count": count, "indexes": before[name]["indexes"]})
@@ -84,11 +108,21 @@ def snapshot(db):
     meta = BSON.encode({"version": 1, "database": db.name, "collections": records,
                         "created": int(time.time())})
     if len(meta) + len(body) > MAX_RAW:
-        raise ValueError("Backup size limit")
+        raise BackupValidationError(BackupReason.RAW_SIZE_LIMIT)
     return gzip.compress(meta + body, compresslevel=5)
 
 
 def reader_uri(env):
+    try:
+        return _reader_uri(env)
+    except BackupValidationError:
+        raise
+    except ValueError:
+        # Standard-library URI parsing exceptions can contain input values.
+        raise BackupValidationError(BackupReason.INVALID_READER_URI) from None
+
+
+def _reader_uri(env):
     # Pin the backup connection to the application's existing Atlas deployment.
     # Validate before any DNS or MongoDB operation. Never fall back to app credentials.
     app = urlsplit(env["MONGO_URL"])
@@ -96,33 +130,41 @@ def reader_uri(env):
     reader = urlsplit(uri)
     name = env["DB_NAME"]
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,63}", name) or name.lower() in {"admin", "config", "local"}:
-        raise ValueError("Expected application database")
+        raise BackupValidationError(BackupReason.INVALID_DATABASE_NAME)
     if (app.scheme != "mongodb+srv" or not app.hostname or not app.username
-            or not re.fullmatch(r"[a-z0-9.-]+\.mongodb\.net", app.hostname)
-            or reader.scheme != app.scheme or reader.hostname != app.hostname
-            or reader.port is not None or not reader.password or reader.fragment
-            or reader.path not in ("", "/", "/" + name)
-            or reader.username != "clann_backup" or unquote(app.username) == reader.username
+            or not re.fullmatch(r"[a-z0-9.-]+\.mongodb\.net", app.hostname)):
+        raise BackupValidationError(BackupReason.INVALID_APP_URI)
+    if reader.scheme != app.scheme or reader.hostname != app.hostname:
+        raise BackupValidationError(BackupReason.READER_HOST_MISMATCH)
+    if (reader.port is not None or reader.fragment
             or "\\" in uri or any(ord(c) <= 32 or ord(c) == 127 for c in uri)):
-        raise ValueError("Separate Atlas backup identity required")
+        raise BackupValidationError(BackupReason.INVALID_READER_URI)
+    if not reader.password or reader.username != "clann_backup" or unquote(app.username) == reader.username:
+        raise BackupValidationError(BackupReason.INVALID_READER_IDENTITY)
+    if reader.path not in ("", "/", "/" + name):
+        raise BackupValidationError(BackupReason.INVALID_READER_DATABASE)
     allowed = {"retrywrites", "w", "appname", "authsource"}
     for key, value in parse_qsl(reader.query, strict_parsing=True, keep_blank_values=True):
         if key.lower() not in allowed or (key.lower() == "authsource" and value != "admin"):
-            raise ValueError("Unsupported backup connection option")
+            raise BackupValidationError(BackupReason.INVALID_READER_OPTION)
     return uri
 
 
 def export(env):
     public = env["CLANN_BACKUP_PUBLIC_KEY"]
-    if not 384 <= len(base64.b64decode(public, validate=True)) <= 2048:
-        raise ValueError("Invalid public key")
+    try:
+        size = len(base64.b64decode(public, validate=True))
+    except (binascii.Error, ValueError):
+        raise BackupValidationError(BackupReason.INVALID_PUBLIC_KEY) from None
+    if not 384 <= size <= 2048:
+        raise BackupValidationError(BackupReason.INVALID_PUBLIC_KEY)
     uri = reader_uri(env)
     with MongoClient(uri, tls=True, maxPoolSize=2, serverSelectionTimeoutMS=4500,
                      connectTimeoutMS=4500, socketTimeoutMS=15000) as client, timeout(50):
         payload = snapshot(client[env["DB_NAME"]])
     sealed = envelope("seal", payload, CLANN_RECIPIENT=public)
     if not sealed or len(sealed) > MAX_OUTPUT:
-        raise ValueError("Encrypted output size limit")
+        raise BackupValidationError(BackupReason.ENCRYPTED_SIZE_LIMIT)
     return sealed
 
 
@@ -170,7 +212,11 @@ def install(router, db):
         except HTTPException:
             raise
         except Exception as exc:
-            LOG.error("event=backup_failed type=%s", type(exc).__name__)
+            # Only fixed reason codes and the exception type are logged.
+            # Never include the exception message, traceback or database data.
+            reason = (exc.reason.value if isinstance(exc, BackupValidationError)
+                      and isinstance(exc.reason, BackupReason) else "UNCLASSIFIED")
+            LOG.error("event=backup_failed type=%s reason=%s", type(exc).__name__, reason)
             raise HTTPException(503, "Backup unavailable") from None
         return Response(result, media_type="application/jose", headers={
             "Cache-Control": "no-store", "X-Archive-SHA256": hashlib.sha256(result).hexdigest()})
