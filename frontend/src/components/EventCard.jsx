@@ -110,8 +110,6 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
     openRegistrationLink(event.external_link);
   };
 
-  const knowMore = (e) => { e.preventDefault(); e.stopPropagation(); navigate(`/event/${event.event_id}`); };
-
   const status = registrationStatus(event);
   const displayDate = formatEventDateShort(event.event_date);
 
@@ -120,10 +118,9 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
       {/* R1/R5: a flat card — surface + a 1px line border, rounded-lg, no lift,
           no drop shadow and no image zoom on hover. The only hover cue is the
           border stepping from line to line-input. */}
-      <Link
-        to={`/event/${event.event_id}`}
+      <article
         data-testid={`event-card-${index}`}
-        className={`group bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-[border-color,transform,opacity] duration-standard ease-standard flex flex-col ${removing ? "opacity-0 scale-95" : ""}`}
+        className={`relative group bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-[border-color,transform,opacity] duration-standard ease-standard flex flex-col ${removing ? "opacity-0 scale-95" : ""}`}
       >
         {/* Image — clean, only copy/save icons overlaid */}
         <div className="relative aspect-video overflow-hidden bg-raised">
@@ -131,7 +128,7 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
           {/* R1: flat, opaque chips — no frosted-glass effect and no translucent
               black scrim. Surface/ink keeps them legible over any photograph in
               both themes. R2: orange is never an icon-button hover. */}
-          <div className="absolute top-3 right-3 flex gap-2">
+          <div className="absolute top-3 right-3 z-10 flex gap-2">
             <button
               onClick={copyLink}
               data-testid={`share-btn-${index}`}
@@ -145,6 +142,7 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
               onClick={toggleSave}
               data-testid={`save-btn-${index}`}
               aria-label={saved ? "Remove from saved" : "Save event"}
+              aria-pressed={saved}
               className={cn(
                 "flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-fast ease-standard",
                 saved
@@ -174,9 +172,7 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
           </div>
 
           {/* 2. Title */}
-          <h3 className="t-h3 text-ink line-clamp-2">
-            {event.title}
-          </h3>
+          <h3 className="t-h3 text-ink line-clamp-2"><Link to={`/event/${event.event_id}`} className="after:absolute after:inset-0">{event.title}</Link></h3>
 
           {/* 3. Short description */}
           <p className="t-caption text-ink-muted line-clamp-2">
@@ -229,24 +225,24 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
                 buttonVariants({ variant: "primary", size: "sm" }),
                 // Keep the native title tooltip reachable while disabled, which
                 // the shared disabled:pointer-events-none would otherwise block.
-                "disabled:pointer-events-auto disabled:cursor-not-allowed"
+                "relative z-10 disabled:pointer-events-auto disabled:cursor-not-allowed"
               )}
             >
               Register <ChevronRight size={16} strokeWidth={1.75} className="hidden sm:inline"/>
             </button>
             {/* R8 copy table: "Know More" -> "View details". The data-testid is
                 unchanged so existing tests keep passing. */}
-            <button
-              type="button"
-              onClick={knowMore}
+            <Link
+              to={`/event/${event.event_id}`}
+              aria-label={`View details: ${event.title}`}
               data-testid={`knowmore-btn-${index}`}
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
+              className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "relative z-10")}
             >
               View details
-            </button>
+            </Link>
           </div>
         </div>
-      </Link>
+      </article>
 
       {confirmOpen && (
         <div className="fixed inset-0 z-40 bg-scrim/60 flex items-center justify-center p-4" data-testid="unsave-confirm">

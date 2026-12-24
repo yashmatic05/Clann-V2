@@ -22,13 +22,13 @@ function renderMetadata(shell, route, page) {
   html = html.replace(/<link[^>]*\brel=["']canonical["'][^>]*>/gi, "")
              .replace(/<meta[^>]*\bproperty=["']og:url["'][^>]*>/gi, "");
   if (page.index) {
-    const url = SITE + route;
+    const url = SITE + route + (route === '/' ? '' : '/');
     html = html.replace("</head>", '<link rel="canonical" href="' + escape(url) + '"><meta property="og:url" content="' + escape(url) + '"></head>');
   }
   return html;
 }
 function sitemapXml() {
-  const urls = Object.entries(pages).filter(([,page]) => page.index).map(([route]) => "  <url><loc>" + escape(SITE + route) + "</loc></url>");
+  const urls = Object.entries(pages).filter(([,page]) => page.index).map(([route]) => "  <url><loc>" + escape(SITE + route + (route === '/' ? '' : '/')) + "</loc></url>");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>\n";
 }
 function generate(build) {

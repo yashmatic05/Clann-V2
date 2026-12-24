@@ -27,15 +27,8 @@ const Home = () => {
   const [category, setCategory] = useState("All");
   const [mode, setMode] = useState("Both");
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const { data } = await api.get("/events");
-        setBannerPool(data.filter((e) => !e.is_government));
-      } catch (err) { console.error("[home] load banner pool failed"); }
-    })();
-  }, []);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -57,18 +50,27 @@ const Home = () => {
   }, [user]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    setLoading(true);
+    setFailed(false);
+    setEvents([]);
+    const cat = chipToCategory(category);
     (async () => {
-      setLoading(true);
-      const params = {};
-      const cat = chipToCategory(category);
-      if (cat) params.category = cat;
       try {
-        const { data } = await api.get("/events", { params });
-        setEvents(data.filter((e) => !e.is_government));
-      } catch (err) { console.error("[home] load events failed"); }
-      setLoading(false);
+        const {data} = await api.get("/events", {params: cat ? {category: cat} : {}, signal});
+        if (signal.aborted) return;
+        const publicEvents = data.filter(e => !e.is_government);
+        setEvents(publicEvents);
+        if (!cat) setBannerPool(publicEvents);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
     })();
-  }, [category]);
+    return () => controller.abort();
+  }, [category, attempt]);
 
   // Live per-tab counts (non-government events, current category)
   const modeCounts = useMemo(() => {
@@ -118,6 +120,7 @@ const Home = () => {
               key={m}
               data-testid={`mode-${m.toLowerCase()}`}
               onClick={() => setMode(m)}
+              aria-pressed={mode === m}
               className={`rounded-full px-4 min-h-9 t-button transition-colors duration-fast ease-standard ${
                 mode === m ? "bg-selected text-on-selected" : "text-ink-2 hover:text-ink"
               }`}
@@ -153,6 +156,12 @@ const Home = () => {
                   </div>
                 ))}
               </div>
+            ) : failed ? (
+              <div className="py-16 text-center text-ink-muted" role="alert">
+                <p className="t-h3 text-ink">Unable to load events</p>
+                <p className="t-body mt-2">Check your connection and try again.</p>
+                <button type="button" className={cn(buttonVariants({variant: "secondary", size: "sm"}), "mt-4")} onClick={() => setAttempt(n => n + 1)}>Retry</button>
+              </div>
             ) : filteredEvents.length === 0 ? (
               <div data-testid="empty-state" className="py-16 text-center text-ink-muted">
                 <p className="t-h3 text-ink mb-1">No events found</p>
@@ -173,7 +182,7 @@ const Home = () => {
           </section>
 
           {/* Mobile-only structured feed — shown only when the "All" chip is active (desktop never renders this) */}
-          {isAll && !loading && (
+          {isAll && !loading && !failed && (
             <MobileEventFeed events={filteredEvents} govEvents={govEvents} savedIds={savedIds} homepageSections={homepageSections} />
           )}
         </motion.div>
