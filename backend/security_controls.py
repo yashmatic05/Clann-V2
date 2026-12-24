@@ -12,10 +12,12 @@ WINDOW_SECONDS = 60
 # Budgets are intentionally independent; no DB writes or external dependencies.
 BUDGETS = {"admin_login": 20, "auth_exchange": 120, "submission": 60,
            "submission_status": 120, "feedback": 60, "image_finder": 120,
-           "whatsapp_reminder": 120}
+           "whatsapp_reminder": 120, "seo_event_ids": 60}
 
 
 def bucket(path, method):
+    if method == "GET" and path == "/api/seo/event-ids":
+        return "seo_event_ids"
     if method in {"GET", "POST"} and path.startswith("/api/submissions/") and path.endswith("/status"):
         return "submission_status"
     if method != "POST":

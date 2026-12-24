@@ -126,17 +126,16 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
   const displayDate = formatEventDateShort(event.event_date);
 
   return (
-    <Link
-      to={`/event/${event.event_id}`}
+    <article
       data-testid={`compact-card-${index}`}
-      className="group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard"
+      className="relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard"
     >
       {/* Image — fixed 100px height */}
       <div className="relative h-[100px] shrink-0 overflow-hidden bg-raised">
         <EventImage event={event} size="sm" className="h-full w-full" />
         {/* R1: solid surface/ink chips instead of a translucent black overlay, so
             they stay legible over any photograph in both themes. */}
-        <div className="absolute top-2 right-2 flex items-center gap-2">
+        <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
           <button
             type="button"
             onClick={copyLink}
@@ -150,6 +149,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
             type="button"
             onClick={toggleSave}
             aria-label={saved ? "Remove from saved" : "Save event"}
+            aria-pressed={saved}
             title={saved ? "Remove from saved" : "Save event"}
             className={cn(
               "flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-fast ease-standard",
@@ -186,7 +186,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
 
         {/* Title — max 2 lines */}
         <h3 className="t-caption font-bold text-ink line-clamp-2">
-          {event.title}
+          <Link to={`/event/${event.event_id}`} className="after:absolute after:inset-0">{event.title}</Link>
         </h3>
 
         {/* Location — 1 line, truncated */}
@@ -227,7 +227,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
           title={hasRegLink ? "" : "Registration link coming soon"}
           className={cn(
             buttonVariants({ variant: "primary", size: "sm" }),
-            "mt-auto w-full",
+            "relative z-10 mt-auto w-full",
             // Keep the native title tooltip reachable while disabled, which the
             // shared disabled:pointer-events-none would otherwise block.
             "disabled:pointer-events-auto disabled:cursor-not-allowed"
@@ -236,7 +236,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
           Register <ChevronRight size={16} strokeWidth={1.75} />
         </button>
       </div>
-    </Link>
+    </article>
   );
 };
 

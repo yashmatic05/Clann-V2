@@ -1,6 +1,6 @@
 # CLANN — Current Roadmap
 
-Updated 24 December 2026, based on actual master after PR #44. See Memory.md for chronological evidence and Phases.md for work order. Code present does not prove a live flow has been smoke-tested.
+Updated 24 December 2026, based on actual master after PR #45. See Memory.md for chronological evidence and Phases.md for work order. Code present does not prove a live flow has been smoke-tested.
 
 ## Deployed and verified
 
@@ -17,8 +17,8 @@ Updated 24 December 2026, based on actual master after PR #44. See Memory.md for
 2. Security: combined hardening PR #43 merged; GitHub offline workflow succeeded, live smoke tests pending; see SECURITY.md and ops/security-controls.md. Direct API authorization/ownership, sensitive endpoint throttling, admin token storage, headers/CSP, dependency provenance/current CVEs, secrets history and logging gaps. No broad CORS or network allowances.
 3. Legal/privacy: PR #44 merged and offline workflow succeeded; adds policy pages, acknowledgment evidence, optional phone and preference-only reminders. No verified parental consent, named grievance officer/entity details, deletion/retention/transfer/processor workflow or legal signoff. Owner elected to leave all-age accounts unchanged; child-data launch gate remains unresolved. See ops/privacy-readiness.md.
 4. CI/release: offline GitHub Actions workflow proposed in the combined security PR. Verify actual runs and branch policies; local tests are not proof of a clean runner install.
-5. SEO/reliability/performance: combined proposed PR adds route-specific metadata, public sitemap/robots, nonindexable account routes, 404 and route splitting; verify Netlify status codes, event discovery, mobile, async errors, links, images and speed. Crash reports are best-effort logs, not automatic notifications.
-6. Accessibility/content audit and final gate. Review contrast, keyboard, forms, alt text, poster rights, and unsupported claims. UI revamp last.
+5. SEO/reliability/performance: PR #45 merged and Netlify published; adds route-specific metadata, public sitemap/robots, nonindexable account routes, 404 and route splitting; verify Netlify status codes, event discovery, mobile, async errors, links, images and speed. Crash reports are best-effort logs, not automatic notifications.
+6. Accessibility/content audit and final gate. Proposed combined final-readiness PR adds dynamic event sitemap, stable canonical, semantic cards/labels, stale-filter/request handling and lossless image optimization. Live home sampled across five widths; content, contrast, screen-reader and all-route checks, dependency upgrades, owner release gates remain open. See ops/final-readiness.md. UI revamp last.
 
 ## Deliberately not built / decisions required
 

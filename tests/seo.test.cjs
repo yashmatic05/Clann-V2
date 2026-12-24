@@ -19,12 +19,12 @@ test("every known route has unique title, description and appropriate indexing",
     assert.ok(html.includes('name="robots" content="' + (page.index ? "index, follow" : "noindex, follow") + '"'));
     assert.equal(html.includes('rel="canonical"'), page.index);
     assert.ok(html.includes('<div id="root"></div>'));
-    if (page.index) assert.ok(html.includes('href="https://clann.netlify.app' + route + '"'));
+    if (page.index) assert.ok(html.includes('href="https://clann.netlify.app' + route + (route === '/' ? '' : '/') + '"'));
   }
 });
 test("sitemap only lists stable indexable routes", () => {
   const locs = [...sitemapXml().matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-  assert.deepEqual(locs, Object.entries(pages).filter(([,p])=>p.index).map(([r])=>"https://clann.netlify.app"+r));
+  assert.deepEqual(locs, Object.entries(pages).filter(([,p])=>p.index).map(([r])=>"https://clann.netlify.app"+r+(r === "/" ? "" : "/")));
 });
 test("404 shell stays noindex without canonical; edge route precedes catchall", () => {
   const html=renderMetadata(shell,"",NOT_FOUND);

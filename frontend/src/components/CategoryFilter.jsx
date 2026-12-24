@@ -32,6 +32,7 @@ const CategoryFilter = ({ active, onChange }) => {
               key={c}
               data-testid={`chip-${c.toLowerCase().replace(/\s|&/g, '-')}`}
               onClick={() => onChange(c)}
+              aria-pressed={isActive}
               className={`shrink-0 relative min-h-9 rounded-full px-4 t-button transition-colors duration-fast ease-standard ${
                 isActive
                   ? "text-on-selected"

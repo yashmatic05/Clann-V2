@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LEGAL_LINKS } from "@/lib/legal-content";
 
@@ -10,11 +11,13 @@ const DELETE_SPEED = 40;
 const HOLD_MS = 2200;
 
 const Footer = () => {
+  const reduceMotion = useReducedMotion();
   const [text1, setText1] = useState("");
   const [text2, setText2] = useState("");
   const [phase, setPhase] = useState("typing1");
 
   useEffect(() => {
+    if (reduceMotion) return;
     let t;
     switch (phase) {
       case "typing1":
@@ -52,21 +55,21 @@ const Footer = () => {
         break;
     }
     return () => clearTimeout(t);
-  }, [phase, text1, text2]);
+  }, [phase, text1, text2, reduceMotion]);
 
   return (
     <footer data-testid="site-footer" className="relative mt-16 bg-canvas overflow-hidden">
       {/* Text block — fixed height so monument row never shifts as text types */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16 pb-4">
         <div className="h-52 flex flex-col justify-start">
-          <h2 className="t-h1 text-ink">
-            <span data-testid="footer-line-1" className="block min-h-[1.2em]">
-              {text1}
-              {phase === "typing1" && <span className="footer-caret">|</span>}
+          <h2 className="t-h1 text-ink" aria-label={LINE_1 + " " + LINE_2}>
+            <span aria-hidden="true" data-testid="footer-line-1" className="block min-h-[1.2em]">
+              {reduceMotion ? LINE_1 : text1}
+              {!reduceMotion && phase === "typing1" && <span className="footer-caret">|</span>}
             </span>
-            <span data-testid="footer-line-2" className="block min-h-[1.2em]">
-              {text2}
-              {(phase === "typing2" || phase === "hold" || phase === "deleting2") && (
+            <span aria-hidden="true" data-testid="footer-line-2" className="block min-h-[1.2em]">
+              {reduceMotion ? LINE_2 : text2}
+              {!reduceMotion && (phase === "typing2" || phase === "hold" || phase === "deleting2") && (
                 <span className="footer-caret">|</span>
               )}
             </span>

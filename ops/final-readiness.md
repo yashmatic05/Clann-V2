@@ -1,0 +1,29 @@
+# Final production-readiness evidence — 24 December 2026
+
+Baseline: actual GitHub master 1059ee119118351edf8ea060749a8d0e66250bcd (PR #45), GitHub workflow success, Netlify live matching SHA. Render last confirmed #44; PR #45 had no backend changes. All proposed changes are in one reviewable PR, not deployed or approved yet.
+
+## Proposed fixes
+
+- /api/seo/event-ids projects only event_id, excludes expired dates using existing IST cutoff, validates IDs, never honors an admin override, and caps the read at 1,001 documents with at most 1,000 IDs returned. Separate per-process 60/minute budget. If catalog exceeds cap, logs a fixed advisory at the edge; add cursor pagination before that point. Existing event detail API and historical share links remain unchanged.
+- Netlify edge runs only on /sitemap.xml, reads generated static sitemap via context.next, calls configured HTTPS backend origin with no credentials/redirects, 2.5s deadline, 100KB input limit and strict IDs. Successful results cached for 5 minutes, fallback no-store. Static sitemap continues to work even if backend deploy lags or fails. Uses existing Edge plan's invocation/usage allowance; no new paid service. Monitor usage.
+- Generated and client stable-page canonicals use trailing slash (Netlify Pretty URLs observed /privacy/ and /search/). Event paths unchanged. Sitemap excludes private pages and old events; past event URLs remain accessible. No fabricated event structured data, lastmod or image dimensions.
+- Accessible separate article controls in full and compact cards, native keyboard links for detail and event-list entries, save toggle state/names and filter state announced; footer has a static accessible heading/reduced-motion path. Home keeps the government query independent to preserve category semantics while reusing the initial catalogue for banner. Filter requests abort on cleanup, network failure shows retry not false empty state.
+- Build-only compression of existing 500,031-byte footer PNG: 474,510 bytes with Node 24 (25,521 bytes saved, ~5.1%). Original source asset untouched; automated test compares decompressed scanlines and all non-IDAT chunks and CRC. Other small assets and external posters unchanged; no rights or visual edits implied.
+
+## Independent live baseline evidence
+
+- Homepage at 320, 375, 768, 1024 and 1440px: no document-level horizontal overflow in sampled view. Actual mobile search input named, real event detail at 375px renders, with no images missing alt attributes in sampled home/detail. Viewport reset. No writes.
+- Current real Hyperbloom UI/UX & Digital Product Design Sprint listing description contains import-review language and mentions an ineligible listing; displayed event Jan 15 2027 and registration deadline Feb 20 2027 are contradictory. Another sampled listing (Memory & Landscape Comic-Making Workshop) displayed Jan 22 and Jan 30 respectively. Owner should confirm organizer source, correct dates and description, or unpublish. No production data changed; do not present unsupported claims as validated facts. No external organizer-link crawling without approval.
+- Sampled footer, metadata, sitemap, legal page and event detail. Full page-by-page mobile, keyboard, screen-reader, contrast, link integrity, verified image licenses, editorial facts and real Core Web Vitals are still pending. Do not equate alt attribute presence with meaningful alt text.
+
+## Security, monitoring, backup gates
+
+- Local pip check: no incompatible requirements reported, NOT a CVE scan. Exact local FastAPI 0.110.1 / Starlette 0.37.2; known multipart advisories GHSA-f96h-pmfr-66vw and GHSA-2c2j-9gv5-cj73 are still relevant version risks. JSON API and bounded input reduce exposure, not a substitute for tested upgrades. No multipart route added. Dependency registry audit and independent deployed runtime inventory remain blocked; don't install arbitrary packages or blindly change pinned dependencies.
+- Existing xlsx 0.18.5 includes GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9. GitHub advisory indicates patched versions unavailable through npm; owner-approved provenance/version and compatibility review needed before replacing parser. Until then use only trusted admin-controlled spreadsheets; no untrusted file imports. See https://github.com/advisories/GHSA-4r6h-8v6p-xvw6 and https://github.com/advisories/GHSA-f96h-pmfr-66vw.
+- GitHub secret/code/dependency alerts and branch protection are owner-side rechecks (no alert details obtained through connector). Strict script CSP, durable distributed rate limiting, audit log retention and automatic crash alerting remain open. Existing first-party crash log intake, platform health and backup schedule are not a full monitoring stack. No third-party analytics added.
+- Owner successfully manually verified encrypted JWE archive and isolated restoration of six collections previously; no matching request entries returned by read-only Render logs since midnight IST today. This is NOT proof of scheduled failure or success. Owner should inspect Apps Script Executions and Drive for next scheduled success, encrypted file/digest, and repeat restore in isolated database. Do not restore over production or expose keys.
+- Under-18 safeguards, formal legal/rights/retention workflows and business/grievance verification still unresolved per owner decision. Legal pages are not certification of compliance.
+
+## Release gate
+
+Run local tests/strict build and GitHub checks; approve merge only when green. Verify matching deploys, public sitemap with real event links, API read-only ID response, homepage filter/retry, card actions, keyboard focus, admin login/logout, Google sign-in/save/unsave and legal flows. If deploy fails, diagnose and seek owner-approved revert. No additional production changes or data writes by agent. Do not mark fully release-ready until remaining risks are resolved or explicitly accepted by owner.

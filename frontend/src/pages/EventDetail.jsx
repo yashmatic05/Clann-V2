@@ -268,7 +268,7 @@ const EventDetail = () => {
               <button data-testid="detail-share" onClick={share} title="Share event" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised">
                 <Share2 size={16} strokeWidth={1.75}/>
               </button>
-              <button data-testid="detail-save" onClick={toggleSave} className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-fast ease-standard ${saved ? "border-selected bg-selected text-on-selected" : "border-line bg-surface text-ink hover:bg-raised"}`}>
+              <button data-testid="detail-save" type="button" aria-label={saved ? "Remove from saved" : "Save event"} aria-pressed={saved} onClick={toggleSave} className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-fast ease-standard ${saved ? "border-selected bg-selected text-on-selected" : "border-line bg-surface text-ink hover:bg-raised"}`}>
                 <Bookmark size={16} strokeWidth={1.75} fill={saved ? "currentColor" : "none"}/>
               </button>
             </div>

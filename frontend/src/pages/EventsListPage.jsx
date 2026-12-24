@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import BottomTabBar from "@/components/BottomTabBar";
@@ -29,13 +29,11 @@ const chipClass =
   "inline-flex h-6 shrink-0 items-center rounded-md border px-1 t-caption font-semibold whitespace-nowrap";
 
 const RelatedEventCard = ({ event }) => {
-  const navigate = useNavigate();
   const status = registrationStatus(event);
 
   return (
-    <div
-      onClick={() => navigate(`/event/${event.event_id}`)}
-      className="w-full h-[300px] bg-surface border border-line hover:border-line-input rounded-lg overflow-hidden cursor-pointer flex flex-col transition-colors duration-fast ease-standard"
+    <article
+      className="relative w-full h-[300px] bg-surface border border-line hover:border-line-input rounded-lg overflow-hidden cursor-pointer flex flex-col transition-colors duration-fast ease-standard"
     >
       <EventImage event={event} size="sm" className="w-full h-[100px]" />
       <div className="p-2 flex flex-col gap-1 overflow-hidden flex-1">
@@ -48,7 +46,7 @@ const RelatedEventCard = ({ event }) => {
 
         {/* Row 2 */}
         <h4 className="t-caption font-bold text-ink line-clamp-2">
-          {event.title}
+          <Link to={`/event/${event.event_id}`} className="after:absolute after:inset-0">{event.title}</Link>
         </h4>
 
         {/* Row 3 */}
@@ -80,12 +78,12 @@ const RelatedEventCard = ({ event }) => {
               openRegistrationLink(event.external_link);
             }
           }}
-          className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mt-auto w-full")}
+          className={cn(buttonVariants({ variant: "primary", size: "sm" }), "relative z-10 mt-auto w-full")}
         >
           Register
         </button>
       </div>
-    </div>
+    </article>
   );
 };
 

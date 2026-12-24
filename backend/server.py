@@ -1262,6 +1262,23 @@ async def list_events(
         docs = await db.events.find(query, {"_id": 0}).sort("event_date", 1).to_list(500)
         return docs
 
+# Sitemap reads only public, non-expired event IDs. No cookies, admin bypass,
+# query parameters or full event documents are needed.
+SEO_EVENT_LIMIT = 1000
+
+@api_router.get("/seo/event-ids")
+async def sitemap_event_ids():
+    docs = await db.events.find(
+        {"event_date": {"$gte": today_ist()},
+         "event_id": {"$regex": r"^[a-zA-Z0-9_-]{6,80}$"}},
+        {"_id": 0, "event_id": 1},
+    ).sort("event_id", 1).to_list(SEO_EVENT_LIMIT + 1)
+    ids = sorted({doc["event_id"] for doc in docs[:SEO_EVENT_LIMIT]
+                  if isinstance(doc.get("event_id"), str)
+                  and re.fullmatch(r"[a-zA-Z0-9_-]{6,80}", doc["event_id"])})
+    return {"event_ids": ids, "truncated": len(docs) > SEO_EVENT_LIMIT}
+
+
 @api_router.get("/events/{event_id}")
 async def get_event(event_id: str):
     doc = await db.events.find_one({"event_id": event_id}, {"_id": 0})

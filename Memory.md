@@ -26,6 +26,10 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 - PR #44 merged on GitHub master 389ad150a1cac66a133d9f0ce15d2e8d18b8cec4; offline workflow succeeded. Confirm live Netlify/Render commits and authenticated policy/profile flows before marking deployed.
 - Proposed combined SEO/performance/reliability PR adds static route metadata, public sitemap/robots, noindex private routes, 404 handling, code splitting and targeted async/accessibility fixes. No new paid service, no UI redesign. See ops/seo-readiness.md for test gates.
 
+- PR #45 merged on master 1059ee119118351edf8ea060749a8d0e66250bcd; GitHub offline workflow succeeded and Netlify published that commit. Live homepage/catalogue, public privacy, sitemap/robots and missing-path page/noindex verified. Render was still on #44 (no backend change in #45).
+- Final readiness proposal: bounded upcoming-event sitemap, canonical trailing slash alignment, home load/error request cleanup, independently accessible event-card controls, reduced-motion footer and lossless build-only footer asset compression. Offline tests and strict build recorded in the PR. Live baseline at 320/375/768/1024/1440 showed no document horizontal overflow; 375px search and detail worked, with zero images missing alt attribute in sampled home/detail. This is a sample, not a full WCAG or all-route audit.
+- Content review found the Hyperbloom listing has import-review text and a registration deadline after its listed event date; another sampled event also shows deadline after event date. Owner must verify source and correct or unpublish entries manually; no production records modified. The scheduled backup success is still not independently evidenced. See ops/final-readiness.md.
+
 ## Decisions
 
 - Owner approves all changes before they go live; owner merges PRs. UI revamp last. Batch compatible tasks into phase-based PRs to conserve Netlify deployments.

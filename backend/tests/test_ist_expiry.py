@@ -146,3 +146,38 @@ def test_no_utcnow_left_in_the_events_listing():
         line for line in source.splitlines() if not line.strip().startswith("#")
     )
     assert "datetime.utcnow()" not in code
+
+
+def test_sitemap_ids_only_public_and_current(client, monkeypatch, frozen_at_0130_ist):
+    class SitemapEvents:
+        def find(self, query, projection):
+            assert query["event_date"] == {"$gte": "2026-10-22"}
+            assert query["event_id"] == {"$regex": r"^[a-zA-Z0-9_-]{6,80}$"}
+            assert projection == {"_id": 0, "event_id": 1}
+            return FakeCursor([
+                {"event_id": "evt_today", "private_note": "must not leak"},
+                {"event_id": "evt_today"},
+                {"event_id": "evt_later"},
+                {"event_id": "unsafe/<xml>"},
+            ])
+    monkeypatch.setattr(app_module, "db", type("DB", (), {"events": SitemapEvents()})())
+    response = client.get("/api/seo/event-ids", headers={"X-Admin-Token": app_module.create_admin_token()})
+    assert response.status_code == 200
+    assert response.json() == {"event_ids": ["evt_later", "evt_today"], "truncated": False}
+
+
+def test_sitemap_bounded_and_reports_truncation(client, monkeypatch):
+    class SitemapEvents:
+        def find(self, query, projection):
+            class Cursor:
+                def sort(self, *args):
+                    return self
+                async def to_list(self, limit):
+                    assert limit == app_module.SEO_EVENT_LIMIT + 1
+                    return [{"event_id": f"evt_{i:06d}"} for i in range(limit)]
+            return Cursor()
+    monkeypatch.setattr(app_module, "db", type("DB", (), {"events": SitemapEvents()})())
+    response = client.get("/api/seo/event-ids")
+    assert response.status_code == 200
+    assert len(response.json()["event_ids"]) == app_module.SEO_EVENT_LIMIT
+    assert response.json()["truncated"] is True

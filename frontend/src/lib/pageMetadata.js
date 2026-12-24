@@ -42,7 +42,7 @@ export function applyMetadata(page, pathname) {
 export function applyRouteMetadata(pathname) {
   const route = pathname.replace(/\/$/, "") || "/";
   if (/^\/event\/[^/]+$/i.test(route)) return; // Event page handles its own metadata.
-  applyMetadata(pages[route.toLowerCase()] || NOT_FOUND, route.toLowerCase());
+  applyMetadata(pages[route.toLowerCase()] || NOT_FOUND, route.toLowerCase() + (route === "/" ? "" : "/"));
 }
 export function applyEventMetadata(event, id, missing = false) {
   if (missing) return applyMetadata(NOT_FOUND, "");
