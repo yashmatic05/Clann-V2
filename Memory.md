@@ -20,6 +20,9 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 
 - Proposed combined security/release PR: scoped API origins/limits, session and input hardening, safe external links, admin POST maintenance, fixed-template logs, baseline headers and offline CI. Local backend/edge/backup tests passed, final frontend verification recorded in PR. Registry audit blocked; strict CSP, runtime CVEs, production smoke checks and automated backup proof remain open. See ops/security-controls.md.
 
+- PR #43 merged on master c4257a8edb19566e60fdf64439622b66cb07459c; GitHub offline workflow succeeded. Deployed SHAs and owner-authenticated smoke tests remain to be verified.
+- Proposed combined privacy/legal PR: four policy routes and footer access, UI acknowledgment and versioned server timestamp evidence, optional phone and new default-off reminder preference, accurate no-delivery copy, minimized organizer browser storage and status POST. Owner confirmed contact and explicitly deferred child account compliance decision. See ops/privacy-readiness.md; not yet deployed.
+
 ## Decisions
 
 - Owner approves all changes before they go live; owner merges PRs. UI revamp last. Batch compatible tasks into phase-based PRs to conserve Netlify deployments.

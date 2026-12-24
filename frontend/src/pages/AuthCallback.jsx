@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
+import { NOTICE_VERSION } from "@/lib/legal-content";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
@@ -19,7 +20,12 @@ const AuthCallback = () => {
     const session_id = match[1];
     (async () => {
       try {
-        const { data } = await api.post("/auth/session", { session_id });
+        let noticeVersion;
+        try {
+          if (sessionStorage.getItem("clann_auth_notice") === NOTICE_VERSION) noticeVersion = NOTICE_VERSION;
+          sessionStorage.removeItem("clann_auth_notice");
+        } catch {}
+        const { data } = await api.post("/auth/session", { session_id, privacy_notice_version: noticeVersion });
         setUser(data);
         toast.success(`Welcome ${data.name?.split(" ")[0] || ""}!`);
         window.history.replaceState({}, "", "/");

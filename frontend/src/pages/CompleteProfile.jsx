@@ -8,6 +8,8 @@ import { Switch } from "@/components/ui/switch";
 import ThemeToggle from "@/components/ThemeToggle";
 import { PartyPopper } from "lucide-react";
 import FormField from "@/components/ui/form-field";
+import LegalAcknowledgement from "@/components/LegalAcknowledgement";
+import { NOTICE_VERSION } from "@/lib/legal-content";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -24,7 +26,8 @@ const CompleteProfile = () => {
   const [orgName, setOrgName] = useState("");
   const [instagram, setInstagram] = useState("");
   const [types, setTypes] = useState([]);
-  const [whatsappOn, setWhatsappOn] = useState(true);
+  const [whatsappOn, setWhatsappOn] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   if (!user) { navigate("/auth"); return null; }
@@ -33,14 +36,15 @@ const CompleteProfile = () => {
 
   const submit = async () => {
     const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10) { toast.error("Please enter a valid mobile number"); return; }
+    if (digits.length && digits.length !== 10) { toast.error("Please enter a valid mobile number or leave it blank"); return; }
+    if (!acknowledged) { toast.error("Please acknowledge the privacy notice"); return; }
     if (role === "organizer" && !orgName.trim()) { toast.error("Organisation name required"); return; }
-    const fullPhone = `+91 ${digits.slice(-10)}`;
+    const fullPhone = digits ? `+91 ${digits}` : "";
     try {
       await api.post("/auth/complete-profile", {
         phone: fullPhone, city, role,
         org_name: orgName, event_types: types, instagram,
-        whatsapp_reminder_enabled: whatsappOn,
+        whatsapp_reminder_enabled: whatsappOn, privacy_notice_version: NOTICE_VERSION,
       });
       setUser({ ...user, profile_complete: true, role, city, phone: fullPhone, whatsapp_reminder_enabled: whatsappOn });
       setSubmitted(true);
@@ -64,7 +68,7 @@ const CompleteProfile = () => {
           <h1 data-testid="signup-success" className="t-h1 text-ink">Welcome to Clann!</h1>
           <p className="mt-2 t-body text-ink-muted">
             {role === "organizer"
-              ? "Your account has been created. Our team will review your organizer profile and get in touch shortly."
+              ? "Your organizer profile has been created. You can submit an event for review."
               : "Your account has been created. Discover events near you."}
           </p>
           <button data-testid="go-home" onClick={() => navigate("/")} className={cn(buttonVariants({ variant: "primary", size: "md" }), "mt-6")}>
@@ -108,7 +112,7 @@ const CompleteProfile = () => {
             </div>
           </div>
 
-          <FormField label="Mobile Number" required>
+          <FormField label="Mobile Number (optional)">
             <div className="flex items-stretch bg-surface border border-line-input hover:border-ink-2 focus-within:border-ink rounded-md overflow-hidden transition-colors duration-fast ease-standard">
               <span className="px-3 flex items-center bg-raised text-ink-2 t-body-strong border-r border-line-input">+91</span>
               <input
@@ -127,7 +131,7 @@ const CompleteProfile = () => {
 
           <div className="bg-canvas rounded-lg border border-line p-4">
             <div className="flex items-center justify-between gap-4">
-              <label htmlFor="profile-whatsapp" className="t-body-strong text-ink flex-1">Enable WhatsApp reminders for events I save or register for</label>
+              <label htmlFor="profile-whatsapp" className="t-body-strong text-ink flex-1">Save my WhatsApp reminder preference</label>
               <Switch
                 id="profile-whatsapp"
                 data-testid="profile-whatsapp"
@@ -135,7 +139,7 @@ const CompleteProfile = () => {
                 onCheckedChange={setWhatsappOn}
               />
             </div>
-            <p className="mt-2 t-caption text-ink-muted">We'll send you a reminder 24 hours before your saved events. You can turn this off anytime.</p>
+            <p className="mt-2 t-caption text-ink-muted">Messages are not being sent yet. This saves your preference only; you can turn it off anytime.</p>
           </div>
 
           <FormField label="City">
@@ -179,7 +183,8 @@ const CompleteProfile = () => {
             </>
           )}
 
-          <button data-testid="profile-submit" onClick={submit} className={cn(buttonVariants({ variant: "primary", size: "md" }), "w-full")}>
+          <LegalAcknowledgement id="profile-privacy" checked={acknowledged} onChange={setAcknowledged}>I agree to Clann using these profile details and selected preferences to manage my account, as explained in the</LegalAcknowledgement>
+          <button data-testid="profile-submit" onClick={submit} disabled={!acknowledged} className={cn(buttonVariants({ variant: "primary", size: "md" }), "w-full")}>
             Create Account
           </button>
         </div>

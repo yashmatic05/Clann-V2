@@ -364,8 +364,8 @@ const EventDetail = () => {
         <div className="mt-6 bg-surface border border-line rounded-lg p-4 flex items-center gap-4" data-testid="event-reminder-toggle-row">
           <WhatsAppIcon size={28} />
           <div className="flex-1 min-w-0">
-            <p className="t-body-strong text-ink">Remind me on WhatsApp before this event</p>
-            <p className="t-caption text-ink-muted mt-1">We'll ping you 24 hours before it starts.</p>
+            <p className="t-body-strong text-ink">Save a reminder preference for this event</p>
+            <p className="t-caption text-ink-muted mt-1">Preference only; WhatsApp messages are not being sent yet.</p>
           </div>
           <Switch
             data-testid="event-reminder-switch"

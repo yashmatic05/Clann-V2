@@ -25,6 +25,7 @@ import Search from "@/pages/Search";
 import EventsListPage from "@/pages/EventsListPage";
 import OrganizerSubmit from "@/pages/OrganizerSubmit";
 import DesignSystem from "@/pages/DesignSystem";
+import LegalPage from "@/pages/LegalPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -78,6 +79,10 @@ function AppRouter() {
         {/* Design-system style guide (DESIGN_SYSTEM.md). Not linked from
             anywhere in the product; visit /design-system directly. */}
         <Route path="/design-system" element={<DesignSystem />} />
+        <Route path="/privacy" element={<LegalPage page="privacy" />} />
+        <Route path="/terms" element={<LegalPage page="terms" />} />
+        <Route path="/cookies" element={<LegalPage page="cookies" />} />
+        <Route path="/refunds" element={<LegalPage page="refunds" />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </>

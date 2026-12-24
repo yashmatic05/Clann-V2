@@ -22,7 +22,7 @@ const WhatsAppReminderBar = ({ testid = "whatsapp-reminder-bar" }) => {
     try {
       await api.post("/auth/whatsapp-toggle", { enabled: v });
       setUser({ ...user, whatsapp_reminder_enabled: v });
-      toast.success(v ? "WhatsApp reminders on" : "WhatsApp reminders off");
+      toast.success(v ? "Reminder preference saved" : "Reminder preference off");
     } catch { toast.error("Could not update"); }
     setBusy(false);
   };
@@ -33,8 +33,8 @@ const WhatsAppReminderBar = ({ testid = "whatsapp-reminder-bar" }) => {
       <div className="bg-surface border border-line rounded-lg px-4 sm:px-6 py-4 flex items-center gap-4">
         <WhatsAppIcon size={32} />
         <div className="flex-1 min-w-0">
-          <p className="t-h3 text-ink">Enable WhatsApp Reminders</p>
-          <p className="t-caption text-ink-muted mt-1">Never miss an update.</p>
+          <p className="t-h3 text-ink">WhatsApp reminder preference</p>
+          <p className="t-caption text-ink-muted mt-1">Preference only; messages are not being sent yet.</p>
         </div>
         {/* R2: orange is never used for a control's on-state — Switch already
             paints bg-selected when checked, so no override is passed here. */}

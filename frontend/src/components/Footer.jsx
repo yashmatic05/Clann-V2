@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { LEGAL_LINKS } from "@/lib/legal-content";
 
 const LINE_1 = "Explore More!";
 const LINE_2 = "Upskill More!";
@@ -104,6 +105,9 @@ const Footer = () => {
               List Your Event
             </Link>
           </div>
+          <nav aria-label="Legal policies" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            {LEGAL_LINKS.map(({ to, label }) => <Link key={to} to={to} className="t-label text-ink-2 hover:text-ink hover:underline">{label}</Link>)}
+          </nav>
           <p className="t-label text-ink-2">Explore More · Upskill More</p>
         </div>
       </div>

@@ -51,4 +51,5 @@ jobs:
       - name: Offline backend tests (explicit allowlist)
         working-directory: backend
         run: |
-          python -m pytest -q -n 0 tests/test_security_controls.py tests/test_health.py tests/test_ist_expiry.py tests/test_admin_fetch_image.py tests/test_fetch_image_generic.py tests/test_backup.py tests/test_reliability.py
+          python -m pytest -q -n 0 tests/test_privacy.py tests/test_security_controls.py tests/test_health.py tests/test_ist_expiry.py tests/test_admin_fetch_image.py tests/test_fetch_image_generic.py tests/test_backup.py tests/test_reliability.py
+
