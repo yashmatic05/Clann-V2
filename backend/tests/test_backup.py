@@ -35,7 +35,9 @@ def headers(offset=0):
 
 
 def test_backup_off(monkeypatch):
-    assert not any(route.path == backup.PATH for route in app(monkeypatch, False).routes)
+    with TestClient(app(monkeypatch, False)) as client:
+        assert client.post(backup.PATH, headers=headers()).status_code == 404
+    backup.export.assert_not_called()
 
 
 def test_backup_boundary(monkeypatch, caplog):

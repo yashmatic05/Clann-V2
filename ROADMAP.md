@@ -13,6 +13,8 @@ Updated 24 December 2026, based on actual master after PR #45. See Memory.md for
 
 ## Pending / next
 
+- PR #46 is live on Netlify and Render at 9e43b63. Public sitemap matched the event feed; signed-in saved events, admin event list and submissions view were checked. The dependency upgrade is pending review and deployment. Scheduled backup evidence, event corrections, full accessibility and privacy reviews remain open.
+
 1. Documentation reconciliation — review this PR; verify actual source and deployments when merged.
 2. Security: combined hardening PR #43 merged; GitHub offline workflow succeeded, live smoke tests pending; see SECURITY.md and ops/security-controls.md. Direct API authorization/ownership, sensitive endpoint throttling, admin token storage, headers/CSP, dependency provenance/current CVEs, secrets history and logging gaps. No broad CORS or network allowances.
 3. Legal/privacy: PR #44 merged and offline workflow succeeded; adds policy pages, acknowledgment evidence, optional phone and preference-only reminders. No verified parental consent, named grievance officer/entity details, deletion/retention/transfer/processor workflow or legal signoff. Owner elected to leave all-age accounts unchanged; child-data launch gate remains unresolved. See ops/privacy-readiness.md.

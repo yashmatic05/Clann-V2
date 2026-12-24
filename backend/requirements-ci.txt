@@ -1,7 +1,9 @@
 # Isolated offline test environment, not the Render runtime dependency list.
 # These are the direct versions verified in the local test environment.
-fastapi==0.110.1
+fastapi==0.168.4
+starlette==1.11.2
 httpx==0.27.2
+httpx2==2.18.2
 pymongo==4.6.3
 motor==3.3.1
 pydantic==2.14.4
