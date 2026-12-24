@@ -63,7 +63,7 @@
   },
   "scripts": {
     "start": "craco start",
-    "build": "craco build",
+    "build": "craco build && node scripts/generate-seo.cjs",
     "test": "craco test",
     "test:ci": "craco test --watchAll=false",
     "lint:design": "node scripts/check-design-system.js",

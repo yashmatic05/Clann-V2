@@ -45,7 +45,7 @@ jobs:
       - name: Edge and encrypted backup tests
         run: |
           node tests/event-preview.test.mjs
-          node --test tests/drive-backup.test.cjs
+          node --test tests/drive-backup.test.cjs tests/seo.test.cjs
       - name: Install isolated test dependencies
         run: python -m pip install -r backend/requirements-ci.txt
       - name: Offline backend tests (explicit allowlist)

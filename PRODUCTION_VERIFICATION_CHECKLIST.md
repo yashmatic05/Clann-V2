@@ -5,7 +5,7 @@ For every release, record date, GitHub merge SHA, Netlify published SHA, Render 
 ## Before merge (isolated fixtures; no production credentials)
 
 - Confirm GitHub base, full tracked tree, PR diff and approval. Run clean-install dependency and secret checks; review new packages, CodeQL and Dependabot findings.
-- Frontend design lint, Jest and strict CI=true build; offline backend unit tests, event-preview and Drive backup Node tests. Do not run older integration suites with defaults or production endpoints; set isolated data/services first.
+- Frontend design lint, Jest and strict CI=true build; offline backend unit tests, event-preview, SEO and Drive backup Node tests. Do not run older integration suites with defaults or production endpoints; set isolated data/services first.
 - Check direct API authorization, roles, ownership, input validation, rate limits, safe errors, CORS/headers and regression paths relevant to the change.
 - Verify preview with non-production fixtures. Production origin is restricted; do not loosen CORS for preview tests. No unreviewed secrets in previews.
 
@@ -20,7 +20,8 @@ For every release, record date, GitHub merge SHA, Netlify published SHA, Render 
 - Owner verifies admin login/dashboard/reload/logout and relevant read-only event/submission views. Test event CRUD, submission/approval/rejection/note, export/import and reminder flows with disposable data ONLY in isolated staging or with explicit production-write approval and cleanup plan.
 - Confirm organizer submission ID/tracker/profile views (implemented in source; actual end-to-end status requires test). Do not claim transactional email or WhatsApp messages are sent — not implemented.
 - Privacy PR: verify all four policy links, actual acknowledgment version/timestamp when supplied, optional phone, new default-off preferences, no misleading message promise, organizer status POST and legacy localStorage cleanup. Child-related compliance and retention/deletion/legal review remain open. See ops/privacy-readiness.md.
-- Verify privacy/legal links and consent once implemented; titles/descriptions/OG, canonical/robots/sitemap, 404 and responsive/keyboard/contrast checks.
+- SEO release: check direct navigation and refresh on every known path; unknown URL returns 404 with custom page, confirmed nonexistent event returns 404/noindex, real event remains 200 with correct OG; root and public routes have distinct metadata and canonical; account/admin/search noindex and excluded from sitemap. Check preview and production builds separately. Verify legal links and consent, responsive/keyboard/contrast checks.
+- Compare the initial JavaScript bundle and network waterfall, verify lazy admin and calendar chunks load, test search changes quickly and slow/offline event detail recovery. Do not relax CORS or test with real private data.
 - Check backup health, latest encrypted archive/digest, failed-run alerts and isolated restore. Never intentionally crash the production app or restore over live data.
 - Review safe crash/API logs; provider access metadata still requires retention/access review. No dedicated automatic client-crash alert yet.
 - If deployment fails, stop and diagnose; approved revert in GitHub to fix forward. Record actual results in Memory.md/ROADMAP.md.

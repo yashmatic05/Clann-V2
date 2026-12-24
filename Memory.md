@@ -23,6 +23,9 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 - PR #43 merged on master c4257a8edb19566e60fdf64439622b66cb07459c; GitHub offline workflow succeeded. Deployed SHAs and owner-authenticated smoke tests remain to be verified.
 - Proposed combined privacy/legal PR: four policy routes and footer access, UI acknowledgment and versioned server timestamp evidence, optional phone and new default-off reminder preference, accurate no-delivery copy, minimized organizer browser storage and status POST. Owner confirmed contact and explicitly deferred child account compliance decision. See ops/privacy-readiness.md; not yet deployed.
 
+- PR #44 merged on GitHub master 389ad150a1cac66a133d9f0ce15d2e8d18b8cec4; offline workflow succeeded. Confirm live Netlify/Render commits and authenticated policy/profile flows before marking deployed.
+- Proposed combined SEO/performance/reliability PR adds static route metadata, public sitemap/robots, noindex private routes, 404 handling, code splitting and targeted async/accessibility fixes. No new paid service, no UI redesign. See ops/seo-readiness.md for test gates.
+
 ## Decisions
 
 - Owner approves all changes before they go live; owner merges PRs. UI revamp last. Batch compatible tasks into phase-based PRs to conserve Netlify deployments.
@@ -32,4 +35,4 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 
 ## Next
 
-See Phases.md and ROADMAP.md. First verify PR #41 authenticated flows; next audit sensitive endpoint controls and correct deployment/release gaps. Legal pages, SEO, accessibility and final redesign are outstanding. Update this log after each approved PR, merge, deployment and owner test; never invent completed status.
+See Phases.md and ROADMAP.md. Verify the currently published commits and owner-authenticated flows; review proposed SEO/performance PR, then final accessibility/content and release evidence. Child-data decision, strict CSP, dependency audit, automated backup evidence and final redesign remain outstanding. Update this log after each approved PR, merge, deployment and owner test; never invent completed status.

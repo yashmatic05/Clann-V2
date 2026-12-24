@@ -27,6 +27,6 @@ api.interceptors.request.use((config) => {
 });
 
 // Search events by query - supports event names, categories, locations, and CLANN Event IDs
-export const searchEvents = (query) => {
-  return api.get("/events", { params: { q: query } });
+export const searchEvents = (query, options = {}) => {
+  return api.get("/events", { params: { q: query }, signal: options.signal });
 };
