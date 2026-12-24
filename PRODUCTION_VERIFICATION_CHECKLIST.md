@@ -19,6 +19,7 @@ For every release, record date, GitHub merge SHA, Netlify published SHA, Render 
 - Sign in with an owner-approved account; save/unsave, calendar, profile, logout. Verify ordinary user cannot access admin endpoints.
 - Owner verifies admin login/dashboard/reload/logout and relevant read-only event/submission views. Test event CRUD, submission/approval/rejection/note, export/import and reminder flows with disposable data ONLY in isolated staging or with explicit production-write approval and cleanup plan.
 - Confirm organizer submission ID/tracker/profile views (implemented in source; actual end-to-end status requires test). Do not claim transactional email or WhatsApp messages are sent — not implemented.
+- Privacy PR: verify all four policy links, actual acknowledgment version/timestamp when supplied, optional phone, new default-off preferences, no misleading message promise, organizer status POST and legacy localStorage cleanup. Child-related compliance and retention/deletion/legal review remain open. See ops/privacy-readiness.md.
 - Verify privacy/legal links and consent once implemented; titles/descriptions/OG, canonical/robots/sitemap, 404 and responsive/keyboard/contrast checks.
 - Check backup health, latest encrypted archive/digest, failed-run alerts and isolated restore. Never intentionally crash the production app or restore over live data.
 - Review safe crash/API logs; provider access metadata still requires retention/access review. No dedicated automatic client-crash alert yet.

@@ -84,7 +84,7 @@ class TestCompleteProfile:
         r = api_client.post(f"{BASE_URL}/api/auth/complete-profile",
                             json={"phone": "", "role": "attendee", "whatsapp_reminder_enabled": True},
                             headers=auth_headers)
-        assert r.status_code == 400
+        assert r.status_code == 200
 
     def test_complete_profile_with_phone(self, api_client, auth_headers, seeded_user, mongo_db):
         r = api_client.post(f"{BASE_URL}/api/auth/complete-profile",

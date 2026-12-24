@@ -1,3 +1,5 @@
+import LegalAcknowledgement from "@/components/LegalAcknowledgement";
+import { NOTICE_VERSION } from "@/lib/legal-content";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -213,6 +215,7 @@ const Profile = () => {
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
+  const [feedbackAcknowledged, setFeedbackAcknowledged] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Ensure freshest user (fetches phone/city again from DB on every visit)
@@ -249,11 +252,12 @@ const Profile = () => {
 
   const submitFeedback = async () => {
     if (rating < 1) { toast.error("Please pick a star rating"); return; }
+    if (!feedbackAcknowledged) { toast.error("Please acknowledge the privacy notice"); return; }
     setBusy(true);
     try {
-      await api.post("/feedback", { star_rating: rating, feedback_text: text.slice(0, MAX) });
+      await api.post("/feedback", { star_rating: rating, feedback_text: text.slice(0, MAX), privacy_notice_version: NOTICE_VERSION });
       setSent(true);
-      setRating(0); setText("");
+      setRating(0); setText(""); setFeedbackAcknowledged(false);
     } catch { toast.error("Could not send feedback"); }
     setBusy(false);
   };
@@ -421,10 +425,11 @@ const Profile = () => {
                 className="mt-4 resize-y"
               />
               <div className="mt-1 text-right t-caption text-ink-muted" data-testid="feedback-counter">{text.length} / {MAX}</div>
+              <LegalAcknowledgement id="feedback-privacy" checked={feedbackAcknowledged} onChange={setFeedbackAcknowledged}>I agree to Clann using my feedback and account contact details to improve the service, as explained in the</LegalAcknowledgement>
               <button
                 data-testid="feedback-submit"
                 onClick={submitFeedback}
-                disabled={busy}
+                disabled={busy || !feedbackAcknowledged}
                 className={cn(buttonVariants({ variant: "primary", size: "md" }), "mt-3 w-full")}
               >
                 {busy ? "Sending..." : "Send Feedback"}

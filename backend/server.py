@@ -156,21 +156,35 @@ class AdminLogin(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(max_length=72)
 
+NOTICE_VERSION = "2026-12-24"
+
+
+def notice_record(version, prefix="privacy_notice"):
+    # Keep old clients compatible during the separate Netlify/Render deployment.
+    # An omitted acknowledgment is not recorded as consent.
+    if version != NOTICE_VERSION:
+        return {}
+    return {f"{prefix}_version": version,
+            f"{prefix}_accepted_at": datetime.now(timezone.utc).isoformat()}
+
+
 class OAuthSession(BaseModel):
     session_id: str = Field(min_length=1, max_length=2048)
+    privacy_notice_version: Optional[Literal["2026-12-24"]] = None
 
 class CategoryRename(BaseModel):
     old_name: str
     new_name: str
 
 class ProfileComplete(BaseModel):
-    phone: str
+    phone: Optional[str] = ""
+    privacy_notice_version: Optional[Literal["2026-12-24"]] = None
     city: Optional[str] = "Delhi"
     role: Literal["attendee", "organizer"] = "attendee"
     org_name: Optional[str] = ""
     event_types: Optional[List[str]] = []
     instagram: Optional[str] = ""
-    whatsapp_reminder_enabled: Optional[bool] = True
+    whatsapp_reminder_enabled: Optional[bool] = False
 
 class WhatsAppReminder(BaseModel):
     phone: str
@@ -182,10 +196,12 @@ class EventReminderToggle(BaseModel):
     enabled: bool
 
 class FeedbackCreate(BaseModel):
+    privacy_notice_version: Optional[Literal["2026-12-24"]] = None
     star_rating: int
     feedback_text: str
 
 class OrganizerSubmissionCreate(PublicLinkFields):
+    privacy_notice_version: Optional[Literal["2026-12-24"]] = None
     organizer_name: str = Field(min_length=1)
     organizer_email: EmailStr
     organizer_phone: Optional[str] = ""
@@ -481,7 +497,7 @@ async def process_session(payload: OAuthSession, response: Response):
         user_id = existing["user_id"]
         await db.users.update_one(
             {"user_id": user_id},
-            {"$set": {"name": name, "picture": picture}},
+            {"$set": {"name": name, "picture": picture, **notice_record(payload.privacy_notice_version, "auth_notice")}},
         )
     else:
         user_id = f"user_{uuid.uuid4().hex[:12]}"
@@ -496,7 +512,8 @@ async def process_session(payload: OAuthSession, response: Response):
             "org_name": "",
             "event_types": [],
             "instagram": "",
-            "whatsapp_reminder_enabled": True,
+            "whatsapp_reminder_enabled": False,
+            **notice_record(payload.privacy_notice_version, "auth_notice"),
             "profile_complete": False,
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
@@ -531,15 +548,22 @@ async def me(user=Depends(get_current_user)):
 
 @api_router.post("/auth/complete-profile")
 async def complete_profile(payload: ProfileComplete, user=Depends(require_user)):
-    if not payload.phone or not payload.phone.strip():
-        raise HTTPException(status_code=400, detail="Phone number is required")
+    raw_phone = (payload.phone or "").strip()
+    if raw_phone and not re.fullmatch(r"(?:\+91\s*)?[0-9]{10}", raw_phone):
+        raise HTTPException(status_code=400, detail="Enter a valid mobile number or leave it blank")
+    phone = ("+91 " + raw_phone[-10:]) if raw_phone else ""
     update = {
-        "phone": payload.phone.strip(),
+        **notice_record(payload.privacy_notice_version, "profile_notice"),
         "city": payload.city or "Delhi",
         "role": payload.role or "attendee",
-        "whatsapp_reminder_enabled": bool(payload.whatsapp_reminder_enabled),
         "profile_complete": True,
     }
+    if "phone" in payload.model_fields_set:
+        update["phone"] = phone
+    if "whatsapp_reminder_enabled" in payload.model_fields_set:
+        update["whatsapp_reminder_enabled"] = bool(payload.whatsapp_reminder_enabled)
+    elif "whatsapp_reminder_enabled" not in user:
+        update["whatsapp_reminder_enabled"] = False
     if payload.role == "organizer":
         update.update({
             "org_name": payload.org_name or "",
@@ -1507,6 +1531,7 @@ async def submit_feedback(payload: FeedbackCreate, user=Depends(require_user)):
         raise HTTPException(status_code=400, detail="Rating must be 1-5")
     text = (payload.feedback_text or "").strip()[:300]
     doc = {
+        **notice_record(payload.privacy_notice_version),
         "feedback_id": f"fb_{uuid.uuid4().hex[:10]}",
         "user_id": user["user_id"],
         "user_name": user.get("name", ""),
@@ -1539,6 +1564,7 @@ async def create_organizer_submission(payload: OrganizerSubmissionCreate):
         raise HTTPException(status_code=400, detail="event_date must be in YYYY-MM-DD format")
     submission_id = f"sub_{uuid.uuid4().hex[:10]}"
     doc = {
+        **notice_record(payload.privacy_notice_version),
         "submission_id": submission_id,
         "status": "pending",
         "organizer_name": payload.organizer_name.strip(),
@@ -1567,7 +1593,15 @@ async def create_organizer_submission(payload: OrganizerSubmissionCreate):
     doc.pop("_id", None)
     return doc
 
-@api_router.get("/submissions/{submission_id}/status")
+class SubmissionStatusLookup(BaseModel):
+    email: EmailStr
+
+@api_router.post("/submissions/{submission_id}/status")
+async def submission_status_post(submission_id: str, payload: SubmissionStatusLookup):
+    return await submission_status(submission_id, payload.email)
+
+# Compatibility for the old frontend while independent deploys roll forward.
+@api_router.get("/submissions/{submission_id}/status", deprecated=True)
 async def submission_status(submission_id: str, email: str):
     """Public status lookup — only reveals info when the email matches the submitter."""
     doc = await db.submissions.find_one(

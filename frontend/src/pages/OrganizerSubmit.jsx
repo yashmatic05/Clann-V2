@@ -20,6 +20,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import BottomTabBar from "@/components/BottomTabBar";
 import Footer from "@/components/Footer";
+import LegalAcknowledgement from "@/components/LegalAcknowledgement";
+import { NOTICE_VERSION } from "@/lib/legal-content";
 
 const CATEGORIES = ["Workshop", "Meetup", "Hackathon", "Conference", "Walk", "Art & Sketch"];
 const CITIES = ["Delhi", "Mumbai", "Bangalore", "Pune", "Other"];
@@ -73,6 +75,7 @@ const OrganizerSubmit = () => {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
   const [submitted, setSubmitted] = useState(null); // {submission_id, ...} from POST /api/submissions
   const [trackId, setTrackId] = useState("");
   const [trackEmail, setTrackEmail] = useState("");
@@ -80,10 +83,12 @@ const OrganizerSubmit = () => {
   const [trackResult, setTrackResult] = useState(null); // {status, title, reject_reason, ...}
   const [trackError, setTrackError] = useState("");
 
-  // Pre-fill the tracker from the last successful submission (survives back-navigation).
+  // Recover the old tracker once in memory, then remove persistent contact data.
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("clann_last_submission") || "null");
+      const raw = localStorage.getItem("clann_last_submission");
+      localStorage.removeItem("clann_last_submission");
+      const saved = JSON.parse(raw || "null");
       if (saved && saved.submission_id && saved.organizer_email) {
         setTrackId(saved.submission_id);
         setTrackEmail(saved.organizer_email);
@@ -112,11 +117,13 @@ const OrganizerSubmit = () => {
       toast.error("Please fix the highlighted fields");
       return;
     }
+    if (!acknowledged) { toast.error("Please acknowledge the privacy notice and listing terms"); return; }
     setErrors({});
     setSubmitting(true);
     try {
       const payload = {
         ...form,
+        privacy_notice_version: NOTICE_VERSION,
         price: form.is_paid && form.price ? String(form.price).trim() : null,
         total_seats: Number(form.total_seats) || 0,
       };
@@ -126,12 +133,7 @@ const OrganizerSubmit = () => {
       setTrackEmail(data.organizer_email);
       setTrackResult(null);
       setTrackError("");
-      try {
-        localStorage.setItem("clann_last_submission", JSON.stringify({
-          submission_id: data.submission_id,
-          organizer_email: data.organizer_email,
-        }));
-      } catch {}
+
       toast.success("Submission received — our team will review it");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -151,10 +153,17 @@ const OrganizerSubmit = () => {
     setTrackError("");
     setTrackResult(null);
     try {
-      const { data } = await api.get(`/submissions/${encodeURIComponent(trackId.trim())}/status`, {
-        params: { email: trackEmail.trim() },
-      });
-      setTrackResult(data);
+      const path = `/submissions/${encodeURIComponent(trackId.trim())}/status`;
+      const email = trackEmail.trim();
+      let result;
+      try {
+        result = await api.post(path, { email });
+      } catch (error) {
+        // Compatibility during separate frontend/backend deployments only.
+        if (error.response?.status !== 405) throw error;
+        result = await api.get(path, { params: { email } });
+      }
+      setTrackResult(result.data);
     } catch (err) {
       if (err.response?.status === 404) {
         setTrackError("No submission found for that ID + email combination.");
@@ -217,7 +226,7 @@ const OrganizerSubmit = () => {
             </div>
             <button
               data-testid="submit-another-btn"
-              onClick={() => { setSubmitted(null); setForm(emptyForm); }}
+              onClick={() => { setSubmitted(null); setForm(emptyForm); setAcknowledged(false); }}
               className="mt-4 t-caption font-bold text-cta-text hover:underline transition-colors duration-fast ease-standard"
             >
               List another event
@@ -310,11 +319,12 @@ const OrganizerSubmit = () => {
               <Textarea data-testid="sub-notes" rows={3} value={form.notes} onChange={set("notes")} placeholder="Pricing details, links to past events, target audience…" className="resize-y" />
             </FormField>
 
+            <LegalAcknowledgement id="submission-privacy" terms checked={acknowledged} onChange={setAcknowledged}>I agree to Clann using my contact details to review this submission and publishing the approved event information. I have permission to submit the listing material, as explained in the</LegalAcknowledgement>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <button
                 data-testid="submit-submission-btn"
                 onClick={submit}
-                disabled={submitting}
+                disabled={submitting || !acknowledged}
                 className={cn(buttonVariants({ variant: "primary", size: "md" }), "flex-1")}
               >
                 {submitting ? <Loader2 size={16} strokeWidth={1.75} className="animate-spin" /> : <Send size={16} strokeWidth={1.75} />}
@@ -340,7 +350,7 @@ const OrganizerSubmit = () => {
             <SearchIcon size={20} strokeWidth={1.75} className="text-ink-muted" aria-hidden="true" />
             <h2 className="t-h3 text-ink">Check submission status</h2>
           </div>
-          <p className="t-caption text-ink-muted mb-4">Use the ID you received after submitting, plus the email you submitted with.</p>
+          <p className="t-caption text-ink-muted mb-4">Keep your submission ID and email for later lookup. These are not saved in your browser by Clann.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField label="Submission ID">
               <Input data-testid="track-id-input" value={trackId} onChange={(e) => setTrackId(e.target.value)} placeholder="sub_xxxxxxxxxx" />

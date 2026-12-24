@@ -15,13 +15,13 @@ Help students, early-career professionals, creatives and curious people discover
 ## Current scope
 
 - Browse, search, filter, event detail, save/unsave, registration tracking, calendar and profile.
-- Google sign-in through Emergent and optional profile information/preferences.
+- Google sign-in through Emergent and profile information/preferences. Owner approved optional mobile number and explicit default-off WhatsApp preference for new accounts in the privacy PR. No actual WhatsApp delivery.
 - Human-curated organizer submissions, approval/rejection/notes, admin management and spreadsheet import/export.
 - Event poster URLs and suggest-only Image Finder. No automatic stock imagery or image uploads.
 - WhatsApp reminder preferences only; no outbound WhatsApp messages or transactional email are implemented.
 - External registration links; payment, attendance and confirmation are controlled by the event organizer. CLANN does not verify a registration completion merely because its link was opened.
 
-Owner-confirmed operator: Clann, Delhi, India; contact: clann2005@gmail.com; accounts are intended to be open to all ages. These are owner-provided business requirements, not a finding of legal compliance. Child-data handling and age/consent requirements require review before representing the platform as compliant.
+Owner-confirmed operator: Clann, Delhi, India; contact: clann2005@gmail.com; accounts are intended to be open to all ages. These are owner-provided business requirements, not a finding of legal compliance. Owner explicitly chose to defer the child-consent/launch decision while keeping existing all-age accounts. Child-data safeguards and applicable legal requirements remain an unresolved launch risk.
 
 ## Quality and release requirements
 

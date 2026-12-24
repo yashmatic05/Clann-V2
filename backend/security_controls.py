@@ -16,7 +16,7 @@ BUDGETS = {"admin_login": 20, "auth_exchange": 120, "submission": 60,
 
 
 def bucket(path, method):
-    if method == "GET" and path.startswith("/api/submissions/") and path.endswith("/status"):
+    if method in {"GET", "POST"} and path.startswith("/api/submissions/") and path.endswith("/status"):
         return "submission_status"
     if method != "POST":
         return None
