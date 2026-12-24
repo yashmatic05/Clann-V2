@@ -5,10 +5,10 @@ Current baseline: 24 December 2026. UI redesign is deliberately last.
 | Phase | Scope | Status / exit criteria |
 | --- | --- | --- |
 | 0 | Repository and production audit | Complete initial inspection; refresh evidence after each release. |
-| 1 | Documentation reconciliation | This PR; root context, canonical docs, progress and release checklist match verified master. |
-| 2 | Auth, API, database and infrastructure security | Partial. Verify direct API authorization/ownership, mass assignment, sensitive-endpoint rate limits, token storage/rotation, input validation, dependency and history findings, security headers, storage and logging. Existing scoped Atlas users/network and encrypted backups are owner-confirmed. |
+| 1 | Documentation reconciliation | PR #42 merged; root context and release checklist present. |
+| 2 | Auth, API, database and infrastructure security | Partial; combined security PR proposes middleware and input/session controls (ops/security-controls.md). Verify direct API authorization/ownership, mass assignment, sensitive-endpoint rate limits, token storage/rotation, input validation, dependency and history findings, security headers, storage and logging. Existing scoped Atlas users/network and encrypted backups are owner-confirmed. |
 | 3 | Legal and privacy | Pending on current master. Review actual data/third parties and applicable jurisdiction/age requirements; approved public policies, consent where necessary, rights/contact procedures. No direct payments; refund policy scope must reflect actual behavior. No unsupported legal assurances. |
-| 4 | Engineering and release guardrails | Partial. Offline tests and strict build exist; add PR CI, reproducible clean install, test isolation, scan checks, branching/release verification and safe staging. Never attach live DB credentials to CI. |
+| 4 | Engineering and release guardrails | Partial. Offline workflow proposed alongside security changes; verify runner clean install, scan checks, branching/release verification and safe staging. Never attach live DB credentials to CI. |
 | 5 | SEO, UX reliability and performance | Partial. Event OG preview and crash fallback exist; verify canonical metadata, indexability, sitemap/robots, genuine not-found behavior, loading/errors, broken links, mobile and speed. |
 | 6 | Accessibility and final production audit | Pending. Keyboard/forms/contrast/alt text, content/image provenance, recovery and security recheck. Verify every checklist item with evidence; unresolved items explicitly accepted or blocked. |
 | 7 | UI/UX redesign | Deferred until phases 1–6 are approved. Use the owner's approved Figma design, migrate tokens/component system and test all breakpoints. |

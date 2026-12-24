@@ -173,3 +173,11 @@ describe("priceBadgeClass", () => {
     }
   });
 });
+
+test("registration URL navigation accepts only ordinary HTTP(S) links", () => {
+  const { safeExternalUrl } = require("./event-utils");
+  expect(safeExternalUrl(" https://example.test/event ")).toBe("https://example.test/event");
+  for (const value of ["javascript:alert(1)", "data:text/html,foo", "//example.test", "https://user:pass@example.test", "https://example.test/\nfoo", "https://example.test\\foo"]) {
+    expect(safeExternalUrl(value)).toBeNull();
+  }
+});

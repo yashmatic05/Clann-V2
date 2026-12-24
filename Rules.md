@@ -6,7 +6,7 @@ Applies to all contributors including Codex and LM Arena. [AGENTS.md](AGENTS.md)
 
 - Read the current GitHub tree and its relevant history before editing. Review all tracked source/config files, verify the branch/commit; do not mistake a local worktree or unmerged draft for master.
 - Read PRD, architecture, security, design, phases, memory and roadmap. Verify the live deploy independently of GitHub. Mark evidence as code-verified, test-verified, owner-confirmed, deployed or pending.
-- Work in a scoped branch/PR. Preserve existing behavior/API contracts and data. Never merge, deploy, change service configuration, rotate credentials, migrate/delete data, add costs or redesign UI without explicit owner approval.
+- Group compatible approved changes into one phase-based PR; test locally before pushing to conserve Netlify deployment counts. Separate urgent security or high-risk migrations when isolation is safer. Work in a scoped branch/PR. Preserve existing behavior/API contracts and data. Never merge, deploy, change service configuration, rotate credentials, migrate/delete data, add costs or redesign UI without explicit owner approval.
 - Run applicable isolated tests and a strict frontend build. Report failures, skipped checks, dependency compatibility and scope. Never run live integration fixtures against production or use real credentials in CI. Keep production smoke tests non-destructive unless specifically approved.
 - Include documentation and a rollback/revert plan; update Memory/ROADMAP when scope, status or decisions change.
 

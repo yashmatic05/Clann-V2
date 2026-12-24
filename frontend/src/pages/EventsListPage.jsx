@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import BottomTabBar from "@/components/BottomTabBar";
 import { MapPin, Calendar, ChevronLeft } from "lucide-react";
-import { registrationStatus } from "@/lib/event-utils";
+import { registrationStatus, openRegistrationLink } from "@/lib/event-utils";
 import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
@@ -77,7 +77,7 @@ const RelatedEventCard = ({ event }) => {
             e.preventDefault();
             e.stopPropagation();
             if (event.external_link) {
-              window.open(event.external_link, "_blank", "noopener,noreferrer");
+              openRegistrationLink(event.external_link);
             }
           }}
           className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mt-auto w-full")}

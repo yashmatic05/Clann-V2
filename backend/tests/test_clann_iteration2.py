@@ -7,7 +7,7 @@ import os
 import requests
 import pytest
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://clann-upskill.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 
 # ============ Regression: health + events ============
@@ -34,13 +34,13 @@ class TestHealth:
 class TestAdminAuth:
     def test_admin_login_success(self, api_client):
         r = api_client.post(f"{BASE_URL}/api/admin/login",
-                            json={"email": "admin@clann.com", "password": "Clann@2026"})
+                            json={"email": os.environ["ADMIN_EMAIL"], "password": os.environ["ADMIN_PASSWORD"]})
         assert r.status_code == 200
         assert "token" in r.json()
 
     def test_admin_login_wrong_password(self, api_client):
         r = api_client.post(f"{BASE_URL}/api/admin/login",
-                            json={"email": "admin@clann.com", "password": "wrong"})
+                            json={"email": os.environ["ADMIN_EMAIL"], "password": ("invalid-" + os.urandom(12).hex())})
         assert r.status_code == 401
 
     def test_admin_stats_requires_token(self, api_client):

@@ -12,6 +12,10 @@ Updated 24 December 2026. This is an evidence-based inventory, not certification
 - PR #40 removes inherited third-party tracking/session-recording code; Google auth remains separate. PR #41 gives generic unexpected 500s with incident IDs, 422 input redaction, fixed-code crash reports and redacted app logging. No user data in new crash body; provider access logs may retain IP/query metadata.
 - Crash report endpoint has fixed schema, size limit, read deadline, approved origin and process-local global quota. Backup requests have their own guard. Neither is general API rate limiting.
 
+## Proposed combined security / release PR (not deployed)
+
+See [security controls](ops/security-controls.md). Exact origin checks for cookie writes, bounded inputs and fixed in-process sensitive endpoint budgets, fail-closed session expiry, role and URL validation, admin POST-only maintenance, fixed-template log events, baseline response headers and isolated PR CI. No database or infrastructure changes. Registry audit blocked; strict CSP and framework/spreadsheet CVEs remain open; verify actual checks and deployed headers before declaring readiness.
+
 ## Risks / verification backlog
 
 | Risk | Next verification |

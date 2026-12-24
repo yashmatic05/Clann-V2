@@ -16,11 +16,13 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 - PRs #37–39: optional encrypted Google Drive backups, Image Finder connection pinning and backup diagnostics. Owner manually downloaded and digest-verified a JWE backup, then restored six collections into an isolated recovery database; owner reported match. Four Apps Script triggers installed; scheduled success and retention/restore cadence still require verification.
 - PR #40: removed inherited runtime/analytics and session-recording configuration; preserved Google authentication; corrected admin effect dependency. Production deployed; owner confirmed Google login, save/unsave and admin dashboard.
 - PR #41: crash boundary, bounded fixed-code first-party crash reports, redacted runtime diagnostics, generic unexpected 500/errors, 422 input redaction. Offline 364 frontend, 114 backend, 199 preview and 3 backup checks passed. Strict build passed; no new paid provider. Netlify and Render deployment verified; no deliberate production crash or authenticated smoke test performed by agent.
-- 24 December 2026: documentation reconciliation found missing root PRD, Rules, Phases, Design and Memory. Existing uppercase ARCHITECTURE.md and DESIGN_SYSTEM.md retained as canonical; this docs-only PR restores context, replaces stale status statements and release checklist. Release pending owner review.
+- 24 December 2026: documentation reconciliation found missing root PRD, Rules, Phases, Design and Memory. Existing uppercase ARCHITECTURE.md and DESIGN_SYSTEM.md retained as canonical; this docs-only PR restores context, replaces stale status statements and release checklist. PR #42 owner-confirmed merged; GitHub master e3dfc1c3e311b93aebb18c0a77aa069faf6fd5ae verified.
+
+- Proposed combined security/release PR: scoped API origins/limits, session and input hardening, safe external links, admin POST maintenance, fixed-template logs, baseline headers and offline CI. Local backend/edge/backup tests passed, final frontend verification recorded in PR. Registry audit blocked; strict CSP, runtime CVEs, production smoke checks and automated backup proof remain open. See ops/security-controls.md.
 
 ## Decisions
 
-- Owner approves all changes before they go live; owner merges PRs. UI revamp last.
+- Owner approves all changes before they go live; owner merges PRs. UI revamp last. Batch compatible tasks into phase-based PRs to conserve Netlify deployments.
 - Production CORS owner confirmed localhost:3000 and clann.netlify.app; preview does not automatically have access. Do not relax the allowlist for previews.
 - Owner supplied operator Clann, Delhi, India, clann2005@gmail.com, no direct payments, all ages intended. Compliance including child-data requirements remains to be reviewed.
 - No added paid services unless specifically agreed. No external tracking or session replay introduced.

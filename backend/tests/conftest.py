@@ -6,26 +6,48 @@ import requests
 from datetime import datetime, timezone, timedelta
 from pymongo import MongoClient
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://clann-upskill.preview.emergentagent.com').rstrip('/')
-MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
-DB_NAME = os.environ.get('DB_NAME', 'test_database')
-ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@clann.com')
-ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'Clann@2026')
+from urllib.parse import urlsplit
+
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "").rstrip("/")
+MONGO_URL = os.environ.get("MONGO_URL", "")
+DB_NAME = os.environ.get("DB_NAME", "")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+
+def require_disposable_integration():
+    # Integration tests create and delete records. Require explicit opt-in,
+    # loopback API/DB and an explicitly named disposable database.
+    try:
+        api = urlsplit(BASE_URL)
+        mongo = urlsplit(MONGO_URL)
+    except ValueError:
+        pytest.skip("Invalid local integration configuration")
+    if (os.environ.get("CLANN_RUN_LOCAL_INTEGRATION") != "1"
+            or api.scheme != "http" or api.hostname not in {"localhost", "127.0.0.1"}
+            or mongo.scheme != "mongodb" or mongo.hostname not in {"localhost", "127.0.0.1"}
+            or "," in mongo.netloc or mongo.username or mongo.password
+            or api.username or api.password
+            or not DB_NAME.startswith("clann_integration_")
+            or not ADMIN_EMAIL or not ADMIN_PASSWORD):
+        pytest.skip("Requires explicit disposable local integration configuration")
 
 
 @pytest.fixture(scope="session")
 def base_url():
+    require_disposable_integration()
     return BASE_URL
 
 
 @pytest.fixture(scope="session")
 def mongo_db():
+    require_disposable_integration()
     c = MongoClient(MONGO_URL)
     return c[DB_NAME]
 
 
 @pytest.fixture(scope="session")
 def api_client():
+    require_disposable_integration()
     s = requests.Session()
     s.headers.update({"Content-Type": "application/json"})
     return s
@@ -34,7 +56,7 @@ def api_client():
 @pytest.fixture(scope="session")
 def admin_token(api_client):
     r = api_client.post(f"{BASE_URL}/api/admin/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
-    assert r.status_code == 200, f"Admin login failed: {r.status_code} {r.text}"
+    assert r.status_code == 200, f"Admin login failed: {r.status_code}"
     return r.json()["token"]
 
 

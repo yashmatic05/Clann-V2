@@ -10,7 +10,7 @@ import {
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import WhatsAppReminderBar from "@/components/WhatsAppReminderBar";
-import { priceLabel, priceBadgeClass } from "@/lib/event-utils";
+import { priceLabel, priceBadgeClass, openRegistrationLink } from "@/lib/event-utils";
 import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -103,7 +103,7 @@ const SavedEventCard = ({ event, index = 0, onUnsave }) => {
     if (!hasRegLink) return;
     try { await api.post(`/events/${event.event_id}/register`); }
     catch (err) { console.error("[saved-card] register track failed"); }
-    window.open(event.external_link, "_blank", "noopener,noreferrer");
+    openRegistrationLink(event.external_link);
   };
 
   const status = registrationStatus(event);

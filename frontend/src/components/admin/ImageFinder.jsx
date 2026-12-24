@@ -1,3 +1,4 @@
+import { safeExternalUrl } from "@/lib/event-utils";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -453,7 +454,7 @@ const SectionA = () => {
                     <div className="t-body-strong text-ink">{ev.title}</div>
                     {ev.external_link ? (
                       <a
-                        href={ev.external_link}
+                        href={safeExternalUrl(ev.external_link) || undefined}
                         target="_blank"
                         rel="noreferrer"
                         className="t-caption text-cta-text hover:underline break-all transition-colors duration-fast ease-standard"

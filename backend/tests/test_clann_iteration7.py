@@ -18,10 +18,10 @@ import requests
 import pytest
 
 BASE_URL = os.environ.get(
-    'REACT_APP_BACKEND_URL', 'https://clann-upskill.preview.emergentagent.com'
+    'REACT_APP_BACKEND_URL', ''
 ).rstrip('/')
-MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
-DB_NAME = os.environ.get('DB_NAME', 'test_database')
+MONGO_URL = os.environ.get('MONGO_URL', '')
+DB_NAME = os.environ.get('DB_NAME', '')
 
 
 class TestOrganizerSubmissions:
