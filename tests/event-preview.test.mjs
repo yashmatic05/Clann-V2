@@ -23,6 +23,10 @@ const INDEX_HTML = readFileSync(path.join(root, "frontend/public/index.html"), "
 const BACKEND_MARKER = "clannprivatepreviewfixture";
 const BACKEND = "https://" + BACKEND_MARKER + ".invalid";
 
+function hasInheritedTracking(html) {
+  return /posthog|emergent-main\.js|ap\.emergent\.sh|session_recording|DataCloneError/i.test(html);
+}
+
 function exposesBackend(html) {
   return html.toLowerCase().includes(BACKEND_MARKER);
 }
@@ -216,7 +220,7 @@ function assertEventSuccess(html, res, { title, image, desc, eventId }) {
   check("React root preserved", html.includes('<div id="root"></div>'));
   check("noscript preserved", html.includes("<noscript>"));
   check("body close preserved", html.includes("</body>"));
-  check("emergent script preserved", html.includes("assets.emergent.sh/scripts/emergent-main.js"));
+  check("inherited tracking absent", !hasInheritedTracking(html));
 
   // Generic/stale content must NOT appear in a successful event response
   check("no 'A product of emergent.sh'", !html.includes("A product of emergent.sh"));
@@ -239,6 +243,7 @@ function assertGenericFallback(html, res, { eventId }) {
   check("fallback title = site name", extractTitle(html) === SITE_NAME);
   check("fallback desc = brand desc", extractMetaContent(html, "name", "description") === BRAND_DESC);
   check("fallback React root preserved", html.includes('<div id="root"></div>'));
+  check("fallback inherited tracking absent", !hasInheritedTracking(html));
   check("fallback no 'A product of emergent.sh'", !html.includes("A product of emergent.sh"));
   check("fallback backend URL not leaked", !exposesBackend(html));
   check("fallback exactly one og:image", countOccurrences(html, 'property="og:image"') === 1);
@@ -249,6 +254,13 @@ async function suite(name, fn) {
   console.log(`\n=== ${name} ===`);
   await fn();
 }
+
+await suite("Inherited tracking guard", async () => {
+  check("base SPA template has no inherited tracking", !hasInheritedTracking(INDEX_HTML));
+  check("detects analytics bootstrap", hasInheritedTracking("window.posthog"));
+  check("detects external runtime", hasInheritedTracking("emergent-main.js"));
+  check("permits separate auth hostname", !hasInheritedTracking("https://auth.emergentagent.com/"));
+});
 
 await suite("Backend disclosure guard", async () => {
   check("detects the full backend URL", exposesBackend(BACKEND + "/api/events/test"));

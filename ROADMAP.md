@@ -68,3 +68,13 @@ ValueError. No production backup or restore has been verified. This follow-up
 adds fixed validation reason codes to server logs while preserving the generic
 response and all validation checks. The exact export failure still requires a
 new manual attempt after review and deployment.
+
+## Draft privacy cleanup (24 December 2026)
+
+The proposed frontend change removes the inherited Emergent runtime script,
+PostHog bootstrap/session-recording configuration, and associated legacy error
+suppression from the public HTML shell. The separate Emergent-managed Google
+authentication integration remains in place; the development-only visual edits
+tool is unchanged. Regression checks cover the base HTML shell and event-preview
+success/fallback responses. Production deployment and a real Google sign-in
+smoke test are pending owner review. No new analytics provider is introduced.
