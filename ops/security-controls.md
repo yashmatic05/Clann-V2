@@ -1,0 +1,24 @@
+# Security controls - combined security and release PR
+
+Proposed on GitHub master e3dfc1c3e311b93aebb18c0a77aa069faf6fd5ae after owner merged documentation PR #42. No provider settings or production data are changed by this PR.
+
+## Request boundary
+
+- Unsafe API methods reject unapproved browser origins; session-cookie writes must have an exact approved Origin. Non-browser bearer clients without cookies can still call APIs without an Origin. Origin is not a substitute for server auth. The two operational endpoints keep their existing separate security protocols.
+- Standard API writes have a 256 KiB actual-body limit and ten-second read deadline. The signed encrypted export and fixed crash report retain their own limits.
+- Fixed per-process, independent request budgets per 60 seconds: admin login 20, OAuth exchange 120, organizer submission 60, submission status 120, feedback 60, image finder 120, WhatsApp reminder 120. Rejected requests return 429 with Retry-After. A shared budget can be exhausted by one client; these are coarse overload guards, not durable per-account brute-force prevention. No raw forwarded-IP trust, no new cache service or costs. Multi-worker/restart/distributed behavior remains open.
+- Admin login bounds inputs and runs bcrypt off the event loop. Missing/malformed/expired user-session expirations fail closed. User role is attendee/organizer only. OAuth exchange inputs and provider payload types are validated. Logout invalidates the presented cookie or bearer session and clears the matching cookie.
+- Admin cleanup and backfill now require POST, plus existing admin-token authorization. No tracked frontend caller uses these two legacy GET tools; any out-of-repo administrator scripts must switch to POST. Other admin and consumer paths keep their contracts.
+- Mongo expression comparison uses a literal title. New or edited event/organizer links accept only absolute HTTP(S) URLs without embedded credentials/control characters; existing records are not rewritten. Browser registration navigation also checks stored legacy links and opens normal URLs with noopener/noreferrer. Non-web URLs will no longer open; links are not a guarantee of destination safety.
+- API no-store, nosniff, deny framing and no-referrer; fixed-template admin-request logs use methods/status, not tokens, record IDs, email or payload. They are not a durable or tamper-proof audit ledger. Netlify static headers deny framing/object embeds, restrict base URI and disable unused sensitive permissions. No strict script CSP or HSTS change until deployed hosting/OAuth compatibility and reporting are verified. Frame denial prevents iframe embedding, including some editor preview tools; use standalone previews.
+- No app UI redesign, new provider or secret rotation. Existing data, Google OAuth integration, backup signature and Atlas config stay intact.
+
+## Check and release
+
+The PR contains a read-only GitHub Actions verification workflow, pinned actions, no production secrets, explicit offline backend test allowlist and a separately pinned direct test dependency list. The legacy destructive integration fixtures require opt-in and disposable loopback API/DB. Never run them with a production DB. For manual local integration, set CLANN_RUN_LOCAL_INTEGRATION=1, loopback service URLs, and a fresh clann_integration_ prefixed database with isolated administrator credentials. CI is not a deployment workflow; wait for actual GitHub checks before merging.
+
+Before merging: inspect full diff, local tests/build, GitHub Actions, secret and code scanning. After owner merge: check both deployed SHAs, health and headers, owner-authenticated Google login/profile/save/unsave/logout plus admin login/read flows. Do not deliberately rate-limit, destroy data, or issue real organizer requests on production. Confirm scheduled backup unchanged. If a regression occurs, stop; use an owner-approved revert and verify deployed commits.
+
+## Dependency follow-up
+
+Yarn registry audit returned an error; pip-audit was not installed in the local test environment. These results are blocked, not a clean audit. Existing package versions and lockfiles were preserved, not upgraded blindly. Review Starlette middleware CVEs (GHSA-f96h-pmfr-66vw, GHSA-2c2j-9gv5-cj73) against the exact deployed runtime; CLANN currently uses JSON APIs, not multipart uploads. Review the existing xlsx 0.18.5 spreadsheet parser for CVE-2023-30533 and CVE-2024-22363; only use trusted admin spreadsheet inputs pending a proven compatible upgrade. Also review the third-party visual-edits tarball, inherited unused dependencies, provenance, transitive versions, and all live GitHub alerts. Do not represent any of these as resolved without a successful audit and retest. No history rewrite; verify historical credential rotation independently.

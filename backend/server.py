@@ -18,12 +18,13 @@ import bcrypt
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
-from pydantic import BaseModel, Field, EmailStr
-from typing import List, Optional
+from pydantic import BaseModel, Field, EmailStr, field_validator
+from typing import List, Optional, Literal
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
 from image_destination import resolve_destination
+from security_controls import SecurityControls
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -69,7 +70,7 @@ CORS_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         'CORS_ORIGINS',
-        'http://localhost:3000,https://clann-upskill.preview.emergentagent.com',
+        'http://localhost:3000,https://clann.netlify.app',
     ).split(',')
     if origin.strip()
 ]
@@ -80,7 +81,28 @@ api_router = APIRouter(prefix="/api")
 # -----------------------------
 # Models
 # -----------------------------
-class EventCreate(BaseModel):
+def validated_browser_url(value):
+    if value is None:
+        return None
+    value = value.strip()
+    if not value:
+        return ""
+    if len(value) > 4096 or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == chr(92) for c in value):
+        raise ValueError("Invalid URL")
+    parts = urlsplit(value)
+    if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username is not None or parts.password is not None:
+        raise ValueError("Invalid URL")
+    return value
+
+
+class PublicLinkFields(BaseModel):
+    @field_validator("external_link", "image_url", check_fields=False)
+    @classmethod
+    def validate_links(cls, value):
+        return validated_browser_url(value)
+
+
+class EventCreate(PublicLinkFields):
     title: str
     category: str  # Workshop, Meetup, Hackathon, Conference, Walk, Art & Sketch
     mode: str  # Online / Offline / Both
@@ -106,7 +128,7 @@ class EventCreate(BaseModel):
     is_government: bool = False
     homepage_category: Optional[str] = None
 
-class EventUpdate(BaseModel):
+class EventUpdate(PublicLinkFields):
     title: Optional[str] = None
     category: Optional[str] = None
     mode: Optional[str] = None
@@ -131,8 +153,11 @@ class EventUpdate(BaseModel):
     homepage_category: Optional[str] = None
 
 class AdminLogin(BaseModel):
-    email: str
-    password: str
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=72)
+
+class OAuthSession(BaseModel):
+    session_id: str = Field(min_length=1, max_length=2048)
 
 class CategoryRename(BaseModel):
     old_name: str
@@ -141,7 +166,7 @@ class CategoryRename(BaseModel):
 class ProfileComplete(BaseModel):
     phone: str
     city: Optional[str] = "Delhi"
-    role: str = "attendee"  # attendee or organizer
+    role: Literal["attendee", "organizer"] = "attendee"
     org_name: Optional[str] = ""
     event_types: Optional[List[str]] = []
     instagram: Optional[str] = ""
@@ -160,7 +185,7 @@ class FeedbackCreate(BaseModel):
     star_rating: int
     feedback_text: str
 
-class OrganizerSubmissionCreate(BaseModel):
+class OrganizerSubmissionCreate(PublicLinkFields):
     organizer_name: str = Field(min_length=1)
     organizer_email: EmailStr
     organizer_phone: Optional[str] = ""
@@ -201,17 +226,22 @@ async def get_current_user(
     token = session_token
     if not token and authorization and authorization.lower().startswith("bearer "):
         token = authorization.split(" ", 1)[1].strip()
-    if not token:
+    if not token or len(token) > 4096:
         return None
     session = await db.user_sessions.find_one({"session_token": token}, {"_id": 0})
     if not session:
         return None
     expires_at = session.get("expires_at")
     if isinstance(expires_at, str):
-        expires_at = datetime.fromisoformat(expires_at)
-    if expires_at and expires_at.tzinfo is None:
+        try:
+            expires_at = datetime.fromisoformat(expires_at)
+        except ValueError:
+            return None
+    if not isinstance(expires_at, datetime) or not isinstance(session.get("user_id"), str):
+        return None
+    if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=timezone.utc)
-    if expires_at and expires_at < datetime.now(timezone.utc):
+    if expires_at <= datetime.now(timezone.utc):
         return None
     user = await db.users.find_one({"user_id": session["user_id"]}, {"_id": 0})
     return user
@@ -234,7 +264,7 @@ def create_admin_token() -> str:
 
 
 def verify_admin_token(token: str) -> bool:
-    if not token:
+    if not token or len(token) > 4096:
         return False
     try:
         payload = jwt.decode(
@@ -416,11 +446,10 @@ def generate_event_tags(title: str, category: str, short_description: str):
 # Auth Endpoints (Emergent Google)
 # -----------------------------
 @api_router.post("/auth/session")
-async def process_session(request: Request, response: Response):
-    body = await request.json()
-    session_id = body.get("session_id")
-    if not session_id:
-        raise HTTPException(status_code=400, detail="session_id required")
+async def process_session(payload: OAuthSession, response: Response):
+    session_id = payload.session_id
+    if not session_id.isascii() or any(ord(c) < 33 or ord(c) > 126 for c in session_id):
+        raise HTTPException(status_code=400, detail="Invalid session")
 
     async with httpx.AsyncClient(timeout=15.0) as http:
         r = await http.get(
@@ -429,13 +458,23 @@ async def process_session(request: Request, response: Response):
         )
     if r.status_code != 200:
         raise HTTPException(status_code=401, detail="Invalid session")
-    data = r.json()
+    try:
+        data = r.json()
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid session") from None
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=401, detail="Invalid session")
     email = data.get("email")
     session_token = data.get("session_token")
-    if not email or not session_token:
+    if (not isinstance(email, str) or not email or len(email) > 254
+            or not isinstance(session_token, str) or not session_token
+            or len(session_token) > 4096 or not session_token.isascii()
+            or any(ord(c) < 33 or ord(c) > 126 for c in session_token)):
         raise HTTPException(status_code=401, detail="Invalid session")
-    name = data.get("name", "")
-    picture = data.get("picture", "")
+    name = data.get("name") or ""
+    picture = data.get("picture") or ""
+    if not isinstance(name, str) or not isinstance(picture, str):
+        raise HTTPException(status_code=401, detail="Invalid session")
 
     existing = await db.users.find_one({"email": email}, {"_id": 0})
     if existing:
@@ -519,10 +558,13 @@ async def whatsapp_toggle(payload: WhatsAppToggle, user=Depends(require_user)):
     return {"ok": True, "enabled": payload.enabled}
 
 @api_router.post("/auth/logout")
-async def logout(response: Response, session_token: Optional[str] = Cookie(None)):
-    if session_token:
-        await db.user_sessions.delete_one({"session_token": session_token})
-    response.delete_cookie("session_token", path="/")
+async def logout(response: Response, session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)):
+    token = session_token
+    if not token and authorization and authorization.lower().startswith("bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+    if token and len(token) <= 4096:
+        await db.user_sessions.delete_one({"session_token": token})
+    response.delete_cookie("session_token", path="/", secure=True, httponly=True, samesite="none")
     return {"ok": True}
 
 # -----------------------------
@@ -530,8 +572,8 @@ async def logout(response: Response, session_token: Optional[str] = Cookie(None)
 # -----------------------------
 @api_router.post("/admin/login")
 async def admin_login(payload: AdminLogin):
-    valid_email = secrets.compare_digest(payload.email.strip().lower(), ADMIN_EMAIL.strip().lower())
-    valid_password = verify_admin_password(payload.password)
+    valid_email = secrets.compare_digest(payload.email.strip().lower().encode("utf-8"), ADMIN_EMAIL.strip().lower().encode("utf-8"))
+    valid_password = len(payload.password.encode("utf-8")) <= 72 and await asyncio.to_thread(verify_admin_password, payload.password)
     if valid_email and valid_password:
         return {"token": create_admin_token(), "email": ADMIN_EMAIL}
     raise HTTPException(status_code=401, detail="Invalid admin credentials")
@@ -550,7 +592,7 @@ async def admin_stats(_=Depends(require_admin)):
     }
 
 
-@api_router.get("/admin/remove-duplicates")
+@api_router.post("/admin/remove-duplicates")
 async def remove_duplicate_events(_=Depends(require_admin)):
     """Remove all but the oldest event for each normalized title."""
     events = []
@@ -616,7 +658,7 @@ async def export_all_events(_=Depends(require_admin)):
     return docs
 
 
-@api_router.get("/admin/backfill-event-ids")
+@api_router.post("/admin/backfill-event-ids")
 async def backfill_event_ids(_=Depends(require_admin)):
     # Events that were created before clann_event_id existed (field missing or null).
     missing_docs = []
@@ -1234,7 +1276,7 @@ async def find_duplicate_event(title: str):
                             }
                         }
                     },
-                    normalized_title,
+                    {"$literal": normalized_title},
                 ]
             }
         },
@@ -1257,6 +1299,11 @@ async def prepare_event_doc(
     clann_event_id, auto-generated skills/recommended_for tags, seats_left
     defaulting to total_seats, and a UTC created_at timestamp.
     """
+    try:
+        image_url = validated_browser_url(image_url)
+        external_link = validated_browser_url(external_link)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid event URL") from None
     event_id = f"evt_{uuid.uuid4().hex[:10]}"
     doc = {
         "event_id": event_id,
@@ -1785,6 +1832,8 @@ install_reliability(app, api_router, CORS_ORIGINS)
 
 # Include router
 app.include_router(api_router)
+
+app.add_middleware(SecurityControls, origins=CORS_ORIGINS)
 
 app.add_middleware(
     CORSMiddleware,

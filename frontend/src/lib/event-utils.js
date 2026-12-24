@@ -59,3 +59,22 @@ export const priceBadgeClass = (event) => {
     ? "bg-cta/15 text-cta-text border border-cta/50"
     : "bg-ok-bg text-ok border border-ok";
 };
+
+/** Only ordinary HTTP(S) navigation is permitted, even for legacy records. */
+export const safeExternalUrl = (value) => {
+  if (typeof value !== "string") return null;
+  const url = value.trim();
+  if (!/^https?:\/\//i.test(url) || url.length > 4096 || /[\s\x00-\x1f\x7f\\]/.test(url)) return null;
+  try {
+    const parsed = new URL(url);
+    if (!["https:", "http:"].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password) return null;
+    return url;
+  } catch {
+    return null;
+  }
+};
+
+export const openRegistrationLink = (value) => {
+  const url = safeExternalUrl(value);
+  if (url) window.open(url, "_blank", "noopener,noreferrer");
+};

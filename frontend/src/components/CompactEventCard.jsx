@@ -4,7 +4,7 @@ import { MapPin, Calendar, ChevronRight, Share2, Bookmark, Rocket } from "lucide
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { registrationStatus, priceLabel, priceBadgeClass } from "@/lib/event-utils";
+import { registrationStatus, priceLabel, priceBadgeClass, openRegistrationLink } from "@/lib/event-utils";
 import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
@@ -119,7 +119,7 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
     } catch (err) {
       console.error("[compact-card] register track failed");
     }
-    window.open(event.external_link, "_blank", "noopener,noreferrer");
+    openRegistrationLink(event.external_link);
   };
 
   const status = registrationStatus(event);

@@ -74,6 +74,10 @@ still see every event, including expired ones. `GET /events/{id}` and
 - Users: Google OAuth via Emergent, session cookie, gated server-side by the require_user dependency where required; comprehensive ownership and direct API checks remain pending.
 - Admin: separate mechanism — `X-Admin-Token` header checked by `verify_admin_token` / `require_admin`, backed by `ADMIN_TOKEN_SECRET` env var on Render. Not the same system as user auth; a logged-in user is never automatically an admin.
 
+## Security boundary (proposed combined PR)
+
+SecurityControls in backend/security_controls.py wraps normal API requests with exact browser-origin checks, bounded body reading, independent process-local sensitive-operation budgets, safe headers and fixed-template admin request logging. See ops/security-controls.md for contracts and limitations; existing backup/crash endpoints retain their guards.
+
 ## Known fragile points (read before assuming stability)
 - Render's free tier suspends the backend after ~15 minutes of no external traffic (20-30s cold start on wake). Render health monitoring is configured against GET /api/health (process liveness, not a DB readiness check). No tracked keep-alive workflow on the verified master; do not assume the backend never sleeps.
 - MongoDB Atlas free tier (M0) has no automated native snapshots. Encrypted application-level exports to Google Drive are opt-in; an owner-confirmed manual export and isolated six-collection restore succeeded. Scheduled runs, retention and recovery cadence still need verification. See Memory.md; native snapshot coverage is not implied.

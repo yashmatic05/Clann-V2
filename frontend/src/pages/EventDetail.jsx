@@ -8,7 +8,7 @@ import { MapPin, Calendar, Clock, Copy, Share2, Bookmark, ChevronRight, Rocket }
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
-import { registrationStatus, priceLabel, priceBadgeClass } from "@/lib/event-utils";
+import { registrationStatus, priceLabel, priceBadgeClass, openRegistrationLink } from "@/lib/event-utils";
 import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
@@ -82,7 +82,7 @@ const RelatedEventCard = ({ event, savedIds }) => {
             e.preventDefault();
             e.stopPropagation();
             if (event.external_link) {
-              window.open(event.external_link, "_blank", "noopener,noreferrer");
+              openRegistrationLink(event.external_link);
             }
           }}
           className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mt-auto w-full")}
@@ -198,7 +198,7 @@ const EventDetail = () => {
     if (!hasRegLink) return;
     try { await api.post(`/events/${id}/register`); }
     catch (err) { console.error("[event-detail] register track failed"); }
-    window.open(event.external_link, "_blank", "noopener,noreferrer");
+    openRegistrationLink(event.external_link);
   };
 
   if (!event) return <div className="min-h-screen bg-canvas" />;

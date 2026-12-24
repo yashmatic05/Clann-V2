@@ -1,0 +1,54 @@
+name: CLANN offline verification
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: clann-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      REACT_APP_BACKEND_URL: https://backend.example.invalid
+      MONGO_URL: mongodb://127.0.0.1:27017
+      DB_NAME: clann_offline_test
+      ADMIN_EMAIL: admin@example.invalid
+      ADMIN_PASSWORD_HASH: '$2b$12$fixture-not-a-real-password-hash'
+      ADMIN_TOKEN_SECRET: CI-only-fixture-not-a-production-secret
+      CLANN_BACKUP_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install locked frontend dependencies
+        working-directory: frontend
+        run: |
+          corepack enable
+          yarn install --frozen-lockfile --ignore-scripts
+      - name: Frontend verification
+        working-directory: frontend
+        run: |
+          yarn lint:design
+          yarn test:ci --runInBand
+          yarn build
+      - name: Edge and encrypted backup tests
+        run: |
+          node tests/event-preview.test.mjs
+          node --test tests/drive-backup.test.cjs
+      - name: Install isolated test dependencies
+        run: python -m pip install -r backend/requirements-ci.txt
+      - name: Offline backend tests (explicit allowlist)
+        working-directory: backend
+        run: |
+          python -m pytest -q -n 0 tests/test_security_controls.py tests/test_health.py tests/test_ist_expiry.py tests/test_admin_fetch_image.py tests/test_fetch_image_generic.py tests/test_backup.py tests/test_reliability.py

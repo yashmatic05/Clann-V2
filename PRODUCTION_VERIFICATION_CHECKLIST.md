@@ -9,6 +9,9 @@ For every release, record date, GitHub merge SHA, Netlify published SHA, Render 
 - Check direct API authorization, roles, ownership, input validation, rate limits, safe errors, CORS/headers and regression paths relevant to the change.
 - Verify preview with non-production fixtures. Production origin is restricted; do not loosen CORS for preview tests. No unreviewed secrets in previews.
 
+- Combined security PR: verify cookie writes on the allowed origin and denial from other origins in isolated fixtures, 429 budgets, safe URL navigation, POST-only admin maintenance, and standalone preview compatibility. See ops/security-controls.md.
+- Confirm pinned GitHub Actions workflow passes a clean install using only inert fixtures. If dependency audit cannot run, mark blocked; do not interpret lack of alerts as clean.
+
 ## After approved merge
 
 - Confirm both published deploy SHAs (or explicitly document an unchanged service) and health 200. Inspect Render failure logs and Netlify build result.

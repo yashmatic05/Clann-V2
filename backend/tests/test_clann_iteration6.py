@@ -16,10 +16,10 @@ from datetime import datetime, timezone, timedelta
 from pymongo import MongoClient
 
 BASE_URL = os.environ.get(
-    'REACT_APP_BACKEND_URL', 'https://clann-upskill.preview.emergentagent.com'
+    'REACT_APP_BACKEND_URL', ''
 ).rstrip('/')
-MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
-DB_NAME = os.environ.get('DB_NAME', 'test_database')
+MONGO_URL = os.environ.get('MONGO_URL', '')
+DB_NAME = os.environ.get('DB_NAME', '')
 
 
 # ============ Iteration 6 primary bug fix ============
@@ -154,7 +154,7 @@ class TestAdminEventCRUDRegression:
     def test_admin_login(self, api_client):
         r = api_client.post(
             f"{BASE_URL}/api/admin/login",
-            json={"email": "admin@clann.com", "password": "Clann@2026"},
+            json={"email": os.environ["ADMIN_EMAIL"], "password": os.environ["ADMIN_PASSWORD"]},
         )
         assert r.status_code == 200
         assert r.json().get("token")
