@@ -57,3 +57,14 @@ They are disabled by default. A local synthetic restore and simulated scheduling
 checks passed. Before activation, verify the Render runtime, Atlas reader grants,
 snapshot support, private Drive upload, failure notifications and an isolated
 restore from a downloaded archive. See [the runbook](ops/drive-backup/README.md).
+
+## Backup rollout verification (24 December 2026)
+
+PRs #37 and #38 are merged. The Render deployment started with Node 24.24.0.
+The backup is enabled for a controlled manual test, not scheduled. Apps Script
+and private Drive folder checks passed. Some requests received HTTP 429 before
+reaching the application; signed requests that arrived failed with HTTP 503 /
+ValueError. No production backup or restore has been verified. This follow-up
+adds fixed validation reason codes to server logs while preserving the generic
+response and all validation checks. The exact export failure still requires a
+new manual attempt after review and deployment.

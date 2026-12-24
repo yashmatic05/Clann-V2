@@ -5,7 +5,7 @@ import hmac
 import secrets
 import sys
 import time
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock
 from urllib.parse import urlunsplit
 
 from fastapi import APIRouter, FastAPI
@@ -38,7 +38,7 @@ def test_backup_off(monkeypatch):
     assert not any(route.path == backup.PATH for route in app(monkeypatch, False).routes)
 
 
-def test_backup_boundary(monkeypatch):
+def test_backup_boundary(monkeypatch, caplog):
     with TestClient(app(monkeypatch)) as client:
         for hdr in [{}, headers(-100), headers(100), dict(headers(), **{"X-Clann-Signature": "b"*64})]:
             assert client.post(backup.PATH, headers=hdr).status_code == 401
@@ -56,6 +56,15 @@ def test_backup_boundary(monkeypatch):
         backup.export.side_effect = ValueError("private fixture")
         response = client.post(backup.PATH, headers=headers())
         assert response.status_code == 503 and "private fixture" not in response.text
+        assert "reason=UNCLASSIFIED" in caplog.text
+        assert "private fixture" not in caplog.text
+        backup.export.side_effect = backup.BackupValidationError(
+            backup.BackupReason.INVALID_READER_IDENTITY)
+        response = client.post(backup.PATH, headers=headers())
+        assert response.status_code == 503
+        assert response.json() == {"detail": "Backup unavailable"}
+        assert "INVALID_READER_IDENTITY" not in response.text
+        assert "reason=INVALID_READER_IDENTITY" in caplog.text
 
 
 def synthetic_uri(*, user="clann_backup", host="demo.mongodb.net", path="/",
@@ -70,19 +79,48 @@ def reader_env(uri):
                 MONGO_URL=synthetic_uri(user="clann_backend"))
 
 
-@pytest.mark.parametrize("change", [
-    {"user": "clann_backend"},
-    {"host": "other.mongodb.net"},
-    {"path": "/other"},
-    {"query": "tls=false"},
-    {"query": "authSource=other"},
-    {"scheme": "mongodb"},
+@pytest.mark.parametrize("change, reason", [
+    ({"user": "clann_backend"}, backup.BackupReason.INVALID_READER_IDENTITY),
+    ({"host": "other.mongodb.net"}, backup.BackupReason.READER_HOST_MISMATCH),
+    ({"path": "/other"}, backup.BackupReason.INVALID_READER_DATABASE),
+    ({"query": "tls=false"}, backup.BackupReason.INVALID_READER_OPTION),
+    ({"query": "authSource=other"}, backup.BackupReason.INVALID_READER_OPTION),
+    ({"scheme": "mongodb"}, backup.BackupReason.READER_HOST_MISMATCH),
+    ({"query": "malformed"}, backup.BackupReason.INVALID_READER_URI),
 ])
-def test_reader_scope(change):
-    with pytest.raises(ValueError):
+def test_reader_scope(change, reason):
+    with pytest.raises(backup.BackupValidationError) as exc:
         backup.reader_uri(reader_env(synthetic_uri(**change)))
+    assert exc.value.reason is reason
 
 
 def test_accept_same_cluster_reader():
-    uri = synthetic_uri(query="retryWrites=true&w=majority")
+    uri = synthetic_uri(query="retryWrites=true&w=majority&appName=synthetic&authSource=admin")
     assert backup.reader_uri(reader_env(uri)) == uri
+
+
+@pytest.mark.parametrize("value", ["not valid base64!", "a" * 64])
+def test_invalid_public_key_never_connects(monkeypatch, value):
+    client = Mock(side_effect=AssertionError("Must not connect"))
+    monkeypatch.setattr(backup, "MongoClient", client)
+    with pytest.raises(backup.BackupValidationError) as exc:
+        backup.export({"CLANN_BACKUP_PUBLIC_KEY": value})
+    assert exc.value.reason is backup.BackupReason.INVALID_PUBLIC_KEY
+    client.assert_not_called()
+
+
+@pytest.mark.parametrize("collection_type, options, index, reason", [
+    ("view", {}, {}, backup.BackupReason.UNSUPPORTED_COLLECTION),
+    ("collection", {"capped": True}, {}, backup.BackupReason.UNSUPPORTED_COLLECTION),
+    ("collection", {}, {"name": "fixture", "unsupported": True},
+     backup.BackupReason.UNSUPPORTED_INDEX),
+    ("collection", {}, {"name": "_id_"}, backup.BackupReason.UNEXPECTED_DATABASE),
+])
+def test_catalogue_failure_reason(collection_type, options, index, reason):
+    db = MagicMock()
+    db.list_collections.return_value = [
+        {"name": "events", "type": collection_type, "options": options, "info": {"uuid": "fixture"}}]
+    db.__getitem__.return_value.list_indexes.return_value = [index]
+    with pytest.raises(backup.BackupValidationError) as exc:
+        backup.catalogue(db)
+    assert exc.value.reason is reason
