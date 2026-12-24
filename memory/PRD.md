@@ -1,5 +1,7 @@
 # Clann — Product Requirements Document
 
+> Historical record only; current requirements and release status are in root PRD.md, Memory.md and ROADMAP.md. Never use historical credentials or run historical tests against production.
+
 ## Original Problem Statement
 Build a clean, modern web application called **Clann** — a local event discovery platform. Three user types: Attendees (browse events), Organizers (sign up to list events; profile only), and a single Admin who creates & manages all event listings.
 
@@ -11,7 +13,7 @@ Colors: Orange #F84E00 (CTA), Purple #280049/#46176D/#BF72FF, Card #18002C, BG #
 - Images: URL only (no file upload)
 - WhatsApp reminder: collect phone number (no actual sending)
 - Seed data: 3 sample events auto-loaded on first startup
-- Admin: `admin@clann.com` / `Clann@2026` at `/admin-clann-secret`
+- Admin: `admin@clann.com` / `[retired credential removed]` at `/admin-clann-secret`
 
 ## Architecture
 - Frontend: React 19 + React Router 7 + Tailwind + shadcn/ui + Satoshi

@@ -1,0 +1,30 @@
+# CLANN — Working Memory
+
+Updated 24 December 2026. This is a concise progress log, not a place for secrets or raw user information. Keep evidence and unresolved checks explicit; read the actual repository before making changes.
+
+## Baseline
+
+- GitHub repository: yashmatic05/Clann-V2, production branch master.
+- Verified starting commit for documentation: 4d1b8c9b70226cf2d23fd3010737f31780c99b43 (merged PR #41), 203 tracked files.
+- Production frontend: https://clann.netlify.app; backend: https://clann-backend.onrender.com. Netlify and Render were confirmed live on that commit; Render health returned 200. Authenticated smoke tests after #41 are still pending.
+- Stack: React 19, React Router 7, Tailwind/CRACO; FastAPI/Motor; MongoDB Atlas. See ARCHITECTURE.md.
+
+## Verified milestones / owner confirmations
+
+- Admin password was replaced with bcrypt hash-based configuration, owner verified admin login. Old exposed material must not be reused; historical Git exposure is not erased by editing current files.
+- Atlas: owner confirmed no wildcard IP rule; app and backup identities separately scoped, with old privileged identity removed (previous session). Actual grants/network rules require periodic recheck.
+- PRs #37–39: optional encrypted Google Drive backups, Image Finder connection pinning and backup diagnostics. Owner manually downloaded and digest-verified a JWE backup, then restored six collections into an isolated recovery database; owner reported match. Four Apps Script triggers installed; scheduled success and retention/restore cadence still require verification.
+- PR #40: removed inherited runtime/analytics and session-recording configuration; preserved Google authentication; corrected admin effect dependency. Production deployed; owner confirmed Google login, save/unsave and admin dashboard.
+- PR #41: crash boundary, bounded fixed-code first-party crash reports, redacted runtime diagnostics, generic unexpected 500/errors, 422 input redaction. Offline 364 frontend, 114 backend, 199 preview and 3 backup checks passed. Strict build passed; no new paid provider. Netlify and Render deployment verified; no deliberate production crash or authenticated smoke test performed by agent.
+- 24 December 2026: documentation reconciliation found missing root PRD, Rules, Phases, Design and Memory. Existing uppercase ARCHITECTURE.md and DESIGN_SYSTEM.md retained as canonical; this docs-only PR restores context, replaces stale status statements and release checklist. Release pending owner review.
+
+## Decisions
+
+- Owner approves all changes before they go live; owner merges PRs. UI revamp last.
+- Production CORS owner confirmed localhost:3000 and clann.netlify.app; preview does not automatically have access. Do not relax the allowlist for previews.
+- Owner supplied operator Clann, Delhi, India, clann2005@gmail.com, no direct payments, all ages intended. Compliance including child-data requirements remains to be reviewed.
+- No added paid services unless specifically agreed. No external tracking or session replay introduced.
+
+## Next
+
+See Phases.md and ROADMAP.md. First verify PR #41 authenticated flows; next audit sensitive endpoint controls and correct deployment/release gaps. Legal pages, SEO, accessibility and final redesign are outstanding. Update this log after each approved PR, merge, deployment and owner test; never invent completed status.

@@ -175,7 +175,7 @@
 ##   test_priority: "high_first"
 ## agent_communication:
 ##     -agent: "main"
-##     -message: "Iteration 7 (organizer submission workflow) implemented and smoke-tested locally (32/32). Backend tests in backend/tests/test_clann_iteration7.py. Please run pytest + UI verification: /organizer form submit -> admin /admin -> Submissions tab -> approve -> event appears on homepage. Admin creds: admin@clann.com / Clann@2026 (X-Admin-Token clann-admin-secret-2026-super-secure). Cleanup: TEST_iter7_* rows are deleted by the tests."
+##     -message: "Iteration 7 (organizer submission workflow) implemented and smoke-tested locally (32/32). Backend tests in backend/tests/test_clann_iteration7.py. Please run pytest + UI verification: /organizer form submit -> admin /admin -> Submissions tab -> approve -> event appears on homepage. Admin creds: admin@clann.com / [retired credential removed] (X-Admin-Token clann-admin-secret-2026-super-secure). Cleanup: TEST_iter7_* rows are deleted by the tests."
 
 ## Iteration 8 — Real-event-image priority (Aug 12, 2026)
 ## backend:

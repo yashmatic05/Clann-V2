@@ -1,5 +1,7 @@
 # Clann Auth Testing Playbook
 
+> Historical record only; current requirements and release status are in root PRD.md, Memory.md and ROADMAP.md. Never use historical credentials or run historical tests against production.
+
 ## Auth-Gated App Testing
 
 ### Step 1: Create Test User & Session
@@ -33,7 +35,7 @@ print('User ID: ' + userId);
 - `GET /api/auth/me` with cookie or Authorization: Bearer <session_token>
 - `GET /api/events` public
 - `POST /api/events/:id/save` requires auth
-- `POST /api/admin/login` with email=admin@clann.com, password=Clann@2026 → returns admin_token
+- `POST /api/admin/login` with email=admin@clann.com, password=[retired credential removed] → returns admin_token
 - `POST /api/events` with X-Admin-Token header
 
 ### Step 3: Playwright Cookie Setup
