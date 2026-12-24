@@ -11,6 +11,8 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 
 ## Verified milestones / owner confirmations
 
+- PR #46 live on Netlify and Render at 9e43b63. Public sitemap matched the event feed. Signed-in saved events and admin views verified; owner confirmed the test event was removed from Saved Events. The proposed security update refreshes SheetJS, FastAPI and Starlette. Verify GitHub checks and both production deploys after owner approval; the first scheduled backup remains a separate check.
+
 - Admin password was replaced with bcrypt hash-based configuration, owner verified admin login. Old exposed material must not be reused; historical Git exposure is not erased by editing current files.
 - Atlas: owner confirmed no wildcard IP rule; app and backup identities separately scoped, with old privileged identity removed (previous session). Actual grants/network rules require periodic recheck.
 - PRs #37–39: optional encrypted Google Drive backups, Image Finder connection pinning and backup diagnostics. Owner manually downloaded and digest-verified a JWE backup, then restored six collections into an isolated recovery database; owner reported match. Four Apps Script triggers installed; scheduled success and retention/restore cadence still require verification.
