@@ -25,7 +25,7 @@ const Search = () => {
         const { data } = await api.get("/saved");
         setSavedIds(new Set(data.map((e) => e.event_id)));
       } catch (err) {
-        console.error("[search] load saved failed", err);
+        console.error("[search] load saved failed");
       }
     })();
   }, [user]);
@@ -47,7 +47,7 @@ const Search = () => {
         const { data } = await searchEvents(query);
         setResults(data);
       } catch (err) {
-        console.error("[search] backend search failed", err);
+        console.error("[search] backend search failed");
         setError("Search failed. Please try again.");
         setResults([]);
       } finally {

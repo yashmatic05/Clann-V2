@@ -232,7 +232,12 @@ describe("mounted hero", () => {
   });
 
   test("shows a flat raised block while candidates load, then the real hero", async () => {
-    DIMENSIONS["https://cdn.example.test/wide.jpg"] = [1600, 900];
+    // Hold the image callback until the loading assertion, rather than race a 0ms timer.
+    let pending;
+    global.Image = class extends FakeImage {
+      set src(value) { this._src = value; pending = this; }
+      get src() { return this._src; }
+    };
     await mount([ev("wide")]);
 
     // Initial render: the preload has not resolved yet.
@@ -240,7 +245,11 @@ describe("mounted hero", () => {
     expect(loading).not.toBeNull();
     expect(loading.textContent).toBe("");
 
-    await settle();
+    await act(async () => {
+      pending.naturalWidth = 1600;
+      pending.naturalHeight = 900;
+      pending.onload();
+    });
     expect(byTestId("hero-banner-loading")).toBeNull();
     expect(byTestId("hero-banner")).not.toBeNull();
   });

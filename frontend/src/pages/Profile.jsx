@@ -102,7 +102,7 @@ const SavedEventCard = ({ event, index = 0, onUnsave }) => {
     if (!user) { toast.error("Sign up to register for events"); navigate("/auth"); return; }
     if (!hasRegLink) return;
     try { await api.post(`/events/${event.event_id}/register`); }
-    catch (err) { console.error("[saved-card] register track failed", err); }
+    catch (err) { console.error("[saved-card] register track failed"); }
     window.open(event.external_link, "_blank", "noopener,noreferrer");
   };
 
@@ -228,7 +228,7 @@ const Profile = () => {
       try {
         const { data } = await api.get("/saved");
         setSaved(data);
-      } catch (err) { console.error("[profile] load saved failed", err); }
+      } catch (err) { console.error("[profile] load saved failed"); }
     })();
   }, [user, loading, navigate]);
 
@@ -238,7 +238,7 @@ const Profile = () => {
       try {
         const { data } = await api.get("/submissions/mine");
         setMyEvents(data);
-      } catch (err) { console.error("[profile] load organized events failed", err); }
+      } catch (err) { console.error("[profile] load organized events failed"); }
     })();
   }, [user, loading]);
 

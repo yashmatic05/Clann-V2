@@ -1779,6 +1779,10 @@ if os.getenv("CLANN_BACKUP_ENABLED") == "1":
     from backup import install as install_backup
     install_backup(api_router, db)
 
+from reliability import install as install_reliability
+
+install_reliability(app, api_router, CORS_ORIGINS)
+
 # Include router
 app.include_router(api_router)
 

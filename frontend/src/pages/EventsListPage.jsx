@@ -122,7 +122,7 @@ const EventsListPage = () => {
           setEvents(data);
         }
       } catch (err) {
-        console.error("[EventsListPage] fetch failed", err);
+        console.error("[EventsListPage] fetch failed");
       } finally {
         setLoading(false);
       }

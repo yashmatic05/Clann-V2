@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
       setUser(data);
     } catch (err) {
       if (err?.response?.status && err.response.status !== 401) {
-        console.error("[auth] /auth/me failed", err);
+        console.error("[auth] /auth/me failed");
       }
       setUser(null);
     } finally {
@@ -34,7 +34,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await api.post("/auth/logout");
     } catch (err) {
-      console.error("[auth] logout failed", err);
+      console.error("[auth] logout failed");
     }
     setUser(null);
   }, []);

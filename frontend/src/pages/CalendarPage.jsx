@@ -29,7 +29,7 @@ const CalendarPage = () => {
         const { data } = await api.get("/registered");
         setEvents(data);
       } catch (err) {
-        console.error("[calendar] load registered failed", err);
+        console.error("[calendar] load registered failed");
       }
     })();
   }, [user, loading, navigate]);
