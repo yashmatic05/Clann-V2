@@ -40,24 +40,27 @@ const Search = () => {
       return;
     }
 
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    setResults([]);
     const performSearch = async () => {
-      setLoading(true);
-      setError(null);
       try {
-        const { data } = await searchEvents(query);
-        setResults(data);
+        const { data } = await searchEvents(query, { signal: controller.signal });
+        if (!controller.signal.aborted) setResults(data);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error("[search] backend search failed");
         setError("Search failed. Please try again.");
         setResults([]);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     // Small delay to avoid excessive API calls while typing
     const timer = setTimeout(performSearch, 300);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [q]);
 
   // Update URL when search query changes
@@ -82,6 +85,7 @@ const Search = () => {
           <SearchIcon size={16} strokeWidth={1.75} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
           <Input
             data-testid="search-input"
+            aria-label="Search events"
             autoFocus
             type="text"
             value={q}
@@ -91,7 +95,7 @@ const Search = () => {
           />
         </div>
 
-        <p className="mt-4 t-caption text-ink-muted" data-testid="search-count">
+        <p className="mt-4 t-caption text-ink-muted" data-testid="search-count" role="status">
           {loading ? "Searching..." : error ? error : `${results.length} result${results.length !== 1 ? "s" : ""}`}
         </p>
 

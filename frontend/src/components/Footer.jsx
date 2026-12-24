@@ -76,6 +76,7 @@ const Footer = () => {
             src="/brand/clann-logo-color.png"
             alt="Clann"
             data-testid="footer-logo"
+              loading="lazy" decoding="async"
             className="mt-4 self-start block h-auto w-auto max-h-12 sm:max-h-14 object-contain"
           />
         </div>
@@ -88,6 +89,7 @@ const Footer = () => {
           alt=""
           aria-hidden="true"
           data-testid="footer-monuments"
+          loading="lazy" decoding="async"
           className="block w-full h-auto select-none pointer-events-none"
           draggable={false}
         />

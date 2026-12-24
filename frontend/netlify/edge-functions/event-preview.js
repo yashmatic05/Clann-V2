@@ -61,6 +61,7 @@ export default async (request, context) => {
   // Safely serve generic SPA HTML with brand OG.
   const missingBackend = !backendUrl || !backendUrl.trim();
   let event = null;
+  let missing = false;
   if (!missingBackend) {
     backendUrl = backendUrl.trim().replace(/\/$/, "");
     // Basic URL validation — must be https
@@ -88,6 +89,7 @@ export default async (request, context) => {
             event = data;
           }
         } else {
+          missing = resp.status === 404;
           // Log status only (event_id is public — it is the URL path). No secrets.
           try {
             console.warn(`[event-preview] backend HTTP ${resp.status} for event=${eventId}`);
@@ -197,6 +199,10 @@ export default async (request, context) => {
     }
   }
 
+  if (missing) {
+    title = "Event Not Found | Clann";
+    description = "This event is no longer available.";
+  }
   const escTitle = escapeHtml(title);
   const escDesc = escapeHtml(description);
   const escImage = escapeHtml(image);
@@ -233,19 +239,19 @@ export default async (request, context) => {
   const setMeta = (html, attr, attrVal, tag) => {
     const safeVal = attrVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const re = new RegExp(`<meta[^>]*\\b${attr}=["']${safeVal}["'][^>]*>`, "i");
-    if (re.test(html)) return html.replace(re, tag);
+    if (re.test(html)) return html.replace(re, () => tag);
     return insertBeforeHeadClose(html, tag);
   };
 
   const setCanonical = (html, tag) => {
     const re = /<link[^>]*\brel=["']canonical["'][^>]*>/i;
-    if (re.test(html)) return html.replace(re, tag);
+    if (re.test(html)) return html.replace(re, () => tag);
     return insertBeforeHeadClose(html, tag);
   };
 
   // <title> — replace when present, otherwise insert.
   if (/<title>/i.test(html)) {
-    html = html.replace(/<title>.*?<\/title>/is, `<title>${escTitle}</title>`);
+    html = html.replace(/<title>.*?<\/title>/is, () => `<title>${escTitle}</title>`);
   } else {
     html = insertBeforeHeadClose(html, `<title>${escTitle}</title>`);
   }
@@ -269,13 +275,24 @@ export default async (request, context) => {
   html = setMeta(html, "name", "twitter:image", `<meta name="twitter:image" content="${escImage}" />`);
   html = setCanonical(html, `<link rel="canonical" href="${escUrl}" />`);
 
-  const modified = new Response(html, response);
+  if (missing) {
+    html = setMeta(html, "name", "robots", '<meta name="robots" content="noindex, follow" />');
+    html = html.replace(/<link[^>]*\brel=["']canonical["'][^>]*>/gi, "");
+  }
+  const modified = new Response(html, { status: missing ? 404 : response.status, headers: response.headers });
   modified.headers.set("Content-Type", "text/html; charset=utf-8");
   // Dynamic per-event metadata must not be pinned by shared caches. Netlify does
   // not cache Edge Function responses unless explicitly opted in; removing
   // s-maxage also prevents any other intermediary from holding a generic
   // fallback response for 10 minutes.
-  modified.headers.set("Cache-Control", "public, max-age=300, must-revalidate");
+  modified.headers.set("Cache-Control", event ? "public, max-age=300, must-revalidate" : "no-store");
+  if (missing) modified.headers.set("X-Robots-Tag", "noindex");
+  modified.headers.set("X-Content-Type-Options", "nosniff");
+  modified.headers.set("X-Frame-Options", "DENY");
+  modified.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  modified.headers.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  modified.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  for (const name of ["content-length", "content-encoding", "etag"]) modified.headers.delete(name);
   modified.headers.delete("x-powered-by");
   // Do not expose backend URL or env values
   return modified;

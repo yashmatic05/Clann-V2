@@ -117,6 +117,7 @@ const CompleteProfile = () => {
               <span className="px-3 flex items-center bg-raised text-ink-2 t-body-strong border-r border-line-input">+91</span>
               <input
                 data-testid="profile-phone"
+                  aria-label="Mobile number (optional)"
                 type="tel"
                 inputMode="numeric"
                 pattern="[0-9]*"

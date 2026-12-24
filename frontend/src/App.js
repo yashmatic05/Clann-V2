@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, lazy, Suspense } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider, useTheme } from "next-themes";
@@ -12,20 +12,28 @@ import {
 } from "@/lib/theme";
 
 import Home from "@/pages/Home";
-import EventDetail from "@/pages/EventDetail";
-import Auth from "@/pages/Auth";
 import AuthCallback from "@/pages/AuthCallback";
-import CompleteProfile from "@/pages/CompleteProfile";
-import AdminLogin from "@/pages/AdminLogin";
-import AdminPanel from "@/pages/AdminPanel";
-import Saved from "@/pages/Saved";
-import Profile from "@/pages/Profile";
-import CalendarPage from "@/pages/CalendarPage";
-import Search from "@/pages/Search";
-import EventsListPage from "@/pages/EventsListPage";
-import OrganizerSubmit from "@/pages/OrganizerSubmit";
-import DesignSystem from "@/pages/DesignSystem";
-import LegalPage from "@/pages/LegalPage";
+import NotFound from "@/pages/NotFound";
+import { applyRouteMetadata } from "@/lib/pageMetadata";
+const EventDetail = lazy(() => import("@/pages/EventDetail"));
+const Auth = lazy(() => import("@/pages/Auth"));
+const CompleteProfile = lazy(() => import("@/pages/CompleteProfile"));
+const AdminLogin = lazy(() => import("@/pages/AdminLogin"));
+const AdminPanel = lazy(() => import("@/pages/AdminPanel"));
+const Saved = lazy(() => import("@/pages/Saved"));
+const Profile = lazy(() => import("@/pages/Profile"));
+const CalendarPage = lazy(() => import("@/pages/CalendarPage"));
+const Search = lazy(() => import("@/pages/Search"));
+const EventsListPage = lazy(() => import("@/pages/EventsListPage"));
+const OrganizerSubmit = lazy(() => import("@/pages/OrganizerSubmit"));
+const DesignSystem = lazy(() => import("@/pages/DesignSystem"));
+const LegalPage = lazy(() => import("@/pages/LegalPage"));
+
+function PageMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => { applyRouteMetadata(pathname); }, [pathname]);
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -63,6 +71,8 @@ function AppRouter() {
   return (
     <>
       <ScrollToTop />
+      <PageMetadata />
+      <Suspense fallback={<div role="status" className="min-h-screen bg-canvas p-8 text-ink-muted">Loading...</div>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/event/:id" element={<EventDetail />} />
@@ -83,8 +93,9 @@ function AppRouter() {
         <Route path="/terms" element={<LegalPage page="terms" />} />
         <Route path="/cookies" element={<LegalPage page="cookies" />} />
         <Route path="/refunds" element={<LegalPage page="refunds" />} />
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

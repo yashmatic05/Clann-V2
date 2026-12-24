@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { api } from "@/lib/api";
+import { applyEventMetadata } from "@/lib/pageMetadata";
+import NotFound from "@/pages/NotFound";
 import Navbar from "@/components/Navbar";
 import BottomTabBar from "@/components/BottomTabBar";
 import EventCard from "@/components/EventCard";
@@ -53,7 +55,7 @@ const RelatedEventCard = ({ event, savedIds }) => {
 
         {/* Row 2 */}
         <h4 className="t-caption font-bold text-ink line-clamp-2">
-          {event.title}
+          <Link to={`/event/${event.event_id}`} onClick={(e) => e.stopPropagation()}>{event.title}</Link>
         </h4>
 
         {/* Row 3 */}
@@ -100,23 +102,40 @@ const EventDetail = () => {
   const { user } = useAuth();
   const [event, setEvent] = useState(null);
   const [related, setRelated] = useState([]);
+  const [loadError, setLoadError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState(false);
   const [remindOn, setRemindOn] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    setEvent(null);
+    setRelated([]);
+    setLoadError(null);
+    applyEventMetadata(null, id);
     (async () => {
       try {
-        const { data } = await api.get(`/events/${id}`);
+        const { data } = await api.get(`/events/${encodeURIComponent(id)}`, { signal });
+        if (signal.aborted) return;
         setEvent(data);
-        const { data: all } = await api.get("/events");
-        setRelated(all.filter((e) => e.event_id !== id).slice(0, 10));
+        applyEventMetadata(data, id);
       } catch (err) {
-        console.error("[event-detail] load failed");
-        toast.error("Event not found");
-        navigate("/");
+        if (signal.aborted) return;
+        const missing = err?.response?.status === 404;
+        setLoadError(missing ? "missing" : "unavailable");
+        if (missing) applyEventMetadata(null, id, true);
+        return;
+      }
+      try {
+        const { data: all } = await api.get("/events", { signal });
+        if (!signal.aborted) setRelated(all.filter((e) => e.event_id !== id).slice(0, 10));
+      } catch {
+        // Related recommendations must never hide a successfully loaded event.
       }
     })();
-  }, [id, navigate]);
+    return () => controller.abort();
+  }, [id, attempt]);
 
   // load saved + reminder state
   useEffect(() => {
@@ -201,7 +220,20 @@ const EventDetail = () => {
     openRegistrationLink(event.external_link);
   };
 
-  if (!event) return <div className="min-h-screen bg-canvas" />;
+  if (loadError === "missing") return <NotFound event />;
+  if (!event || event.event_id !== id) return (
+    <div className="min-h-screen bg-canvas">
+      <Navbar />
+      <main className="max-w-2xl mx-auto px-4 py-16 text-center">
+        {loadError === "unavailable" ? <>
+          <h1 className="t-h2 text-ink">Unable to load event</h1>
+          <p className="t-body text-ink-muted mt-2" role="alert">Please check your connection and try again.</p>
+          <button type="button" className={cn(buttonVariants({ variant: "primary" }), "mt-4")} onClick={() => setAttempt(n => n + 1)}>Retry</button>
+        </> : <p className="t-body text-ink-muted" role="status">Loading event...</p>}
+      </main>
+      <BottomTabBar />
+    </div>
+  );
 
   const status = registrationStatus(event);
 

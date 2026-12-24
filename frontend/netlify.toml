@@ -1,15 +1,91 @@
-# Netlify SPA fallback configuration for CLANN (Create React App).
-# All client-side routes handled by React Router (/, /profile, /events,
-# /calendar, /auth, /admin-clann-secret, ...) fall back to index.html so
-# browser refresh and direct URL navigation serve the app instead of a
-# Netlify 404 page. Build settings are unchanged (managed in Netlify UI).
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
-# Dynamic Open Graph previews for event sharing — must run BEFORE SPA fallback
+# Route-specific HTML shells generated after the React build.
 [[edge_functions]]
   path = "/event/*"
   function = "event-preview"
 
 [[redirects]]
-  from = "/*"
+  from = "/events"
+  to = "/events/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/organizer"
+  to = "/organizer/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/cookies"
+  to = "/cookies/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/refunds"
+  to = "/refunds/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/auth"
+  to = "/auth/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/complete-profile"
+  to = "/complete-profile/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/saved"
+  to = "/saved/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/profile/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/calendar"
+  to = "/calendar/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/search"
+  to = "/search/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin-clann-secret"
+  to = "/admin-clann-secret/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/design-system"
+  to = "/design-system/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/event/*"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

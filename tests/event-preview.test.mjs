@@ -305,12 +305,18 @@ await suite("Event without image (evt_cdaefbcfcd)", async () => {
   check("no stale description", !html.includes("A product of emergent.sh"));
 });
 
-// 4. Nonexistent event → backend 404 → generic fallback
+// 4. Nonexistent event: confirmed backend 404
 await suite("Nonexistent event (404)", async () => {
   const routes = { [eventRoute("evt_0000000000")]: { type: "status", status: 404 } };
   const res = await run(`${SITE}/event/evt_0000000000`, { routes });
   const html = await res.text();
-  assertGenericFallback(html, res, { eventId: "evt_0000000000" });
+  check("confirmed missing event returns 404", res.status === 404);
+  check("missing event noindex", res.headers.get("x-robots-tag") === "noindex");
+  check("missing event robots metadata", extractMetaContent(html, "name", "robots") === "noindex, follow");
+  check("missing event not cached", res.headers.get("cache-control") === "no-store");
+  check("missing event title", extractTitle(html) === "Event Not Found | Clann");
+  check("missing event retains SPA root", html.includes('<div id="root"></div>'));
+  check("edge clickjacking defense", res.headers.get("x-frame-options") === "DENY");
 });
 
 // 5. Backend timeout (abort) → generic fallback

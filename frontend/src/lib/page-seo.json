@@ -1,0 +1,82 @@
+{
+  "/": {
+    "title": "Clann - Explore More. Upskill More.",
+    "description": "Discover workshops, meetups, hackathons, and conferences curated for students and young professionals.",
+    "index": true
+  },
+  "/events": {
+    "title": "Explore Events | Clann",
+    "description": "Browse workshops, conferences, competitions and other events on Clann.",
+    "index": true
+  },
+  "/organizer": {
+    "title": "Submit an Event | Clann",
+    "description": "Submit your event for review and discovery on Clann.",
+    "index": true
+  },
+  "/privacy": {
+    "title": "Privacy Policy | Clann",
+    "description": "Find out how Clann handles personal information and privacy requests.",
+    "index": true
+  },
+  "/terms": {
+    "title": "Terms and Conditions | Clann",
+    "description": "Review the terms of using Clann and external event registration links.",
+    "index": true
+  },
+  "/cookies": {
+    "title": "Cookie Policy | Clann",
+    "description": "Learn how Clann uses cookies and browser storage.",
+    "index": true
+  },
+  "/refunds": {
+    "title": "Refund Policy | Clann",
+    "description": "Understand how refunds and third-party event registration payments are handled.",
+    "index": true
+  },
+  "/auth": {
+    "title": "Sign In | Clann",
+    "description": "Sign in to your Clann account.",
+    "index": false
+  },
+  "/complete-profile": {
+    "title": "Complete Profile | Clann",
+    "description": "Complete your Clann account profile.",
+    "index": false
+  },
+  "/saved": {
+    "title": "Saved Events | Clann",
+    "description": "View your saved events.",
+    "index": false
+  },
+  "/profile": {
+    "title": "My Profile | Clann",
+    "description": "Manage your Clann profile and preferences.",
+    "index": false
+  },
+  "/calendar": {
+    "title": "My Calendar | Clann",
+    "description": "View your Clann event calendar.",
+    "index": false
+  },
+  "/search": {
+    "title": "Search Events | Clann",
+    "description": "Search for events on Clann.",
+    "index": false
+  },
+  "/admin-clann-secret": {
+    "title": "Admin Sign In | Clann",
+    "description": "Clann administrator sign in.",
+    "index": false
+  },
+  "/admin": {
+    "title": "Administration | Clann",
+    "description": "Clann administration.",
+    "index": false
+  },
+  "/design-system": {
+    "title": "Design System | Clann",
+    "description": "Clann design reference.",
+    "index": false
+  }
+}
