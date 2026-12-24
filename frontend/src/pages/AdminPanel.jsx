@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -305,14 +305,7 @@ const AdminPanel = () => {
     image.src = url;
   };
 
-  const isAuthed = () => !!localStorage.getItem("clann_admin_token");
-
-  useEffect(() => {
-    if (!isAuthed()) { navigate("/admin-clann-secret"); return; }
-    loadData();
-  }, [navigate]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [s, e, f, subs] = await Promise.all([
         api.get("/admin/stats"),
@@ -334,7 +327,12 @@ const AdminPanel = () => {
     } finally {
       setCatLoading(false);
     }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!localStorage.getItem("clann_admin_token")) { navigate("/admin-clann-secret"); return; }
+    loadData();
+  }, [navigate, loadData]);
 
   const openAdd = () => {
     setEditingId(null);

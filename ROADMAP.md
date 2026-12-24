@@ -78,3 +78,12 @@ authentication integration remains in place; the development-only visual edits
 tool is unchanged. Regression checks cover the base HTML shell and event-preview
 success/fallback responses. Production deployment and a real Google sign-in
 smoke test are pending owner review. No new analytics provider is introduced.
+
+### Follow-up verification
+
+The admin data-loading effect now depends on a stable callback, resolving the
+strict-build React Hooks warning without changing the admin API calls or token
+handling. The deploy preview is not a trusted production authentication origin;
+keep the existing CORS allowlist in place. Live-account verification requires
+an owner-approved trusted environment; use isolated fixture-based regression
+checks before release rather than exposing production credentials to a preview.
