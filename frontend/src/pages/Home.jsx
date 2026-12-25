@@ -216,7 +216,13 @@ const Home = () => {
 
           {/* Mobile-only structured feed — shown only when the "All" chip is active (desktop never renders this) */}
           {isAll && !loading && !failed && (
-            <MobileEventFeed events={filteredEvents} govEvents={govEvents} savedIds={savedIds} homepageSections={homepageSections} />
+            <MobileEventFeed
+              events={filteredEvents}
+              govEvents={govEvents}
+              savedIds={savedIds}
+              homepageSections={homepageSections}
+              mobileLightDiscover
+            />
           )}
         </motion.div>
       </AnimatePresence>

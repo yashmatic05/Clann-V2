@@ -1,0 +1,305 @@
+/* DiscoverEventRail.css — P2b mobile-light Upcoming Events variant.
+ *
+ * The feed and card share the existing DOM, handlers, state and test IDs. The
+ * optional Discover elements are hidden by default; every visual override is
+ * gated by html.light and the existing mobile breakpoint. Consequently a
+ * dark mobile viewport, desktop and every non-opted-in caller keep the legacy
+ * presentation. No second card, poster, image test id or action is mounted.
+ *
+ * Geometry at the 430px reference: the section's 20px insets leave 390px;
+ * a 260px card plus the 16px track gap puts the second card at x=296px, so
+ * 114px is visible before the right inset. At 375px the same calculation
+ * leaves 59px. The track's right padding preserves an end inset and makes the
+ * last ticket reachable without widening the page.
+ */
+
+/* Optional Discover-only content stays out of the legacy and dark UI. */
+.home-discover-view-all,
+.home-discover-description,
+.home-discover-divider,
+.home-discover-clock,
+.home-discover-share-icon,
+.home-discover-save-icon {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  /* --- Rail, header and horizontal track --------------------------------- */
+
+  html.light .clann-mobile-light.home-discover-events {
+    box-sizing: border-box;
+    width: auto;
+    max-width: calc(100% - 40px);
+    margin: 32px 20px 0;
+    padding: 0;
+    background-color: rgb(var(--c-clann-canvas));
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-header-inset {
+    padding: 0;
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-header {
+    gap: 16px;
+    min-width: 0;
+    margin: 0 0 16px;
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-title {
+    min-width: 0;
+    margin: 0;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-legacy-view-all {
+    display: none;
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-view-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: auto;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 80px;
+    background-color: transparent;
+    color: rgb(var(--c-clann-link));
+    white-space: nowrap;
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-view-all:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: 2px;
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-track {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    /* No left inset here: the section owns the 20px screen inset. The right
+       padding is scroll content, not a visible initial gap, and lets the last
+       ticket stop with the same 20px end inset. */
+    padding: 0 20px 0 0;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html.light .clann-mobile-light.home-discover-events .home-discover-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* --- One ticket per existing CompactEventCard -------------------------- */
+
+  html.light .clann-mobile-light.home-discover-card {
+    box-sizing: border-box;
+    flex: 0 0 260px;
+    width: 260px;
+    height: auto;
+    min-height: 0;
+    border: 0;
+    /* The approved 18px mobile-light ticket radius. */
+    @apply rounded-clann-reminder;
+    background-color: rgb(var(--c-clann-surface));
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-poster {
+    flex: 0 0 172px;
+    width: 100%;
+    height: 172px;
+    min-height: 172px;
+    background-color: rgb(var(--c-clann-raised));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-actions {
+    top: 12px;
+    right: 12px;
+    z-index: 20;
+    gap: 8px;
+  }
+
+  /* The button is the 44px hit box; its pseudo-element paints the 38px
+     purple circle. The supplied 24px Phosphor artwork stays local and
+     byte-identical, while the legacy Lucide glyph is hidden only here. */
+  html.light .clann-mobile-light.home-discover-card .home-discover-share,
+  html.light .clann-mobile-light.home-discover-card .home-discover-save {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-share::before,
+  html.light .clann-mobile-light.home-discover-card .home-discover-save::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background-color: rgb(var(--c-clann-purple-action));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-share:hover::before {
+    background-color: rgb(var(--c-clann-purple-hover));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-save[aria-pressed="true"]::before {
+    background-color: rgb(var(--c-clann-purple-pressed));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-share:focus-visible,
+  html.light .clann-mobile-light.home-discover-card .home-discover-save:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: 2px;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-share-icon,
+  html.light .clann-mobile-light.home-discover-card .home-discover-save-icon {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-share svg,
+  html.light .clann-mobile-light.home-discover-card .home-discover-save svg {
+    display: none;
+  }
+
+  /* --- Ticket content: real event fields, never demo data ---------------- */
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    gap: 8px;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-tags {
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-chip-group {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-category,
+  html.light .clann-mobile-light.home-discover-card .home-discover-mode,
+  html.light .clann-mobile-light.home-discover-card .home-discover-price {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-category,
+  html.light .clann-mobile-light.home-discover-card .home-discover-mode {
+    border-color: rgb(var(--c-clann-line));
+    background-color: rgb(var(--c-clann-subtle));
+    color: rgb(var(--c-clann-ink-secondary));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-price {
+    margin-left: auto;
+    border-color: rgb(var(--c-clann-line));
+    background-color: rgb(var(--c-clann-subtle));
+    color: rgb(var(--c-clann-ink-secondary));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-title {
+    margin: 0;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-title-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-title-link:focus-visible,
+  html.light .clann-mobile-light.home-discover-card .home-discover-register:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: 2px;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0;
+    color: rgb(var(--c-clann-ink-secondary));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-divider {
+    display: block;
+    flex: 0 0 0;
+    width: 100%;
+    height: 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px dashed rgb(var(--c-clann-line));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-location,
+  html.light .clann-mobile-light.home-discover-card .home-discover-date,
+  html.light .clann-mobile-light.home-discover-card .home-discover-status {
+    min-width: 0;
+    margin: 0;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-location svg,
+  html.light .clann-mobile-light.home-discover-card .home-discover-date svg {
+    color: rgb(var(--c-clann-ink-muted));
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-clock {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: middle;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-status .rocket-bounce {
+    display: none;
+  }
+
+  html.light .clann-mobile-light.home-discover-card .home-discover-register {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    min-height: 44px;
+    margin-top: auto;
+  }
+}

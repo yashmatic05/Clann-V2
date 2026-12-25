@@ -1,11 +1,13 @@
 import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import EventCard from "@/components/EventCard";
 import CompactEventCard from "@/components/CompactEventCard";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 // Section heading: .t-h3 title in the ink token on the left, and the
 // "See All →" text link in the cta-text token on the right (R3, R8).
-const SectionHeading = ({ title }) => {
+const SectionHeading = ({ title, mobileLightDiscover = false }) => {
   const navigate = useNavigate();
 
   const handleSeeAll = () => {
@@ -27,43 +29,103 @@ const SectionHeading = ({ title }) => {
     }
   };
 
+  const legacyViewAllClass =
+    "t-caption font-bold text-cta-text cursor-pointer hover:underline";
+
   return (
-    <div className="flex items-center justify-between">
-      <h2 className="t-h3 text-ink">{title}</h2>
-      <span
-        onClick={handleSeeAll}
-        className="t-caption font-bold text-cta-text cursor-pointer hover:underline"
+    <div
+      className={cn(
+        "flex items-center justify-between",
+        mobileLightDiscover && "home-discover-header"
+      )}
+    >
+      <h2
+        className={cn(
+          "t-h3 text-ink",
+          mobileLightDiscover && "t-clann-section-title home-discover-title"
+        )}
       >
-        See All →
-      </span>
+        {title}
+      </h2>
+      {mobileLightDiscover ? (
+        <>
+          {/* The legacy link remains mounted for dark mode. The scoped
+              stylesheet exchanges it for the real Discover link only in
+              mobile light below 768px. */}
+          <span
+            onClick={handleSeeAll}
+            className={cn(legacyViewAllClass, "home-discover-legacy-view-all")}
+          >
+            See All →
+          </span>
+          <Link
+            to="/events?filter=upcoming"
+            className={cn(
+              buttonVariants({ variant: "link", size: "sm" }),
+              "home-discover-view-all t-clann-caption-link"
+            )}
+          >
+            View all
+          </Link>
+        </>
+      ) : (
+        <span onClick={handleSeeAll} className={legacyViewAllClass}>
+          See All →
+        </span>
+      )}
     </div>
   );
 };
 
-// Horizontal scrollable row of compact cards — 16px left padding, 12px gap,
-// no visible scrollbar, smooth iOS touch scroll
-const HorizontalRow = ({ events, savedIds }) => (
-  <div className="mt-3 flex gap-3 overflow-x-auto scrollbar-hide [-webkit-overflow-scrolling:touch] px-4 pb-1">
+// Legacy horizontal row: 16px left padding, 12px gap, no visible scrollbar,
+// smooth iOS touch scroll. Discover overrides only its opted-in track.
+const HorizontalRow = ({ events, savedIds, mobileLightDiscover = false }) => (
+  <div
+    className={cn(
+      "mt-3 flex gap-3 overflow-x-auto scrollbar-hide [-webkit-overflow-scrolling:touch] px-4 pb-1",
+      mobileLightDiscover && "home-discover-track"
+    )}
+  >
     {events.map((ev, i) => (
       <CompactEventCard
         key={ev.event_id}
         event={ev}
         index={i}
         initialSaved={savedIds ? savedIds.has(ev.event_id) : false}
+        mobileLightDiscover={mobileLightDiscover}
       />
     ))}
   </div>
 );
 
-const HorizontalSection = ({ title, events, savedIds }) => {
+const HorizontalSection = ({
+  title,
+  events,
+  savedIds,
+  mobileLightDiscover = false,
+}) => {
   if (events.length === 0) return null;
   return (
-    <section className="mt-8 overflow-x-hidden max-w-full">
-      <div className="px-4">
-        <SectionHeading title={title} />
+    <section
+      className={cn(
+        "mt-8 overflow-x-hidden max-w-full",
+        mobileLightDiscover && "clann-mobile-light home-discover-events"
+      )}
+    >
+      <div
+        className={cn("px-4", mobileLightDiscover && "home-discover-header-inset")}
+      >
+        <SectionHeading
+          title={title}
+          mobileLightDiscover={mobileLightDiscover}
+        />
       </div>
       <div className="overflow-hidden overflow-x-hidden max-w-full">
-        <HorizontalRow events={events} savedIds={savedIds} />
+        <HorizontalRow
+          events={events}
+          savedIds={savedIds}
+          mobileLightDiscover={mobileLightDiscover}
+        />
       </div>
     </section>
   );
@@ -100,7 +162,13 @@ const VerticalBlock = ({ events, startIndex, savedIds }) => {
  * consume events, so they never appear in both a custom section and a
  * hardcoded section.
  */
-const MobileEventFeed = ({ events, govEvents, savedIds, homepageSections = [] }) => {
+const MobileEventFeed = ({
+  events,
+  govEvents,
+  savedIds,
+  homepageSections = [],
+  mobileLightDiscover = false,
+}) => {
   const feed = useMemo(() => {
     const shown = new Set();
 
@@ -194,7 +262,12 @@ const MobileEventFeed = ({ events, govEvents, savedIds, homepageSections = [] })
 
       {/* Upcoming Events horizontal scroll section */}
       {feed.upcoming.length > 0 && (
-        <HorizontalSection title="Upcoming Events" events={feed.upcoming} savedIds={savedIds} />
+        <HorizontalSection
+          title="Upcoming Events"
+          events={feed.upcoming}
+          savedIds={savedIds}
+          mobileLightDiscover={mobileLightDiscover}
+        />
       )}
 
       {/* 2 stacked full width EventCards */}

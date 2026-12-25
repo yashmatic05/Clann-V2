@@ -9,6 +9,7 @@ import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import "./DiscoverEventRail.css";
 
 /**
  * Category chips match EventCard (R2). Both are uniform, token-based chips:
@@ -34,20 +35,29 @@ const chipClass =
   "inline-flex h-6 shrink-0 items-center rounded-md border px-1 t-caption font-semibold whitespace-nowrap";
 
 /**
- * Compact fixed-size event card (200 x 280px) for horizontal scroll rows
- * on the mobile homepage feed. Never resizes: image is a fixed 100px,
- * title clamps at 2 lines, everything else truncates to 1 line.
- * Register behavior is identical to EventCard.
+ * Compact event card for horizontal scroll rows on the mobile homepage feed.
+ * The legacy card stays fixed at 200 x 280px with a 100px image. The optional
+ * mobileLightDiscover variant is restyled only by DiscoverEventRail.css;
+ * Register behavior is identical to EventCard in both presentations.
  *
  * Vertical budget at the R3 type scale (content box = 280 - 100 image - 16
  * padding = 164px, minus 5 x 4px gaps = 144px):
  *   chips 24 + title 32 + location 16 + date 16 + status 16 + button 36 = 140px
  * so p-2 (not p-3) is what keeps the fixed height from clipping.
  */
-const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
+const CompactEventCard = ({
+  event,
+  index = 0,
+  initialSaved = false,
+  mobileLightDiscover = false,
+}) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [saved, setSaved] = useState(initialSaved);
+  const discoverScope = mobileLightDiscover
+    ? " clann-mobile-light home-discover-card"
+    : "";
+  const discoverHook = (name) => (mobileLightDiscover ? ` ${name}` : "");
 
   useEffect(() => {
     setSaved(initialSaved);
@@ -55,7 +65,8 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
 
   // Same share behavior as EventDetail/EventCard: native share sheet
   // (Web Share API) when available, otherwise copy the branded message —
-  // not the raw URL — to the clipboard. Button, icon and layout unchanged.
+  // not the raw URL — to the clipboard. Only the scoped Discover artwork and
+  // layout differ; this handler is shared unchanged.
   const copyLink = async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -128,21 +139,34 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
   return (
     <article
       data-testid={`compact-card-${index}`}
-      className="relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard"
+      className={`relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard${discoverScope}`}
     >
-      {/* Image — fixed 100px height */}
-      <div className="relative h-[100px] shrink-0 overflow-hidden bg-raised">
+      {/* Image — fixed 100px height in the legacy card; the scoped Discover
+          stylesheet changes only this opted-in instance to a 172px poster. */}
+      <div
+        className={`relative h-[100px] shrink-0 overflow-hidden bg-raised${discoverHook("home-discover-poster")}`}
+      >
         <EventImage event={event} size="sm" className="h-full w-full" />
         {/* R1: solid surface/ink chips instead of a translucent black overlay, so
             they stay legible over any photograph in both themes. */}
-        <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
+        <div
+          className={`absolute top-2 right-2 z-10 flex items-center gap-2${discoverHook("home-discover-actions")}`}
+        >
           <button
             type="button"
             onClick={copyLink}
             aria-label="Copy link"
             title="Copy link"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised"
+            className={`flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised${discoverHook("home-discover-share")}`}
           >
+            {mobileLightDiscover && (
+              <img
+                src="/brand/redesign/home-discover/discover-share.svg"
+                alt=""
+                aria-hidden="true"
+                className="home-discover-share-icon"
+              />
+            )}
             <Share2 size={16} strokeWidth={1.75} />
           </button>
           <button
@@ -155,9 +179,18 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
               "flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-fast ease-standard",
               saved
                 ? "border-selected bg-selected text-on-selected"
-                : "border-line bg-surface text-ink hover:bg-raised"
+                : "border-line bg-surface text-ink hover:bg-raised",
+              mobileLightDiscover && "home-discover-save"
             )}
           >
+            {mobileLightDiscover && (
+              <img
+                src="/brand/redesign/home-discover/discover-bookmark.svg"
+                alt=""
+                aria-hidden="true"
+                className="home-discover-save-icon"
+              />
+            )}
             <Bookmark
               size={16}
               strokeWidth={1.75}
@@ -167,30 +200,63 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
         </div>
       </div>
 
-      {/* Content — all lines clamped/truncated to keep the fixed 280px height */}
-      <div className="flex-1 min-h-0 p-2 flex flex-col gap-1">
+      {/* Legacy content keeps its fixed-height clamps; Discover overrides the
+          geometry only inside its mobile-light scope. */}
+      <div
+        className={`flex-1 min-h-0 p-2 flex flex-col gap-1${discoverHook("home-discover-content")}`}
+      >
         {/* LEFT GROUP: Category + Mode | RIGHT GROUP: Free/Paid */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 overflow-hidden">
-            <span className={`${chipClass} ${categoryColor(event.category)}`}>
+        <div
+          className={`flex items-center justify-between gap-2${discoverHook("home-discover-tags")}`}
+        >
+          <div
+            className={`flex items-center gap-2 min-w-0 overflow-hidden${discoverHook("home-discover-chip-group")}`}
+          >
+            <span
+              className={`${chipClass} ${categoryColor(event.category)}${discoverHook("home-discover-category t-clann-caption")}`}
+            >
               {event.category}
             </span>
-            <span className={`${chipClass} bg-raised text-ink-2 border-line`}>
+            <span
+              className={`${chipClass} bg-raised text-ink-2 border-line${discoverHook("home-discover-mode t-clann-caption")}`}
+            >
               {event.mode}
             </span>
           </div>
-          <span className={`${chipClass} ${priceBadgeClass(event)}`}>
+          <span
+            className={`${chipClass} ${priceBadgeClass(event)}${discoverHook("home-discover-price t-clann-caption")}`}
+          >
             {priceLabel(event)}
           </span>
         </div>
 
         {/* Title — max 2 lines */}
-        <h3 className="t-caption font-bold text-ink line-clamp-2">
-          <Link to={`/event/${event.event_id}`} className="after:absolute after:inset-0">{event.title}</Link>
+        <h3
+          className={`t-caption font-bold text-ink line-clamp-2${discoverHook("home-discover-title t-clann-tile-title")}`}
+        >
+          <Link
+            to={`/event/${event.event_id}`}
+            className={`after:absolute after:inset-0${discoverHook("home-discover-title-link")}`}
+          >
+            {event.title}
+          </Link>
         </h3>
 
+        {/* Discover uses the existing plain-text summary as React text. It is
+            hidden outside the mobile-light scope, including dark mode. */}
+        {mobileLightDiscover && event.short_description ? (
+          <p className="home-discover-description t-clann-copy-small text-ink-muted">
+            {event.short_description}
+          </p>
+        ) : null}
+        {mobileLightDiscover && (
+          <div className="home-discover-divider" aria-hidden="true" />
+        )}
+
         {/* Location — 1 line, truncated */}
-        <p className="flex items-center gap-1 t-caption text-ink-2 truncate">
+        <p
+          className={`flex items-center gap-1 t-caption text-ink-2 truncate${discoverHook("home-discover-location t-clann-meta")}`}
+        >
           <MapPin size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
           <span className="truncate">
             {event.city}
@@ -199,7 +265,9 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
         </p>
 
         {/* Date — 1 line, truncated */}
-        <p className="flex items-center gap-1 t-caption text-ink-2 truncate">
+        <p
+          className={`flex items-center gap-1 t-caption text-ink-2 truncate${discoverHook("home-discover-date t-clann-meta")}`}
+        >
           <Calendar size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
           <span className="truncate">{displayDate}</span>
         </p>
@@ -207,11 +275,23 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
         {/* Registration status — 1 line, truncated with rocket animation for urgent.
             R2/R4: urgency uses the danger token so the Register button stays the
             card's only orange element. R7: lucide Rocket replaces the emoji. */}
-        <p className={cn("t-caption font-semibold truncate",
-          status.tone === "urgent" ? "text-danger" :
-          status.tone === "muted" ? "text-ink-muted" :
-          "text-ink-2"
-        )}>
+        <p
+          className={cn(
+            "t-caption font-semibold truncate",
+            status.tone === "urgent" ? "text-danger" :
+              status.tone === "muted" ? "text-ink-muted" :
+                "text-ink-2",
+            mobileLightDiscover && "home-discover-status t-clann-meta"
+          )}
+        >
+          {mobileLightDiscover && (
+            <img
+              src="/brand/redesign/home-discover/discover-clock.svg"
+              alt=""
+              aria-hidden="true"
+              className="home-discover-clock"
+            />
+          )}
           {status.tone === "urgent" ? (
             <span className="rocket-bounce inline-flex items-center gap-1"><Rocket size={16} strokeWidth={1.75} /></span>
           ) : null}
@@ -230,7 +310,8 @@ const CompactEventCard = ({ event, index = 0, initialSaved = false }) => {
             "relative z-10 mt-auto w-full",
             // Keep the native title tooltip reachable while disabled, which the
             // shared disabled:pointer-events-none would otherwise block.
-            "disabled:pointer-events-auto disabled:cursor-not-allowed"
+            "disabled:pointer-events-auto disabled:cursor-not-allowed",
+            mobileLightDiscover && "home-discover-register"
           )}
         >
           Register <ChevronRight size={16} strokeWidth={1.75} />
