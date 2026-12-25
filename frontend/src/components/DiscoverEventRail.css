@@ -23,8 +23,18 @@
   display: none;
 }
 
+/* The standalone closing-soon rail has no legacy fallback: it is available
+   only in the same opted-in mobile-light scope as the Discover variant. */
+.home-closing-soon {
+  display: none;
+}
+
 @media (max-width: 767.98px) {
   /* --- Rail, header and horizontal track --------------------------------- */
+
+  html.light .clann-mobile-light.home-closing-soon {
+    display: block;
+  }
 
   html.light .clann-mobile-light.home-discover-events {
     box-sizing: border-box;
