@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import BottomTabBar from "@/components/BottomTabBar";
 import { MapPin, Calendar, ChevronLeft } from "lucide-react";
-import { registrationStatus, openRegistrationLink } from "@/lib/event-utils";
+import {
+  registrationStatus,
+  openRegistrationLink,
+  selectClosingSoonEvents,
+} from "@/lib/event-utils";
 import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
@@ -95,36 +99,64 @@ const EventsListPage = () => {
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const latestRequest = useRef(0);
 
   useEffect(() => {
+    const request = ++latestRequest.current;
+    let cancelled = false;
+
+    const isCurrentRequest = () =>
+      !cancelled && request === latestRequest.current;
+
     (async () => {
       setLoading(true);
       try {
-        let params = {};
+        const params = {};
         if (categoryParam) {
-          // fetch GET /api/events with params { homepage_category: category }
+          // Keep the existing category request and its client-side refinement.
           params.homepage_category = categoryParam;
         } else if (filter) {
           if (filter === "upcoming") {
             // fetch GET /api/events sorted by event_date ascending
           } else if (filter === "government") {
             params.is_government = true;
-          } else {
+          } else if (filter !== "closing-soon") {
             params.category = filter;
           }
+          // closing-soon deliberately reuses the full public /events response:
+          // do not forward Home's mode/category state, and do not exclude
+          // government events before applying the shared seven-day selector.
         }
         const { data } = await api.get("/events", { params });
+        if (!isCurrentRequest()) return;
+
+        const received = Array.isArray(data) ? data : [];
         if (categoryParam) {
-          setEvents(data.filter((e) => (e.homepage_category || "").trim() === categoryParam.trim()));
+          setEvents(
+            received.filter(
+              (event) =>
+                (event.homepage_category || "").trim() === categoryParam.trim(),
+            ),
+          );
+        } else if (filter === "closing-soon") {
+          setEvents(
+            selectClosingSoonEvents(received, undefined, registrationStatus),
+          );
         } else {
-          setEvents(data);
+          setEvents(received);
         }
       } catch (err) {
+        if (!isCurrentRequest()) return;
         console.error("[EventsListPage] fetch failed");
+        setEvents([]);
       } finally {
-        setLoading(false);
+        if (isCurrentRequest()) setLoading(false);
       }
     })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [filter, categoryParam]);
 
   const getPageTitle = () => {
@@ -132,6 +164,7 @@ const EventsListPage = () => {
     if (!filter) return "Events";
     if (filter === "upcoming") return "Upcoming Events";
     if (filter === "government") return "Government Events";
+    if (filter === "closing-soon") return "Registration closing soon";
     if (filter.toLowerCase() === "workshop") return "Workshops";
     if (filter.toLowerCase() === "hackathon") return "Hackathons";
     if (filter.toLowerCase() === "meetup") return "Meetups";

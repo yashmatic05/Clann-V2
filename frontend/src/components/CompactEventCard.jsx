@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MapPin, Calendar, ChevronRight, Share2, Bookmark, Rocket } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +10,12 @@ import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import "./DiscoverEventRail.css";
+
+const getAccountKey = (user) => {
+  if (!user) return null;
+  const key = user.user_id ?? user.id ?? user.email ?? user.sub;
+  return key === undefined || key === null ? "authenticated" : `account:${String(key)}`;
+};
 
 /**
  * Category chips match EventCard (R2). Both are uniform, token-based chips:
@@ -50,10 +56,20 @@ const CompactEventCard = ({
   index = 0,
   initialSaved = false,
   mobileLightDiscover = false,
+  onSaveChange,
+  saveCoordinator,
 }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [saved, setSaved] = useState(initialSaved);
+  const accountKey = getAccountKey(user);
+  const accountKeyRef = useRef(accountKey);
+  const userVersionRef = useRef(0);
+
+  if (accountKeyRef.current !== accountKey) {
+    accountKeyRef.current = accountKey;
+    userVersionRef.current += 1;
+  }
   const discoverScope = mobileLightDiscover
     ? " clann-mobile-light home-discover-card"
     : "";
@@ -61,7 +77,7 @@ const CompactEventCard = ({
 
   useEffect(() => {
     setSaved(initialSaved);
-  }, [initialSaved]);
+  }, [initialSaved, accountKey]);
 
   // Same share behavior as EventDetail/EventCard: native share sheet
   // (Web Share API) when available, otherwise copy the branded message —
@@ -98,20 +114,53 @@ const CompactEventCard = ({
       navigate("/auth");
       return;
     }
-    try {
-      if (saved) {
-        await api.delete(`/events/${event.event_id}/save`);
-        setSaved(false);
-        toast.success("Removed from saved");
-      } else {
-        await api.post(`/events/${event.event_id}/save`);
-        setSaved(true);
-        toast.success("Saved!");
-      }
-    } catch (err) {
+
+    const nextSaved = !saved;
+    const userVersion = userVersionRef.current;
+    const isCurrentUser = () => userVersionRef.current === userVersion;
+    const onSuccess = () => {
+      if (!isCurrentUser()) return;
+      setSaved(nextSaved);
+      toast.success(nextSaved ? "Saved!" : "Removed from saved");
+    };
+    const onError = () => {
+      if (!isCurrentUser()) return;
       console.error("[compact-card] save toggle failed");
       toast.error("Something went wrong");
+    };
+
+    if (saveCoordinator) {
+      try {
+        await saveCoordinator.toggleSave(
+          event.event_id,
+          nextSaved,
+          () => nextSaved
+            ? api.post(`/events/${event.event_id}/save`)
+            : api.delete(`/events/${event.event_id}/save`),
+          { isCurrent: isCurrentUser, onSuccess, onError }
+        );
+      } catch (err) {
+        onError();
+      }
+      return;
     }
+
+    try {
+      if (nextSaved) {
+        await api.post(`/events/${event.event_id}/save`);
+      } else {
+        await api.delete(`/events/${event.event_id}/save`);
+      }
+    } catch (err) {
+      onError();
+      return;
+    }
+
+    // Keep standalone cards on their existing local mutation and feedback.
+    if (!isCurrentUser()) return;
+    setSaved(nextSaved);
+    toast.success(nextSaved ? "Saved!" : "Removed from saved");
+    onSaveChange?.(event.event_id, nextSaved);
   };
 
   const hasRegLink = !!(event.external_link && event.external_link.trim());

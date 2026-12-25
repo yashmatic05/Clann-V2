@@ -1,9 +1,21 @@
-import React, { useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EventCard from "@/components/EventCard";
 import CompactEventCard from "@/components/CompactEventCard";
+import ClosingSoonRail from "@/components/ClosingSoonRail";
+import { useAuth } from "@/context/AuthContext";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+const getAccountKey = (user) => {
+  if (!user) return null;
+  const key = user.user_id ?? user.id ?? user.email ?? user.sub;
+  return key === undefined || key === null ? "authenticated" : `account:${String(key)}`;
+};
+
+const isCurrentAccount = (accountRef, account) =>
+  accountRef.current.key === account.key &&
+  accountRef.current.generation === account.generation;
 
 // Section heading: .t-h3 title in the ink token on the left, and the
 // "See All →" text link in the cta-text token on the right (R3, R8).
@@ -79,7 +91,13 @@ const SectionHeading = ({ title, mobileLightDiscover = false }) => {
 
 // Legacy horizontal row: 16px left padding, 12px gap, no visible scrollbar,
 // smooth iOS touch scroll. Discover overrides only its opted-in track.
-const HorizontalRow = ({ events, savedIds, mobileLightDiscover = false }) => (
+const HorizontalRow = ({
+  events,
+  savedIds,
+  mobileLightDiscover = false,
+  onSaveChange,
+  saveCoordinator,
+}) => (
   <div
     className={cn(
       "mt-3 flex gap-3 overflow-x-auto scrollbar-hide [-webkit-overflow-scrolling:touch] px-4 pb-1",
@@ -93,6 +111,8 @@ const HorizontalRow = ({ events, savedIds, mobileLightDiscover = false }) => (
         index={i}
         initialSaved={savedIds ? savedIds.has(ev.event_id) : false}
         mobileLightDiscover={mobileLightDiscover}
+        onSaveChange={mobileLightDiscover ? onSaveChange : undefined}
+        saveCoordinator={mobileLightDiscover ? saveCoordinator : undefined}
       />
     ))}
   </div>
@@ -103,6 +123,8 @@ const HorizontalSection = ({
   events,
   savedIds,
   mobileLightDiscover = false,
+  onSaveChange,
+  saveCoordinator,
 }) => {
   if (events.length === 0) return null;
   return (
@@ -125,6 +147,8 @@ const HorizontalSection = ({
           events={events}
           savedIds={savedIds}
           mobileLightDiscover={mobileLightDiscover}
+          onSaveChange={onSaveChange}
+          saveCoordinator={saveCoordinator}
         />
       </div>
     </section>
@@ -153,9 +177,9 @@ const VerticalBlock = ({ events, startIndex, savedIds }) => {
  * Layout: alternating pattern of stacked full-width EventCard pairs and
  * horizontal scroll sections for categorized events.
  *
- * Order: pair → Upcoming → pair → Government → pair → Workshops → pair →
- * Hackathons → pair → Meetups → pair → custom homepage_category sections →
- * remaining events as stacked cards.
+ * Order: pair → Upcoming → Closing soon (opt-in) → pair → Government → pair →
+ * Workshops → pair → Hackathons → pair → Meetups → pair → custom
+ * homepage_category sections → remaining events as stacked cards.
  *
  * Deduplication: a single Set tracks every shown event_id across ALL sections.
  * Custom homepage_category events are reserved BEFORE hardcoded sections
@@ -169,6 +193,184 @@ const MobileEventFeed = ({
   homepageSections = [],
   mobileLightDiscover = false,
 }) => {
+  const { user } = useAuth();
+  const accountKey = getAccountKey(user);
+  const accountRef = useRef({
+    key: accountKey,
+    generation: 0,
+    reset: false,
+    savedIdsBeforeChange: savedIds,
+  });
+  const pendingSavesRef = useRef(new Map());
+  const saveIntentsRef = useRef(new Map());
+  const savedIdsPropRef = useRef(savedIds);
+
+  // The two opted-in rails can contain the same loaded event. Keep their Save
+  // state in this feed instance, rather than changing Home or global auth state.
+  // Other feed sections continue to receive the original savedIds prop.
+  const [railSavedIds, setRailSavedIds] = useState(() => new Set(savedIds || []));
+
+  // Invalidate requests as soon as the authenticated account changes. The
+  // generation check is also repeated when React applies an async state update.
+  if (accountRef.current.key !== accountKey) {
+    accountRef.current = {
+      key: accountKey,
+      generation: accountRef.current.generation + 1,
+      reset: true,
+      savedIdsBeforeChange: savedIdsPropRef.current,
+    };
+    pendingSavesRef.current.clear();
+    saveIntentsRef.current.clear();
+  }
+
+  const handleRailSaveChange = useCallback((eventId, isSaved, account, isCurrent) => {
+    setRailSavedIds((current) => {
+      if (account && !isCurrentAccount(accountRef, account)) return current;
+      if (isCurrent && !isCurrent()) return current;
+      if (current.has(eventId) === isSaved) return current;
+      const next = new Set(current);
+      if (isSaved) next.add(eventId);
+      else next.delete(eventId);
+      return next;
+    });
+  }, []);
+
+  const toggleRailSave = useCallback((eventId, nextSaved, request, callbacks = {}) => {
+    // Both rail copies share this map. A second tap while the first request is
+    // pending is a duplicate, not a second POST/DELETE or a second toggle.
+    if (pendingSavesRef.current.has(eventId)) {
+      return Promise.resolve({ status: "duplicate" });
+    }
+
+    const account = {
+      key: accountRef.current.key,
+      generation: accountRef.current.generation,
+    };
+    const entry = {
+      eventId,
+      nextSaved,
+      account,
+      previousIntent: saveIntentsRef.current.get(eventId),
+      ...callbacks,
+    };
+    saveIntentsRef.current.set(eventId, {
+      eventId,
+      saved: nextSaved,
+      status: "pending",
+      account,
+      entry,
+    });
+    pendingSavesRef.current.set(eventId, entry);
+
+    const isCurrent = () =>
+      isCurrentAccount(accountRef, account) &&
+      (!entry.isCurrent || entry.isCurrent());
+
+    let requestResult;
+    try {
+      requestResult = request();
+    } catch (error) {
+      requestResult = Promise.reject(error);
+    }
+
+    return Promise.resolve(requestResult)
+      .then(
+        () => {
+          if (!isCurrent() || saveIntentsRef.current.get(eventId)?.entry !== entry) {
+            return { status: "stale" };
+          }
+          // Keep the confirmed intent for this feed/account. A late saved-events
+          // snapshot must not roll back a successful Save or Remove.
+          saveIntentsRef.current.set(eventId, {
+            eventId,
+            saved: nextSaved,
+            status: "confirmed",
+            account,
+            entry,
+          });
+          handleRailSaveChange(eventId, nextSaved, account, entry.isCurrent);
+          entry.onSuccess?.();
+          return { status: "success" };
+        },
+        (error) => {
+          if (!isCurrent()) return { status: "stale" };
+          const currentIntent = saveIntentsRef.current.get(eventId);
+          if (currentIntent?.entry === entry) {
+            if (entry.previousIntent) {
+              saveIntentsRef.current.set(eventId, entry.previousIntent);
+            } else {
+              saveIntentsRef.current.delete(eventId);
+            }
+          }
+          entry.onError?.(error);
+          return { status: "error", error };
+        }
+      )
+      .finally(() => {
+        // An old account's request must not clear a newer account's pending entry.
+        if (pendingSavesRef.current.get(eventId) === entry) {
+          pendingSavesRef.current.delete(eventId);
+        }
+      });
+  }, [handleRailSaveChange]);
+
+  const railSaveCoordinator = useMemo(
+    () => ({ toggleSave: toggleRailSave }),
+    [toggleRailSave]
+  );
+
+  // On an account change, do not reuse the previous account's saved IDs. If
+  // Home supplies a new Set in the same render, treat it as the new snapshot;
+  // otherwise wait for the next savedIds prop instead of showing stale data.
+  useEffect(() => {
+    if (!accountRef.current.reset) return;
+    const account = {
+      key: accountRef.current.key,
+      generation: accountRef.current.generation,
+    };
+    accountRef.current.reset = false;
+    const hasNewSnapshot = savedIds !== accountRef.current.savedIdsBeforeChange;
+    const next = hasNewSnapshot ? new Set(savedIds || []) : new Set();
+    savedIdsPropRef.current = savedIds;
+    setRailSavedIds((current) =>
+      isCurrentAccount(accountRef, account) ? next : current
+    );
+  }, [accountKey, savedIds]);
+
+  useEffect(() => {
+    if (accountRef.current.reset || savedIds === savedIdsPropRef.current) return;
+    const account = {
+      key: accountRef.current.key,
+      generation: accountRef.current.generation,
+    };
+    savedIdsPropRef.current = savedIds;
+    const incoming = new Set(savedIds || []);
+
+    setRailSavedIds((current) => {
+      if (!isCurrentAccount(accountRef, account)) return current;
+      const merged = new Set(incoming);
+      for (const [eventId, intent] of saveIntentsRef.current) {
+        if (
+          intent.account.key !== account.key ||
+          intent.account.generation !== account.generation
+        ) {
+          saveIntentsRef.current.delete(eventId);
+          continue;
+        }
+        if (intent.status === "pending") {
+          // Do not let a response received during a mutation change its card.
+          if (current.has(eventId)) merged.add(eventId);
+          else merged.delete(eventId);
+        } else if (incoming.has(eventId) !== intent.saved) {
+          // Confirmed local mutations win over late saved-events responses.
+          if (intent.saved) merged.add(eventId);
+          else merged.delete(eventId);
+        }
+      }
+      return merged;
+    });
+  }, [accountKey, savedIds]);
+
   const feed = useMemo(() => {
     const shown = new Set();
 
@@ -265,8 +467,22 @@ const MobileEventFeed = ({
         <HorizontalSection
           title="Upcoming Events"
           events={feed.upcoming}
-          savedIds={savedIds}
+          savedIds={mobileLightDiscover ? railSavedIds : savedIds}
           mobileLightDiscover={mobileLightDiscover}
+          onSaveChange={mobileLightDiscover ? handleRailSaveChange : undefined}
+          saveCoordinator={mobileLightDiscover ? railSaveCoordinator : undefined}
+        />
+      )}
+
+      {/* P2d Step 1: use the same loaded feed events, immediately after Discover.
+          The opt-in branch keeps the rail absent for every other caller. */}
+      {mobileLightDiscover && (
+        <ClosingSoonRail
+          events={events}
+          savedIds={railSavedIds}
+          onSaveChange={handleRailSaveChange}
+          saveCoordinator={railSaveCoordinator}
+          showViewAll
         />
       )}
 
