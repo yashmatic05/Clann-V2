@@ -59,3 +59,5 @@ Use the production verification checklist after each approved merge. Reconcile c
 - Work stays on `arena/9eb96e68-clann-v2`, based on PR #51's head `e82f0b2`; the session cannot push to PR #51's different head branch. Prepare a focused fix PR targeting that branch. No merge or deployment. Rollback: revert the test/documentation correction commit.
 
 - GitHub workflow dispatch was attempted for the fix branch but the integration returned HTTP 403 (`Resource not accessible by integration`). The normal `pull_request` workflow only targets `master`, so a fix PR targeting PR #51's head will not itself run that workflow. Once the fix is integrated into #51, its normal PR workflow should run; full CI remains pending.
+
+- Published fix PR #52: https://github.com/yashmatic05/Clann-V2/pull/52, targeting `codex/mobile-government-events` so it can update #51. Integration awaits owner approval; #51 has not been merged or deployed.
