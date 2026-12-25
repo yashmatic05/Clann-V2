@@ -32,3 +32,13 @@ export const mobileHomeLocationEdit = {
   name: "mobileHomeLocationEdit",
   enabled: true,
 };
+
+/**
+ * Cultural Events tile in the P1c Explore your Clann grid.
+ * LOCAL_ONLY — toggles the local status "Cultural events are coming soon."
+ * It has no matching filter, so it must never change the category or fetch.
+ */
+export const mobileExploreCultural = {
+  name: "mobileExploreCultural",
+  enabled: true,
+};
