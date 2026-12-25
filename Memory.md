@@ -12,6 +12,7 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 ## Verified milestones / owner confirmations
 
 - PR #46 live on Netlify and Render at 9e43b63. Public sitemap matched the event feed. Signed-in saved events and admin views verified; owner confirmed the test event was removed from Saved Events. The proposed security update refreshes SheetJS, FastAPI and Starlette. Verify GitHub checks and both production deploys after owner approval; the first scheduled backup remains a separate check.
+- 25 December 2026: P0 mobile-light foundation prepared locally from the PR #47 merge. It adds only scoped opt-in `html.light .clann-mobile-light` tokens/type below 768px, six same-origin `@font-face` declarations, Tailwind `clann-*` color/radius/spacing keys, DESIGN_SYSTEM.md section P0 and guardrail coverage; no markup, routes, handlers or page opt-in, so current pages should be unchanged. Branch remains unpushed pending founder approval. Apple sign-in is deferred and not implemented.
 
 - Admin password was replaced with bcrypt hash-based configuration, owner verified admin login. Old exposed material must not be reused; historical Git exposure is not erased by editing current files.
 - Atlas: owner confirmed no wildcard IP rule; app and backup identities separately scoped, with old privileged identity removed (previous session). Actual grants/network rules require periodic recheck.

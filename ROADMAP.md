@@ -28,7 +28,8 @@ Updated 24 December 2026, based on actual master after PR #45. See Memory.md for
 - Image upload, AI-generated posters or wider-web search/scraping: require product, cost, permissions/content rights and security review. Existing Image Finder is suggest-only and works with event registration pages.
 - Direct payments/refunds or monetization: no direct payment integration today. Owner approval required before changing this.
 - Future business direction under consideration: broader Delhi-only upskilling/creative event coverage, external registrations and possible organizer-paid featured placement after proven audience; no commitment. Verify rights, sourcing quality, moderation and economics before automated aggregation.
-- Redesign: after non-UI readiness sign-off, use the approved Figma screen set. Do not change design tokens or navigation now.
+- Redesign: after non-UI readiness sign-off, use the approved Figma screen set. P0 (25 Dec 2026) adds only the scoped, opt-in mobile-light foundation in DESIGN_SYSTEM.md section P0 (tokens, self-hosted fonts, exact radii/spacing, guardrail checks); no page opts in, legacy tokens and navigation are unchanged, and the branch remains unpushed pending founder approval.
+- Apple sign-in: deferred. Not implemented; do not claim that an Apple sign-in service works.
 
 ## Release discipline
 

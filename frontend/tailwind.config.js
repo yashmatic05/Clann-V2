@@ -41,7 +41,19 @@ module.exports = {
       borderRadius: {
         sm: '8px',
         md: '12px',
-        lg: '16px'
+        lg: '16px',
+        // P0 measured Figma radii for the future mobile-light header/reminder.
+        'clann-header-pill': '80px',
+        'clann-reminder': '18px'
+      },
+      // P0 named mobile-light spacing keys. Legacy R6 spacing remains unchanged.
+      spacing: {
+        'clann-edge': '20px',
+        'clann-header-inset': '24px',
+        'clann-header-gap': '20px',
+        'clann-section-gap': '32px',
+        'clann-icon-gap': '16px',
+        'clann-icon-inset': '8px'
       },
       // R5 — elevation. Both resolve to `none` in dark mode (see index.css),
       // where elevated surfaces use bg-raised plus a border instead.
@@ -94,6 +106,30 @@ module.exports = {
         ok: token('ok'),
         'ok-bg': token('ok-bg'),
         scrim: token('scrim'),
+
+        // --- P0 mobile-light tokens (opt-in; scoped in index.css) ----------
+        'clann-canvas': token('clann-canvas'),
+        'clann-surface': token('clann-surface'),
+        'clann-raised': token('clann-raised'),
+        'clann-subtle': token('clann-subtle'),
+        'clann-selected': token('clann-selected'),
+        'clann-ink': token('clann-ink'),
+        'clann-ink-secondary': token('clann-ink-secondary'),
+        'clann-ink-muted': token('clann-ink-muted'),
+        'clann-link': token('clann-link'),
+        'clann-icon': token('clann-icon'),
+        'clann-icon-surface': token('clann-icon-surface'),
+        'clann-line': token('clann-line'),
+        'clann-focus': token('clann-focus'),
+        'clann-purple-action': token('clann-purple-action'),
+        'clann-purple-hover': token('clann-purple-hover'),
+        'clann-purple-pressed': token('clann-purple-pressed'),
+        'clann-on-purple': token('clann-on-purple'),
+        'clann-purple-tint': token('clann-purple-tint'),
+        'clann-lime-tint': token('clann-lime-tint'),
+        'clann-orange-tint': token('clann-orange-tint'),
+        'clann-action': token('clann-action'),
+        'clann-on-action': token('clann-on-action'),
 
         // --- shadcn/ui aliases (R2 mapping) -------------------------------
         // background=canvas, foreground=ink, card=surface, popover=surface,
