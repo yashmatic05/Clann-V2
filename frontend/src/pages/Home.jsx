@@ -116,8 +116,14 @@ const Home = () => {
       <div className="clann-mobile-home-legacy-slot">
         <Navbar />
       </div>
-      {/* The hero picks its own slides from real, wide, upcoming images. */}
-      <HeroBanner events={bannerPool} />
+      {/* The hero picks its own slides from real, wide, upcoming images.
+          P1b — mobile light featured banner: the wrapper below is
+          display:contents at every width (see HeroBanner.css), so it adds no
+          box, gap or focus stop and no test id; it only scopes the banner's
+          mobile-light geometry. Props and the component are unchanged. */}
+      <div className="clann-mobile-light clann-mobile-featured-slot">
+        <HeroBanner events={bannerPool} />
+      </div>
       <WhatsAppReminderBar testid="whatsapp-bar-home" />
 
       {/* Row 1 — Online / Offline mode toggle with live event counts */}

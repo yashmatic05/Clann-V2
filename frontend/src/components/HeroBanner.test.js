@@ -16,11 +16,47 @@ const React = require("react");
 const { act } = React;
 const { createRoot } = require("react-dom/client");
 
+/* jsdom has no TextEncoder/TextDecoder and react-router's development build
+ * reads TextEncoder at module scope, so this runs before anything that pulls
+ * the router in (everything below uses require so the order holds). */
+const { TextEncoder, TextDecoder } = require("util");
+if (typeof global.TextEncoder === "undefined") global.TextEncoder = TextEncoder;
+if (typeof global.TextDecoder === "undefined") global.TextDecoder = TextDecoder;
+
 /* react-router-dom 7.15's published package points `main` at dist/main.js,
  * which the tarball does not contain, so Jest's CJS resolver cannot load it
- * (webpack uses the `exports` map and is unaffected). A virtual mock of the one
- * hook the hero needs is enough here and keeps this test dependency-free. */
-jest.mock("react-router-dom", () => ({ useNavigate: () => () => {} }), { virtual: true });
+ * (webpack uses the `exports` map and is unaffected). These mocks hand back the
+ * REAL package from its own CommonJS files: the hero's own tests still get a
+ * stubbed useNavigate because they mount it outside any router, while the Home
+ * integration block below uses MemoryRouter, Link and useLocation. */
+jest.mock(
+  "react-router/dom",
+  () => require("../../node_modules/react-router/dist/development/dom-export.js"),
+  { virtual: true }
+);
+jest.mock(
+  "react-router-dom",
+  () => ({
+    ...require("../../node_modules/react-router-dom/dist/index.js"),
+    useNavigate: () => () => {},
+  }),
+  { virtual: true }
+);
+
+/* Home (used only by the P1b integration block) reads the session user and the
+ * event feed. Neither mock changes what the banner does: the hero still runs on
+ * whatever events Home passes it. */
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({ user: null, loading: false }),
+}));
+jest.mock("@/lib/api", () => ({
+  api: {
+    get: jest.fn(() => Promise.resolve({ data: [] })),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+  },
+}));
 
 const HeroBanner = require("./HeroBanner").default;
 const { orderHeroCandidates, isHeroWorthy, HERO_MAX_SLIDES } = require("./HeroBanner");
@@ -435,5 +471,119 @@ describe("HeroBanner.css — the P1b scope", () => {
     expect(src).toContain('referrerPolicy="no-referrer"');
     expect(src).toContain('decoding="async"');
     expect(src).toContain('className="w-full h-full object-cover pointer-events-none"');
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* P1b — the Home scope wrapper                                             */
+/* ------------------------------------------------------------------------- */
+
+describe("Home — the P1b scope wraps only the featured banner", () => {
+  const { ThemeProvider } = require("next-themes");
+  const { MemoryRouter } = require("react-router-dom");
+  const Home = require("@/pages/Home").default;
+  const { api } = require("@/lib/api");
+
+  const HOME_EVENT = {
+    event_id: "home-ev-1",
+    title: "Delhi Print Fair",
+    image_url: "https://cdn.example.test/home-wide.jpg",
+    event_date: "2999-01-01",
+    featured: true,
+    mode: "Offline",
+    category: "Workshop",
+    homepage_category: "",
+    is_government: false,
+  };
+
+  const stubFeed = (events) => {
+    api.get.mockImplementation(async (path, config) => {
+      if (path === "/events" && config && config.params && config.params.is_government) {
+        return { data: [] };
+      }
+      if (path === "/events") return { data: events };
+      return { data: [] };
+    });
+  };
+
+  const renderHome = async () => {
+    await act(async () => {
+      root.render(
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <MemoryRouter initialEntries={["/"]}>
+            <Home />
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+    });
+    await settle();
+  };
+
+  const slot = () => container.querySelector(".clann-mobile-featured-slot");
+
+  test("the wrapper is a transparent div around exactly the hero section", async () => {
+    DIMENSIONS["https://cdn.example.test/home-wide.jpg"] = [1600, 900];
+    stubFeed([HOME_EVENT]);
+    await renderHome();
+
+    const scope = slot();
+    expect(scope).not.toBeNull();
+    expect(scope.tagName).toBe("DIV");
+    expect(scope.className).toContain("clann-mobile-light");
+    // No new hook for tests and no new landmark: the wrapper is inert.
+    expect(scope.getAttribute("data-testid")).toBeNull();
+    expect(scope.getAttribute("role")).toBeNull();
+
+    const hero = byTestId("hero-banner");
+    expect(hero).not.toBeNull();
+    expect(scope.children).toHaveLength(1);
+    expect(scope.firstElementChild).toBe(hero);
+
+    // It scopes the banner only — never the header, the toggle or the feed.
+    expect(scope.contains(byTestId("mobile-home-header"))).toBe(false);
+    expect(scope.contains(byTestId("top-navbar"))).toBe(false);
+    expect(scope.contains(byTestId("mode-toggle"))).toBe(false);
+    expect(scope.contains(byTestId("whatsapp-bar-home"))).toBe(false);
+
+    // The banner inside Home is the same component, with the same poster.
+    expect(scope.querySelector(".hero-banner__inset")).not.toBeNull();
+    expect(scope.querySelector(".hero-banner__frame").className).toContain("rounded-lg");
+    expect(hero.querySelector("img").getAttribute("src")).toBe(HOME_EVENT.image_url);
+    expect(byTestId("hero-slide-0").getAttribute("aria-label")).toBe(
+      `Open ${HOME_EVENT.title}`
+    );
+  });
+
+  test("an empty feed leaves the wrapper empty, so it reserves no space", async () => {
+    stubFeed([]);
+    await renderHome();
+
+    const scope = slot();
+    expect(scope).not.toBeNull();
+    expect(scope.children).toHaveLength(0);
+    expect(byTestId("hero-banner")).toBeNull();
+    expect(byTestId("hero-banner-loading")).toBeNull();
+    // display:contents means the empty wrapper cannot paint a gap or a block.
+    expect(BANNER_CSS).toContain("display: contents;");
+  });
+
+  test("the P1a header wiring and Home's requests are untouched by P1b", async () => {
+    stubFeed([]);
+    await renderHome();
+
+    const legacy = container.querySelector(".clann-mobile-home-legacy-slot");
+    expect(legacy).not.toBeNull();
+    expect(legacy.contains(byTestId("top-navbar"))).toBe(true);
+    expect(byTestId("mobile-home-header")).not.toBeNull();
+    expect(slot().contains(byTestId("mobile-home-header"))).toBe(false);
+
+    const requested = api.get.mock.calls.map(([path]) => path);
+    expect(requested.filter((path) => path === "/events")).toHaveLength(2);
+    const governmentCall = api.get.mock.calls.find(
+      ([, config]) => config && config.params && config.params.is_government
+    );
+    expect(governmentCall).toBeDefined();
+    // Guests never fetch /saved.
+    expect(requested).not.toContain("/saved");
   });
 });
