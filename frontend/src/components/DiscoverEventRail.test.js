@@ -47,7 +47,6 @@ const MobileEventFeed = require("./MobileEventFeed").default;
 const CompactEventCard = require("./CompactEventCard").default;
 const { api } = require("@/lib/api");
 const { toast } = require("sonner");
-const { todayIST } = require("@/lib/dates");
 
 const CSS = fs.readFileSync(path.join(__dirname, "DiscoverEventRail.css"), "utf8");
 const HOME_SOURCE = fs.readFileSync(path.join(__dirname, "../pages/Home.jsx"), "utf8");
@@ -173,6 +172,7 @@ afterEach(async () => {
   });
   container.remove();
   openSpy.mockRestore();
+  jest.useRealTimers();
 });
 
 describe("DiscoverEventRail — feed selection, ordering and scope", () => {
@@ -520,9 +520,13 @@ describe("DiscoverEventRail — registration states and safe opening", () => {
 
   test.each([
     ["closed", { registration_deadline: "2020-01-01" }, "Registration closed"],
-    ["urgent", { registration_deadline: todayIST() }, "Registration closes today"],
+    ["urgent", { registration_deadline: "2026-03-10T12:00:00" }, "Registration closes today"],
     ["normal", { registration_deadline: "2099-01-01" }, "Register before"],
   ])("renders the %s registration state with the supplied clock", async (_name, overrides, expected) => {
+    // registrationStatus uses device-local calendar days. Pin both the clock
+    // and deadline to local time instead of mixing a live IST day with the
+    // runner's timezone (which differs after 18:30 UTC on GitHub Actions).
+    jest.useFakeTimers().setSystemTime(new Date(2026, 2, 10, 9, 0, 0));
     await renderCard({
       mobileLightDiscover: true,
       event: makeEvent("status", overrides),

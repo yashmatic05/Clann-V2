@@ -81,3 +81,15 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 ## Next
 
 See Phases.md and ROADMAP.md. Verify the currently published commits and owner-authenticated flows; review proposed SEO/performance PR, then final accessibility/content and release evidence. Child-data decision, strict CSP, dependency audit, automated backup evidence and final redesign remain outstanding. Update this log after each approved PR, merge, deployment and owner test; never invent completed status.
+
+## 25 December 2026 — PR #51 offline-check investigation
+
+GitHub reports no merge conflicts for PR #51 (`codex/mobile-government-events`, head `e82f0b2`). Its offline run `51834936746` failed in Frontend verification at approximately 19:16 UTC; later steps were skipped. GitHub job metadata/annotations are accessible, but the Actions log-download hosts are blocked in this sandbox. Local reproduction found the Discover urgent-state test expected “Registration closes today” but received “1 Day Left”: its live IST deadline was already tomorrow relative to the UTC runner's local day. This depends on invocation time and runner timezone, not the new Home artwork.
+
+Corrected only `DiscoverEventRail.test.js`: use a fixed local deadline, freeze the local clock in the three registration-state cases, restore timers in teardown, and remove the unused live-date import. This preserves the existing production helper and UI rather than changing date semantics to satisfy a flaky test. Code/test-verified locally: design guardrail passes; 22 runnable frontend suites/545 tests pass; 32 Discover tests pass in UTC and Asia/Kolkata; the three status cases pass in America/Los_Angeles too. A full Discover run in Los Angeles has a separate pre-existing date-only display fixture failure (31 passed/1 failed), not hidden by changing production behavior. Node/edge checks: 193 event-preview and 10 other tests pass.
+
+Full locked install/build is not locally verified: `cdn.sheetjs.com` and `assets.emergent.sh` are blocked. An ignored temporary dependency tree uses the reachable locked registry packages, without SheetJS or visual-edits. Three spreadsheet suites cannot load; `CI=true` build stops at missing `xlsx`. Tracked package/lock files are unchanged. GitHub Actions full verification is pending. No production requests, merge, or deployment. This session must stay on `arena/9eb96e68-clann-v2`; PR #51 uses another head branch, so publish a fix PR targeting that head rather than pushing to it. Rollback: revert this test/documentation correction commit.
+
+- GitHub workflow dispatch was attempted for the fix branch but the integration returned HTTP 403 (`Resource not accessible by integration`). The normal `pull_request` workflow only targets `master`, so a fix PR targeting PR #51's head will not itself run that workflow. Once the fix is integrated into #51, its normal PR workflow should run; full CI remains pending.
+
+- Published fix PR #52: https://github.com/yashmatic05/Clann-V2/pull/52, targeting `codex/mobile-government-events` so it can update #51. Integration awaits owner approval; #51 has not been merged or deployed.
