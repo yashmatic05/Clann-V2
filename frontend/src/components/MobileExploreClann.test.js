@@ -24,6 +24,36 @@ const { createRoot } = require("react-dom/client");
 const fs = require("fs");
 const path = require("path");
 
+/* jsdom has no TextEncoder/TextDecoder and react-router's development build
+ * reads TextEncoder at module scope, so it is polyfilled before the router is
+ * required (everything below uses require, so that order holds). */
+const { TextEncoder, TextDecoder } = require("util");
+if (typeof global.TextEncoder === "undefined") global.TextEncoder = TextEncoder;
+if (typeof global.TextDecoder === "undefined") global.TextDecoder = TextDecoder;
+
+/* react-router-dom 7.15's published package points `main` at dist/main.js,
+ * which the tarball does not contain, so Jest's CJS resolver cannot load it
+ * (webpack uses the `exports` map and is unaffected). These mocks hand back the
+ * REAL package from its own CommonJS files; the Home block below uses
+ * MemoryRouter, Link and useLocation. */
+jest.mock(
+  "react-router/dom",
+  () => require("../../node_modules/react-router/dist/development/dom-export.js"),
+  { virtual: true }
+);
+jest.mock(
+  "react-router-dom",
+  () => require("../../node_modules/react-router-dom/dist/index.js"),
+  { virtual: true }
+);
+
+/* Home reads the signed-in user from AuthContext; the integration block swaps
+ * that value instead of standing up the provider (which would call /auth/me). */
+let mockHomeUser = null;
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({ user: mockHomeUser, loading: false }),
+}));
+
 jest.mock("@/lib/api", () => ({
   api: {
     get: jest.fn(),
@@ -94,6 +124,15 @@ const click = async (element) => {
   await act(async () => {
     element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   });
+};
+
+const settle = async (rounds = 6) => {
+  for (let i = 0; i < rounds; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
 };
 
 const press = async (key) => {
@@ -484,5 +523,184 @@ describe("MobileExploreClann.css — the scoped contract", () => {
     const count = (re) => (CSS.match(re) || []).length;
     expect(count(/box-shadow:/g)).toBe(count(/box-shadow:\s*none/g));
     expect(count(/transform:/g)).toBe(count(/transform:\s*none/g));
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* P1c — Home integration                                                   */
+/* ------------------------------------------------------------------------- */
+
+describe("Home — Explore your Clann is wired to the existing filters", () => {
+  const { MemoryRouter } = require("react-router-dom");
+  const { ThemeProvider } = require("next-themes");
+  const Home = require("@/pages/Home").default;
+
+  const FIXTURE = {
+    event_id: "explore-ev-1",
+    title: "Delhi Print Fair",
+    image_url: "https://cdn.example.test/explore-wide.jpg",
+    event_date: "2999-01-01",
+    featured: false,
+    mode: "Offline",
+    category: "Workshop",
+    homepage_category: "",
+    is_government: false,
+  };
+
+  const stubFeed = () => {
+    api.get.mockImplementation(async (path, config) => {
+      if (path === "/events" && config && config.params && config.params.is_government) {
+        return { data: [] };
+      }
+      if (path === "/events") return { data: [FIXTURE] };
+      return { data: [] };
+    });
+  };
+
+  const renderHome = async () => {
+    await act(async () => {
+      root.render(
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <MemoryRouter initialEntries={["/"]}>
+            <Home />
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+    });
+    await settle(8);
+  };
+
+  const eventCalls = () =>
+    api.get.mock.calls.filter(([path]) => path === "/events");
+
+  const chip = (name) => container.querySelector(`[data-testid="chip-${name}"]`);
+  const scrollSpy = jest.fn();
+
+  beforeEach(() => {
+    mockHomeUser = null;
+    stubFeed();
+    // jsdom has no layout: assert the REQUEST, never a real scroll position.
+    Element.prototype.scrollIntoView = scrollSpy;
+  });
+
+  afterEach(() => {
+    mockHomeUser = null;
+    delete Element.prototype.scrollIntoView;
+  });
+
+  test("the section sits after the featured banner and before the reminder", async () => {
+    await renderHome();
+
+    const explore = q("mobile-explore-clann");
+    expect(explore).not.toBeNull();
+
+    const featuredSlot = container.querySelector(".clann-mobile-featured-slot");
+    expect(featuredSlot).not.toBeNull();
+    expect(featuredSlot.nextElementSibling).toBe(explore);
+
+    const reminder = container.querySelector('[data-testid="whatsapp-bar-home"]');
+    expect(explore.nextElementSibling).toBe(reminder);
+
+    // Placement relative to the other existing blocks is otherwise untouched.
+    expect(container.querySelector('[data-testid="mode-toggle"]')).not.toBeNull();
+    expect(q("category-filter")).not.toBeNull();
+    expect(q("mobile-home-header")).not.toBeNull();
+    expect(q("top-navbar")).not.toBeNull();
+  });
+
+  test("an empty featured banner adds no box, and Explore still follows it", async () => {
+    api.get.mockImplementation(async (path, config) => {
+      if (path === "/events") return { data: [] };
+      return { data: [] };
+    });
+    await renderHome();
+
+    // No banner section, and no loading block either: it settled to null.
+    expect(container.querySelector('[data-testid="hero-banner"]')).toBeNull();
+    expect(container.querySelector('[data-testid="hero-banner-loading"]')).toBeNull();
+
+    const explore = q("mobile-explore-clann");
+    const featuredSlot = container.querySelector(".clann-mobile-featured-slot");
+    expect(featuredSlot.children).toHaveLength(0);
+    expect(featuredSlot.nextElementSibling).toBe(explore);
+    expect(explore.nextElementSibling).toBe(
+      container.querySelector('[data-testid="whatsapp-bar-home"]')
+    );
+  });
+
+  test("Workshops, Conferences and Hackathons reuse the existing mapped filters", async () => {
+    await renderHome();
+    const baseline = eventCalls().length;
+
+    await click(q("mobile-explore-workshops"));
+    await settle(4);
+    expect(chip("workshops").getAttribute("aria-pressed")).toBe("true");
+    expect(eventCalls()).toHaveLength(baseline + 1);
+    expect(eventCalls().at(-1)[1].params).toEqual({ category: "Workshop" });
+    expect(q("mobile-explore-workshops").getAttribute("aria-pressed")).toBe("true");
+    // The existing mode selection is untouched.
+    expect(q("mode-both").getAttribute("aria-pressed")).toBe("true");
+
+    await click(q("mobile-explore-conferences"));
+    await settle(4);
+    expect(chip("conferences").getAttribute("aria-pressed")).toBe("true");
+    expect(eventCalls().at(-1)[1].params).toEqual({ category: "Conference" });
+    expect(chip("workshops").getAttribute("aria-pressed")).toBe("false");
+
+    await click(q("mobile-explore-hackathons"));
+    await settle(4);
+    expect(chip("hackathons").getAttribute("aria-pressed")).toBe("true");
+    expect(eventCalls().at(-1)[1].params).toEqual({ category: "Hackathon" });
+    expect(eventCalls()).toHaveLength(baseline + 3);
+    expect(q("mode-both").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  test("one activation is one category update and one scroll request", async () => {
+    await renderHome();
+    const baseline = eventCalls().length;
+    scrollSpy.mockClear();
+
+    await click(q("mobile-explore-conferences"));
+    await settle(4);
+
+    expect(eventCalls()).toHaveLength(baseline + 1);
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    expect(scrollSpy).toHaveBeenCalledWith({ block: "start", behavior: "auto" });
+  });
+
+  test("Cultural Events shows its copy and changes no filter and no request", async () => {
+    await renderHome();
+    const baseline = eventCalls().length;
+    scrollSpy.mockClear();
+
+    await click(q("mobile-explore-cultural"));
+    await settle(4);
+
+    expect(q("mobile-explore-status").textContent).toBe(CULTURAL_COMING_SOON);
+    // No category change: All is still the selected chip and no tile is pressed.
+    expect(chip("all").getAttribute("aria-pressed")).toBe("true");
+    for (const id of ["workshops", "conferences", "hackathons"]) {
+      expect(q(`mobile-explore-${id}`).getAttribute("aria-pressed")).toBe("false");
+    }
+    // No extra event request, no scroll, no route change.
+    expect(eventCalls()).toHaveLength(baseline);
+    expect(scrollSpy).not.toHaveBeenCalled();
+
+    await click(q("mobile-explore-cultural"));
+    expect(q("mobile-explore-status").textContent).toBe("");
+  });
+
+  test("the existing chips still select the same tiles", async () => {
+    await renderHome();
+
+    await click(chip("workshops"));
+    await settle(4);
+    expect(q("mobile-explore-workshops").getAttribute("aria-pressed")).toBe("true");
+
+    await click(chip("all"));
+    await settle(4);
+    for (const id of ["workshops", "conferences", "hackathons"]) {
+      expect(q(`mobile-explore-${id}`).getAttribute("aria-pressed")).toBe("false");
+    }
   });
 });

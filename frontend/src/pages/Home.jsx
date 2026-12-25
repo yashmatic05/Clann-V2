@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import MobileHomeHeader from "@/components/MobileHomeHeader";
+import MobileExploreClann from "@/components/MobileExploreClann";
 import BottomTabBar from "@/components/BottomTabBar";
 import HeroBanner from "@/components/HeroBanner";
 import CategoryFilter, { chipToCategory } from "@/components/CategoryFilter";
@@ -30,6 +31,8 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // P1c — the existing mode/filter control block the Explore tiles scroll to.
+  const modeControlsRef = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -86,6 +89,16 @@ const Home = () => {
     return events;
   }, [events, mode]);
 
+  /**
+   * P1c — a real Explore tile activation. This is the same `setCategory` state
+   * the chips use, so the existing chipToCategory mapping and the existing GET
+   * /events category request do all the work; no second code path exists.
+   */
+  const handleExploreCategory = (nextCategory) => {
+    setCategory(nextCategory);
+    modeControlsRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
+  };
+
   const isAll = category === "All";
 
   const homepageSections = useMemo(() => {
@@ -124,10 +137,16 @@ const Home = () => {
       <div className="clann-mobile-light clann-mobile-featured-slot">
         <HeroBanner events={bannerPool} />
       </div>
+      {/* P1c — Explore your Clann. Mobile light only (see MobileExploreClann.css);
+          the real tiles reuse this page's own setCategory path. */}
+      <MobileExploreClann
+        activeCategory={category}
+        onSelectCategory={handleExploreCategory}
+      />
       <WhatsAppReminderBar testid="whatsapp-bar-home" />
 
       {/* Row 1 — Online / Offline mode toggle with live event counts */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <div ref={modeControlsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="inline-flex bg-raised rounded-full p-1" data-testid="mode-toggle">
           {MODES.map((m) => (
             <button
