@@ -143,7 +143,7 @@ const Home = () => {
         activeCategory={category}
         onSelectCategory={handleExploreCategory}
       />
-      <WhatsAppReminderBar testid="whatsapp-bar-home" />
+      <WhatsAppReminderBar testid="whatsapp-bar-home" mobileLightHome />
 
       {/* Row 1 — Online / Offline mode toggle with live event counts */}
       <div ref={modeControlsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
