@@ -1,0 +1,254 @@
+/* ===========================================================================
+   P1a — CLANN mobile light home header (Figma node 125:982, 390px reference)
+   ---------------------------------------------------------------------------
+   Geometry only. Colour/type come from the P0 mobile-light tokens in
+   src/index.css (html.light .clann-mobile-light) and the t-clann-* type
+   classes; this file adds no new colour, no elevation and no animation.
+
+   Two visibility rules make the header opt-in and keep the current UI intact:
+     * the header itself is display:none by default, and is shown only inside
+       html.light below 768px (the same scope as the P0 tokens);
+     * Home's legacy Navbar wrapper is layout-transparent (display:contents)
+       everywhere else and display:none in that same scope, so the hidden
+       Navbar also leaves the keyboard order.
+
+   Ancestor-qualified selectors (.clann-mobile-home-header .clann-...) are used
+   on purpose: they outrank the single-class utilities that buttonVariants and
+   the t-* classes bring in, so the measured hit areas below always win.
+   =========================================================================== */
+
+/* --- 1. Visibility switch ------------------------------------------------ */
+
+.clann-mobile-home-header {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px 20px 0;
+  background-color: rgb(var(--c-clann-canvas));
+  border: 0;
+  box-shadow: none;
+}
+
+/* The legacy Navbar keeps its own file, IDs and behaviour; the wrapper only
+   decides whether it takes part in layout. */
+.clann-mobile-home-legacy-slot {
+  display: contents;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-home-header {
+    display: block;
+  }
+
+  html.light .clann-mobile-home-legacy-slot {
+    display: none;
+  }
+}
+
+/* --- 2. Top row: logo, action cluster ----------------------------------- */
+
+.clann-mobile-home-header .clann-mobile-home-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  height: 48px;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__logo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 44px;
+  min-height: 48px;
+  border-radius: 8px;
+}
+
+/* 39.4728 x 47.9999 is the export's own box: never stretched, never cropped. */
+.clann-mobile-home-header .clann-mobile-home-header__logo-art {
+  display: block;
+  width: 39.4728px;
+  height: 47.9999px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  width: 176px;
+  height: 48px;
+}
+
+/* --- 3. Calendar + notifications pill ----------------------------------- */
+
+.clann-mobile-home-header .clann-mobile-home-header__pill {
+  position: relative;
+  display: block;
+  width: 112px;
+  height: 48px;
+  border-radius: 80px;
+}
+
+/* The supplied combined artwork owns the pill's fill and its divider. */
+.clann-mobile-home-header .clann-mobile-home-header__pill-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 112px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__pill-half {
+  position: absolute;
+  top: 0;
+  width: 56px;
+  height: 48px;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__pill-half--calendar {
+  left: 0;
+  border-radius: 80px 0 0 80px;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__pill-half--bell {
+  left: 56px;
+  border-radius: 0 80px 80px 0;
+}
+
+/* Flag-off replacement: same box, no click, no focus. */
+.clann-mobile-home-header .clann-mobile-home-header__pill-half--static {
+  pointer-events: none;
+}
+
+/* --- 4. Profile --------------------------------------------------------- */
+
+.clann-mobile-home-header .clann-mobile-home-header__profile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 80px;
+  background-color: rgb(var(--c-clann-icon-surface));
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__profile-art {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* --- 5. Location strip -------------------------------------------------- */
+
+.clann-mobile-home-header .clann-mobile-home-header__location {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  height: 25px;
+  margin-top: 20px;
+  min-width: 0;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__pin {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+/* x28: the 24px pin plus the 4px gap. The column is the 25px reference row:
+   17px for the name line box plus 8px for the city line box. */
+.clann-mobile-home-header .clann-mobile-home-header__location-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 25px;
+  min-width: 0;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__location-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  height: 17px;
+  min-width: 0;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__location-line--city {
+  height: 8px;
+}
+
+/* Glyphs are never clipped: each line box is a flex box with centred font
+   metrics and the label's own line-height stays larger than the text, so the
+   ellipse only ever cuts horizontally. */
+.clann-mobile-home-header .clann-mobile-home-header__location-name,
+.clann-mobile-home-header .clann-mobile-home-header__location-city {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(var(--c-clann-ink));
+}
+
+/* --- 6. Location pencil ------------------------------------------------- */
+
+.clann-mobile-home-header .clann-mobile-home-header__pencil {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  flex: 0 0 auto;
+  background-color: transparent;
+  border: 0;
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__pencil--static {
+  pointer-events: none;
+}
+
+/* The 17px drawing sits inside a 16px layout box, unstretched. */
+.clann-mobile-home-header .clann-mobile-home-header__pencil-art {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* --- 7. Local prototype status ------------------------------------------ */
+
+.clann-mobile-home-header .clann-mobile-home-header__status {
+  margin: 0;
+  color: rgb(var(--c-clann-ink));
+}
+
+.clann-mobile-home-header .clann-mobile-home-header__status:not(:empty) {
+  margin-top: 4px;
+}
+
+/* --- 8. Focus ----------------------------------------------------------- */
+
+/* Keeps the R7 ring, but in the mobile-light focus token, which stays visible
+   on the pale canvas and on the pill artwork. */
+.clann-mobile-home-header :focus-visible {
+  outline: 2px solid rgb(var(--c-clann-focus));
+  outline-offset: 2px;
+}

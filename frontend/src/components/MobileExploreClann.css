@@ -1,0 +1,190 @@
+/* ===========================================================================
+   P1c — "Explore your Clann" tile grid (Figma node 125:1011, 390px reference)
+   ---------------------------------------------------------------------------
+   Mobile light only. The section is display:none by default and is shown solely
+   inside html.light below 768px, so dark mode, 768/1280 and every other route
+   are untouched — and the hidden section is out of layout, the tab order and
+   the accessibility tree.
+
+   Layout: one CSS grid, two equal columns, 67 internal 4px rows (= 268px). The
+   four-row hole between the two tiles of a column is the 16px gutter; there is
+   no row-gap utility and no magic margin. Row spans are the measured Figma
+   heights rounded up to that grid: 42→168px, 28→112px, 21→84px, 35→140px.
+
+   Colour: the two purple tiles fall back to the scoped
+   --c-clann-explore-purple below (a source value with no P0 token); the two
+   orange tiles use P0's clann-action. All dot patterns and effects live in the
+   founder's PNG exports — nothing here recreates them.
+   =========================================================================== */
+
+.clann-mobile-explore {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-explore {
+    --c-clann-explore-purple: 150 92 225;
+    --clann-explore-tile-radius: 14px;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    /* 32px from the previous visible section, 20px gutters, no bottom inset. */
+    padding: 32px 20px 0;
+    background-color: rgb(var(--c-clann-canvas));
+  }
+
+  /* Heading: the t-clann-body 16/24 line box, then a 12px gap to the grid. */
+  html.light .clann-mobile-explore .clann-mobile-explore__heading {
+    margin: 0 0 12px;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(67, 4px);
+    column-gap: 16px;
+    row-gap: 0;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+
+  /* --- Tiles ------------------------------------------------------------ */
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--clann-explore-tile-radius);
+    overflow: hidden;
+    text-align: left;
+    text-decoration: none;
+    /* The tile is artwork, not a pressed button: no press scale, no shadow. */
+    transform: none;
+    box-shadow: none;
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--workshops {
+    grid-column: 1;
+    grid-row: 1 / span 42;
+    background-color: rgb(var(--c-clann-explore-purple));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--conferences {
+    grid-column: 2;
+    grid-row: 1 / span 28;
+    background-color: rgb(var(--c-clann-action));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--hackathons {
+    grid-column: 1;
+    grid-row: 47 / span 21;
+    background-color: rgb(var(--c-clann-action));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--culture {
+    grid-column: 2;
+    grid-row: 33 / span 35;
+    background-color: rgb(var(--c-clann-explore-purple));
+  }
+
+  /* Flag-off replacement: same box and artwork, no click, no focus stop. */
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--static {
+    pointer-events: none;
+  }
+
+  /* --- Artwork layers (fallback, dots, art, then live title and arrow) --- */
+
+  html.light .clann-mobile-explore .clann-mobile-explore__dots {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: block;
+    width: 39.4%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__arrow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    display: block;
+    margin: 0 auto;
+    /* The 22px artwork size is intrinsic — deliberately not a layout token. */
+    pointer-events: none;
+  }
+
+  /* --- Titles ----------------------------------------------------------- */
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile .clann-mobile-explore__title {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: block;
+    max-width: calc(60.6% - 20px);
+    overflow-wrap: break-word;
+  }
+
+  /* Purple tiles: 24px/25.6564 white — the large-text contrast decision. */
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--workshops .clann-mobile-explore__title,
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--culture .clann-mobile-explore__title {
+    font-size: 24px;
+    line-height: 25.6564px;
+    color: rgb(var(--c-clann-on-purple));
+  }
+
+  /* Orange tiles keep Figma's 22px with the dark P0 ink. */
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--conferences .clann-mobile-explore__title,
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--hackathons .clann-mobile-explore__title {
+    font-size: 22px;
+    line-height: 25.6564px;
+    color: rgb(var(--c-clann-on-action));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__title-line {
+    display: block;
+  }
+
+  /* --- Selected and focus ----------------------------------------------- */
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile[aria-pressed="true"] {
+    outline: 2px solid rgb(var(--c-clann-ink));
+    outline-offset: -4px;
+  }
+
+  /* Declared last so the focus ring wins over the selected outline. */
+  html.light .clann-mobile-explore .clann-mobile-explore__tile:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: 2px;
+  }
+
+  /* --- Local prototype status ------------------------------------------- */
+
+  html.light .clann-mobile-explore .clann-mobile-explore__status {
+    margin: 0;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__status:not(:empty) {
+    margin-top: 4px;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import { hasUsableImage } from "@/lib/event-image";
 import { isExpiredEvent, eventDateDay } from "@/lib/dates";
+import "./HeroBanner.css";
 
 /**
  * Continuous auto-sliding hero banner — image-only, no CTA button.
@@ -181,9 +182,9 @@ const HeroBanner = ({ events }) => {
     if (settled) return null;
     return (
       <section data-testid="hero-banner-loading" className="relative w-full select-none">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-8 hero-banner__inset">
           <div
-            className="rounded-lg overflow-hidden aspect-[16/9] sm:aspect-[21/9] bg-raised"
+            className="rounded-lg overflow-hidden aspect-[16/9] sm:aspect-[21/9] bg-raised hero-banner__frame"
             aria-hidden="true"
           />
         </div>
@@ -195,9 +196,9 @@ const HeroBanner = ({ events }) => {
 
   return (
     <section data-testid="hero-banner" className="relative w-full select-none">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-8 hero-banner__inset">
         <div
-          className="relative rounded-lg overflow-hidden aspect-[16/9] sm:aspect-[21/9] bg-raised cursor-pointer touch-pan-y"
+          className="relative rounded-lg overflow-hidden aspect-[16/9] sm:aspect-[21/9] bg-raised cursor-pointer touch-pan-y hero-banner__frame"
           onMouseDown={onPointerDown}
           onMouseMove={onPointerMove}
           onMouseUp={finalizeDrag}
