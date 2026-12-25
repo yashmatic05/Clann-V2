@@ -1,0 +1,48 @@
+/* ===========================================================================
+   P1b — CLANN mobile light featured event banner (Figma node 125:1006)
+   ---------------------------------------------------------------------------
+   Geometry only, and only inside html.light below 768px. The carousel, its
+   handlers, the dots and the poster <img> are untouched: this file changes the
+   inset, the top gap and the clipping box that the existing markup already has.
+   No colour outside the P0 mobile-light tokens, no elevation, no new artwork.
+
+   The 28px corner is the measured Figma frame radius. It is declared here as
+   one named scoped variable instead of a Tailwind radius, because R5's global
+   radius scale tops out at rounded-lg (16px) and must not change.
+
+   Dark mode, every width from 768px up, and every other HeroBanner caller keep
+   the existing presentation: none of these rules can match outside the scope
+   below.
+   =========================================================================== */
+
+/* Home's P1b wrapper is layout-transparent at every width — it adds no box, no
+   gap and no focus stop. It exists only to scope the rules underneath it. */
+.clann-mobile-featured-slot {
+  display: contents;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-featured-slot {
+    --clann-featured-radius: 28px;
+  }
+
+  /* The rendered banner band takes the mobile-light canvas so it matches the
+     P1a header above it. Nothing else on the page changes colour. */
+  html.light .clann-mobile-featured-slot > section {
+    background-color: rgb(var(--c-clann-canvas));
+  }
+
+  /* 20px inline inset plus the 32px header-to-banner gap replace the legacy
+     16px/24px mobile padding. The shorthand is deliberate: nothing stacks.
+     No bottom inset — the next section owns its own separation until P1c. */
+  html.light .clann-mobile-featured-slot .hero-banner__inset {
+    padding: 32px 20px 0;
+  }
+
+  /* One clipped frame for both the loading block and the loaded carousel. */
+  html.light .clann-mobile-featured-slot .hero-banner__frame {
+    aspect-ratio: 2080 / 1167;
+    border-radius: var(--clann-featured-radius);
+    background-color: rgb(var(--c-clann-raised));
+  }
+}

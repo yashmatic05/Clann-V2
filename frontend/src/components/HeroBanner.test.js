@@ -25,6 +25,14 @@ jest.mock("react-router-dom", () => ({ useNavigate: () => () => {} }), { virtual
 const HeroBanner = require("./HeroBanner").default;
 const { orderHeroCandidates, isHeroWorthy, HERO_MAX_SLIDES } = require("./HeroBanner");
 
+const fs = require("fs");
+const path = require("path");
+
+/* The stylesheet is asserted as written: jsdom computes no layout, so the
+ * measured frame (20px inset, 32px gap, 28px radius, 2080/1167) and the
+ * viewport/theme gate are checked against the source, not against pixels. */
+const BANNER_CSS = fs.readFileSync(path.join(__dirname, "HeroBanner.css"), "utf8");
+
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const LIVE = "2999-01-01";
@@ -269,5 +277,163 @@ describe("mounted hero", () => {
     expect(byTestId("hero-slide-1").querySelector("img").getAttribute("src")).toBe(
       "https://cdn.example.test/early.jpg"
     );
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* P1b — the two geometry markers                                           */
+/* ------------------------------------------------------------------------- */
+
+describe("P1b geometry markers", () => {
+  test("the loaded path carries both markers and keeps every legacy class", async () => {
+    DIMENSIONS["https://cdn.example.test/wide.jpg"] = [1600, 900];
+    await mount([ev("wide")]);
+    await settle();
+
+    const insets = container.querySelectorAll(".hero-banner__inset");
+    const frames = container.querySelectorAll(".hero-banner__frame");
+    expect(insets).toHaveLength(1);
+    expect(frames).toHaveLength(1);
+
+    // P1b appends class names; it must never replace the approved utilities.
+    expect(insets[0].className).toContain("px-4");
+    expect(insets[0].className).toContain("sm:px-6");
+    expect(insets[0].className).toContain("pt-6");
+    expect(frames[0].className).toContain("rounded-lg");
+    expect(frames[0].className).toContain("overflow-hidden");
+    expect(frames[0].className).toContain("aspect-[16/9]");
+    expect(frames[0].className).toContain("bg-raised");
+
+    // The frame is the existing clipped box that holds the track.
+    expect(frames[0].contains(byTestId("hero-track"))).toBe(true);
+    expect(byTestId("hero-banner").contains(frames[0])).toBe(true);
+  });
+
+  test("the loading path carries the same two markers on the same boxes", async () => {
+    let pending;
+    global.Image = class extends FakeImage {
+      set src(value) { this._src = value; pending = this; }
+      get src() { return this._src; }
+    };
+    await mount([ev("wide")]);
+
+    const loading = byTestId("hero-banner-loading");
+    expect(loading).not.toBeNull();
+
+    const inset = loading.querySelector(".hero-banner__inset");
+    const frame = loading.querySelector(".hero-banner__frame");
+    expect(inset).not.toBeNull();
+    expect(frame).not.toBeNull();
+
+    // Same inset and frame classes as the loaded state, so CSS gives them one box.
+    expect(inset.querySelector(".hero-banner__frame")).toBe(frame);
+    expect(frame.getAttribute("aria-hidden")).toBe("true");
+    expect(frame.className).toContain("rounded-lg");
+    expect(frame.className).toContain("bg-raised");
+    expect(frame.textContent).toBe("");
+
+    await act(async () => {
+      pending.naturalWidth = 1600;
+      pending.naturalHeight = 900;
+      pending.onload();
+    });
+    expect(byTestId("hero-banner-loading")).toBeNull();
+    const loadedFrame = container.querySelector(".hero-banner__frame");
+    expect(loadedFrame.className).toContain("cursor-pointer");
+  });
+
+  test("the settled-empty state renders nothing and adds no geometry", async () => {
+    DIMENSIONS["https://cdn.example.test/tall.jpg"] = [900, 1600];
+    await mount([ev("tall")]);
+    await settle();
+
+    expect(container.innerHTML).toBe("");
+    expect(container.querySelector(".hero-banner__inset")).toBeNull();
+    expect(container.querySelector(".hero-banner__frame")).toBeNull();
+  });
+});
+
+describe("P1b adds no artwork, promotion or duplicate markup", () => {
+  test("the hero renders exactly one image and it is the event's own poster", async () => {
+    DIMENSIONS["https://cdn.example.test/wide.jpg"] = [1600, 900];
+    await mount([ev("wide", { title: "Delhi Print Fair" })]);
+    await settle();
+
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(1);
+
+    const img = byTestId("hero-slide-0").querySelector("img");
+    expect(img).toBe(images[0]);
+    expect(img.getAttribute("src")).toBe("https://cdn.example.test/wide.jpg");
+    expect(img.getAttribute("alt")).toBe("Delhi Print Fair");
+    expect(img.getAttribute("referrerpolicy")).toBe("no-referrer");
+    expect(img.getAttribute("decoding")).toBe("async");
+    expect(img.getAttribute("loading")).toBe("eager");
+    expect(img.className).toContain("object-cover");
+  });
+
+  test("no Figma example poster, accent artwork or inline data image appears", async () => {
+    DIMENSIONS["https://cdn.example.test/wide.jpg"] = [1600, 900];
+    await mount([ev("wide")]);
+    await settle();
+
+    const html = container.innerHTML;
+    expect(html).not.toMatch(/figma/i);
+    expect(html).not.toMatch(/aesthetics/i);
+    expect(html).not.toMatch(/data:image/i);
+    expect(html).not.toMatch(/\.svg/i);
+    // One hero section, one track, no second banner or hidden sample slide.
+    expect(container.querySelectorAll("section")).toHaveLength(1);
+    expect(container.querySelectorAll('[data-testid="hero-track"]')).toHaveLength(1);
+  });
+});
+
+describe("HeroBanner.css — the P1b scope", () => {
+  const MEDIA = "@media (max-width: 767.98px) {";
+  const mediaIndex = BANNER_CSS.indexOf(MEDIA);
+  const outsideMedia = mediaIndex === -1 ? BANNER_CSS : BANNER_CSS.slice(0, mediaIndex);
+  const insideMedia = mediaIndex === -1 ? "" : BANNER_CSS.slice(mediaIndex);
+
+  test("the wrapper is layout-transparent at every width", () => {
+    const start = BANNER_CSS.indexOf(".clann-mobile-featured-slot {");
+    expect(start).toBeGreaterThan(-1);
+    const block = BANNER_CSS.slice(start, BANNER_CSS.indexOf("}", start));
+    expect(block).toContain("display: contents;");
+  });
+
+  test("every banner rule is gated behind html.light below 768px", () => {
+    expect(mediaIndex).toBeGreaterThan(-1);
+    expect(outsideMedia).not.toContain("hero-banner__");
+    expect(insideMedia).toContain("html.light .clann-mobile-featured-slot");
+    expect(insideMedia).toContain(".hero-banner__inset");
+    expect(insideMedia).toContain(".hero-banner__frame");
+    // Exactly one media query, and it is the mobile gate.
+    expect(BANNER_CSS.split("@media").length - 1).toBe(1);
+  });
+
+  test("20px inset, 32px gap, named 28px radius, 2080/1167 frame", () => {
+    expect(insideMedia).toContain("--clann-featured-radius: 28px;");
+    expect(insideMedia).toContain("padding: 32px 20px 0;");
+    expect(insideMedia).toContain("aspect-ratio: 2080 / 1167;");
+    expect(insideMedia).toContain("border-radius: var(--clann-featured-radius);");
+    // The inset shorthand replaces, rather than adds to, the legacy padding.
+    expect(insideMedia).not.toMatch(/padding-top|padding-left|padding-inline/);
+  });
+
+  test("only P0 mobile-light tokens and no elevation or artwork", () => {
+    expect(insideMedia).toContain("rgb(var(--c-clann-canvas))");
+    expect(insideMedia).toContain("rgb(var(--c-clann-raised))");
+    expect(BANNER_CSS).not.toMatch(/url\(/);
+    expect(BANNER_CSS).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(BANNER_CSS).not.toMatch(/box-shadow/);
+    expect(BANNER_CSS).not.toMatch(/gradient/i);
+  });
+
+  test("the component keeps exactly one poster element and its attributes", () => {
+    const src = fs.readFileSync(path.join(__dirname, "HeroBanner.jsx"), "utf8");
+    expect((src.match(/<img/g) || []).length).toBe(1);
+    expect(src).toContain('referrerPolicy="no-referrer"');
+    expect(src).toContain('decoding="async"');
+    expect(src).toContain('className="w-full h-full object-cover pointer-events-none"');
   });
 });
