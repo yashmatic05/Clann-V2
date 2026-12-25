@@ -49,3 +49,11 @@ Updated 24 December 2026, based on actual master after PR #45. See Memory.md for
 ## Release discipline
 
 Use the production verification checklist after each approved merge. Reconcile code, deployed commits, provider configuration and test evidence. Stale claims in historical changelogs/test reports are not current production facts.
+
+## PR #51 CI correction — 25 December 2026
+
+- Investigated failing offline job `160252122354` (run `51834936746`): frontend verification failed, later stages skipped; no merge conflict. Reproduced the Discover urgent-status assertion failure on a UTC runner after IST midnight.
+- Fix is test-only: replace a live `todayIST()` deadline with a fixed local timestamp and freeze the status cases' local clock; restore real timers after each test. Production date behavior and the mobile redesign are unchanged. The existing local-vs-IST production date semantics are not reconciled by this scoped CI fix.
+- Local evidence: design guardrail passes; 545 tests across 22 runnable suites pass; all 32 Discover tests pass in UTC and Asia/Kolkata; the three corrected status cases also pass in America/Los_Angeles. The full Discover suite in Los Angeles exposes a separate existing date-only display fixture assumption (31/32), outside this fix. Node/edge checks: 193 + 10 passed.
+- Sandbox limitations: the external SheetJS and visual-edits package hosts are blocked. Verification uses reachable locked registry packages in ignored temporary storage, omitting those packages; three spreadsheet suites cannot load and the strict build stops at missing `xlsx`. No dependency manifest/lockfile changes. Full locked verification on GitHub Actions pending.
+- Work stays on `arena/9eb96e68-clann-v2`, based on PR #51's head `e82f0b2`; the session cannot push to PR #51's different head branch. Prepare a focused fix PR targeting that branch. No merge or deployment. Rollback: revert the test/documentation correction commit.
