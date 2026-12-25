@@ -59,6 +59,14 @@ jest.mock("@/lib/api", () => ({
   },
 }));
 
+/* Home reads the signed-in user from AuthContext; the integration block below
+ * swaps that value instead of standing up the provider (which would call
+ * /auth/me). Nothing else about the context is changed. */
+let mockHomeUser = null;
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({ user: mockHomeUser, loading: false }),
+}));
+
 /* Mutable copies of the two flags so one describe block can switch them off and
  * the next test starts from the shipped state again. */
 jest.mock("@/lib/prototype", () => ({
@@ -83,6 +91,10 @@ const {
 } = require("@/lib/prototype");
 
 const CSS = fs.readFileSync(path.join(__dirname, "MobileHomeHeader.css"), "utf8");
+/* Home is only pulled in by the integration block; requiring it here keeps the
+ * router/TextEncoder ordering above intact. */
+const Home = require("@/pages/Home").default;
+const { ThemeProvider } = require("next-themes");
 
 /** The declaration block of one exact selector, as written in the CSS file. */
 const declarations = (selector) => {
@@ -500,5 +512,79 @@ describe("MobileHomeHeader.css — the measured contract", () => {
   test("focus uses the mobile-light focus token and stays visible", () => {
     const focus = declarations(".clann-mobile-home-header :focus-visible");
     expect(focus).toContain("outline: 2px solid rgb(var(--c-clann-focus));");
+  });
+});
+
+describe("Home — the header mounts without touching the legacy view", () => {
+  /* Home is rendered whole: the point is that the new banner and the existing
+   * Navbar coexist in one tree with every legacy test id still present. The
+   * theme provider is the app's own, so ThemeToggle inside the Navbar behaves
+   * as it does in App.js. */
+  const renderHome = async (user = null) => {
+    mockHomeUser = user;
+    api.get.mockResolvedValue({ data: [] });
+    await act(async () => {
+      root.render(
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <MemoryRouter initialEntries={["/"]}>
+            <Home />
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+    });
+    // Let Home's request effects settle inside act.
+    await act(async () => {});
+  };
+
+  test("a guest: both headers are in the tree and the legacy ids survive", async () => {
+    await renderHome(null);
+
+    expect(q("mobile-home-header")).not.toBeNull();
+    expect(q("top-navbar")).not.toBeNull();
+    expect(q("top-navbar").closest(".clann-mobile-home-legacy-slot")).not.toBeNull();
+
+    // BEHAVIOR FREEZE: the legacy Navbar controls are all still there.
+    expect(q("brand-logo")).not.toBeNull();
+    expect(q("nav-calendar-btn")).not.toBeNull();
+    expect(q("nav-signup-btn")).not.toBeNull();
+    expect(q("theme-toggle")).not.toBeNull();
+
+    // BEHAVIOR FREEZE: the rest of the home page is untouched.
+    expect(q("mode-toggle")).not.toBeNull();
+    expect(q("mode-both")).not.toBeNull();
+    expect(q("whatsapp-bar-home")).not.toBeNull();
+    expect(q("organizer-cta")).not.toBeNull();
+    expect(q("organizer-cta-btn")).not.toBeNull();
+    expect(q("bottom-tab-bar")).not.toBeNull();
+
+    // The new header shows the honest guest fallbacks.
+    expect(q("mobile-home-location-name").textContent).toBe(FALLBACK_LOCATION_NAME);
+    expect(q("mobile-home-location-city").textContent).toBe(FALLBACK_LOCATION_CITY);
+  });
+
+  test("a signed-in user: the same Home user reaches the header, legacy member controls stay", async () => {
+    await renderHome(MEMBER);
+
+    expect(q("mobile-home-location-name").textContent).toBe(MEMBER.org_name);
+    expect(q("mobile-home-location-city").textContent).toBe(MEMBER.city);
+    expect(q("mobile-home-profile").getAttribute("href")).toBe("/profile");
+
+    expect(q("nav-bell-btn")).not.toBeNull();
+    expect(q("nav-profile-btn")).not.toBeNull();
+  });
+
+  test("Home's own requests are unchanged by the header", async () => {
+    await renderHome(null);
+
+    const requested = api.get.mock.calls.map(([path]) => path);
+    expect(requested).toEqual(["/events", "/events"]);
+    expect(api.get.mock.calls[0][1].params).toEqual({ is_government: true });
+  });
+
+  test("a signed-in member still loads /saved once", async () => {
+    await renderHome(MEMBER);
+
+    const requested = api.get.mock.calls.map(([path]) => path);
+    expect(requested.filter((path) => path === "/saved")).toHaveLength(1);
   });
 });

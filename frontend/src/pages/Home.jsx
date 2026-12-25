@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
+import MobileHomeHeader from "@/components/MobileHomeHeader";
 import BottomTabBar from "@/components/BottomTabBar";
 import HeroBanner from "@/components/HeroBanner";
 import CategoryFilter, { chipToCategory } from "@/components/CategoryFilter";
@@ -107,7 +108,14 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-canvas overflow-x-hidden max-w-full">
-      <Navbar />
+      {/* P1a — mobile light home header. MobileHomeHeader.css shows this header
+          only inside html.light below 768px, and removes the wrapper below from
+          layout (and keyboard order) in that same scope. Everywhere else the
+          wrapper is display:contents and the existing Navbar is untouched. */}
+      <MobileHomeHeader user={user} />
+      <div className="clann-mobile-home-legacy-slot">
+        <Navbar />
+      </div>
       {/* The hero picks its own slides from real, wide, upcoming images. */}
       <HeroBanner events={bannerPool} />
       <WhatsAppReminderBar testid="whatsapp-bar-home" />

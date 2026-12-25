@@ -47,8 +47,12 @@ export const LOCATION_EDIT_COMING_SOON = "Location editing is coming soon.";
 /** Trimmed plain text, or "" — the component never renders markup from data. */
 const plainText = (value) => (typeof value === "string" ? value.trim() : "");
 
-/** A prototype is a plain button/link styled by buttonVariants, never ad hoc. */
-const prototypeControlClass = (scoped) =>
+/**
+ * Every button-like element here — link or button — carries buttonVariants;
+ * the scoped class then supplies the measured hit area, neutralising whatever
+ * padding/height/background the variant contributes (DESIGN_SYSTEM.md R8).
+ */
+const controlClass = (scoped) =>
   cn(buttonVariants({ variant: "tertiary", size: "icon" }), scoped);
 
 const MobileHomeHeader = ({ user = null }) => {
@@ -111,7 +115,7 @@ const MobileHomeHeader = ({ user = null }) => {
               to="/calendar"
               aria-label="Open calendar"
               data-testid="mobile-home-calendar"
-              className={prototypeControlClass(
+              className={controlClass(
                 "clann-mobile-home-header__pill-half clann-mobile-home-header__pill-half--calendar"
               )}
             />
@@ -124,7 +128,7 @@ const MobileHomeHeader = ({ user = null }) => {
                 onClick={() =>
                   toggleStatus(mobileHomeNotifications.name, NOTIFICATIONS_COMING_SOON)
                 }
-                className={prototypeControlClass(
+                className={controlClass(
                   "clann-mobile-home-header__pill-half clann-mobile-home-header__pill-half--bell"
                 )}
               />
@@ -140,7 +144,7 @@ const MobileHomeHeader = ({ user = null }) => {
             to={user ? "/profile" : "/auth"}
             aria-label={user ? "Go to your profile" : "Sign in or sign up"}
             data-testid="mobile-home-profile"
-            className={prototypeControlClass("clann-mobile-home-header__profile")}
+            className={controlClass("clann-mobile-home-header__profile")}
           >
             <img
               src={MOBILE_HOME_HEADER_ASSETS.profile}
@@ -176,7 +180,7 @@ const MobileHomeHeader = ({ user = null }) => {
                 onClick={() =>
                   toggleStatus(mobileHomeLocationEdit.name, LOCATION_EDIT_COMING_SOON)
                 }
-                className={prototypeControlClass("clann-mobile-home-header__pencil")}
+                className={controlClass("clann-mobile-home-header__pencil")}
               >
                 <img
                   src={MOBILE_HOME_HEADER_ASSETS.edit}
