@@ -1,0 +1,121 @@
+/* WhatsAppReminderBar.css — P2a mobile-light Home variant of the existing card.
+ *
+ * Every visual rule for the variant is scoped to the reminder's own mobile-light
+ * wrapper and lives inside the single mobile-width media gate, so dark mode,
+ * desktop and the Profile caller keep the unchanged legacy layout. The
+ * `--c-clann-*` tokens are provided by the P0 foundation on that same scope;
+ * this file only adds geometry, the purple-tint card, the decorative badge and
+ * the restyled real Radix switch. No hex colour, translucency, elevation or
+ * off-grid Tailwind spacing is introduced.
+ *
+ * The unchecked track fill (222 215 232) is too close to the purple-tint card to
+ * read on its own, so a 1px ink-secondary boundary marks the track. The checked
+ * state uses the purple action with the white thumb — no orange.
+ */
+
+/* Out of scope: the decorative badge and the light copy never render. The
+   opted-in icon wrapper is transparent to flex layout outside the variant. */
+.whatsapp-reminder-bar__icon {
+  display: contents;
+}
+
+.whatsapp-reminder-bar__badge,
+.whatsapp-reminder-bar__light-copy {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  /* Both scope classes are on the outer element, hence the compound selector. */
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home {
+    /* Outer inset 20px (clann-edge) and the 32px gap below Explore, replacing
+       the legacy mt-6 / px-4 outer spacing only inside the variant. */
+    --c-clann-reminder-off: 222 215 232;
+    box-sizing: border-box;
+    margin: 32px 20px 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner {
+    /* The P0 utilities are applied only here, never on the shared legacy box. */
+    @apply bg-clann-purple-tint border-0 rounded-clann-reminder;
+    box-sizing: border-box;
+    box-shadow: none;
+    padding: 16px;
+    gap: 8px;
+    min-height: 68px;
+    /* Fills the 20px-inset outer: 390px at a 430px viewport, 335px at 375px,
+       and is allowed to grow if the explanatory copy wraps to two lines. */
+    width: 100%;
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__icon,
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__legacy-copy {
+    display: none;
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__badge {
+    @apply rounded-clann-header-pill bg-clann-purple-action;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__badge-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__light-copy {
+    display: block;
+  }
+
+  /* Real preference switch, restyled to the Figma geometry. The Radix root and
+     thumb are targeted by attribute so no shared Switch class is changed. */
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"] {
+    @apply rounded-lg;
+    box-sizing: border-box;
+    width: 44px;
+    height: 28px;
+    padding: 0;
+    flex-shrink: 0;
+    border: 1px solid rgb(var(--c-clann-ink-secondary));
+    background-color: rgb(var(--c-clann-reminder-off));
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"][data-state="checked"] {
+    background-color: rgb(var(--c-clann-purple-action));
+    border-color: rgb(var(--c-clann-purple-action));
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"]:disabled {
+    background-color: rgb(var(--c-clann-subtle));
+    border-color: rgb(var(--c-clann-line));
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"] > span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: rgb(var(--c-clann-on-purple));
+    transform: translateX(4px);
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"][data-state="checked"] > span {
+    background-color: rgb(var(--c-clann-on-purple));
+    transform: translateX(16px);
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"]:disabled > span {
+    background-color: rgb(var(--c-clann-ink-muted));
+  }
+
+  html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"]:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: 2px;
+  }
+}
