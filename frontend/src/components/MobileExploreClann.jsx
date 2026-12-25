@@ -21,14 +21,14 @@ import "./MobileExploreClann.css";
  * at this baseline, so it only toggles an inline status message. It changes no
  * category, calls nothing and promises no results.
  *
- * The nine founder PNGs are fixed artwork: decorative (alt="", aria-hidden,
+ * The founder's artworks are decorative (alt="", aria-hidden,
  * pointer-events:none), same-origin, never stretched and never the interactive
  * target. Every dot pattern and effect is in those exports, not in CSS.
  */
 
 const ASSET_BASE = "/brand/redesign/explore-clann";
 
-/** The nine prerequisite PNGs, byte-identical to the founder's exports. */
+/** Original Figma artwork, with 3× raster exports and a vector arrow. */
 export const MOBILE_EXPLORE_ASSETS = {
   workshopsDots: `${ASSET_BASE}/workshops-dots.png`,
   workshopsArt: `${ASSET_BASE}/workshops-art.png`,
@@ -38,7 +38,7 @@ export const MOBILE_EXPLORE_ASSETS = {
   hackathonsArt: `${ASSET_BASE}/hackathons-art.png`,
   cultureDots: `${ASSET_BASE}/culture-dots.png`,
   cultureArt: `${ASSET_BASE}/culture-art.png`,
-  arrow: `${ASSET_BASE}/tile-arrow.png`,
+  arrow: `${ASSET_BASE}/tile-arrow.svg`,
 };
 
 export const EXPLORE_HEADING = "Explore your Clann";

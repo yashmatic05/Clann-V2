@@ -6,6 +6,10 @@ import ClosingSoonRail from "@/components/ClosingSoonRail";
 import { useAuth } from "@/context/AuthContext";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import "./WideEventRail.css";
+import "./WorkshopEventRail.css";
+
+const CULTURAL_EVENTS_TITLE = "Cultural Events";
 
 const getAccountKey = (user) => {
   if (!user) return null;
@@ -19,8 +23,11 @@ const isCurrentAccount = (accountRef, account) =>
 
 // Section heading: .t-h3 title in the ink token on the left, and the
 // "See All →" text link in the cta-text token on the right (R3, R8).
-const SectionHeading = ({ title, mobileLightDiscover = false }) => {
+const SectionHeading = ({ title, mobileLightDiscover, mobileLightTicket }) => {
   const navigate = useNavigate();
+  const isWorkshop = mobileLightTicket === "workshop";
+  const isCulture = mobileLightTicket === "cultural";
+  const hasTextLink = mobileLightDiscover || isWorkshop;
 
   const handleSeeAll = () => {
     const t = title.toLowerCase();
@@ -44,22 +51,49 @@ const SectionHeading = ({ title, mobileLightDiscover = false }) => {
   const legacyViewAllClass =
     "t-caption font-bold text-cta-text cursor-pointer hover:underline";
 
+  if (mobileLightTicket === "government" || isCulture) {
+    const viewAll = isCulture
+      ? `/events?category=${encodeURIComponent(title)}`
+      : "/events?filter=government";
+    return (
+      <div className="flex items-center justify-between home-wide-header">
+        <h2 className={cn("t-h3 text-ink", isCulture ? "t-clann-body" : "t-clann-section-title")}>
+          {title}
+        </h2>
+        <Link
+          to={viewAll}
+          aria-label={`View all ${title.toLowerCase()}`}
+          className={cn(legacyViewAllClass, "home-wide-view-all")}
+        >
+          <span>See All →</span>
+          <img
+            className="home-wide-arrow"
+            src="/brand/redesign/home-wide-ticket/view-all.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
         "flex items-center justify-between",
-        mobileLightDiscover && "home-discover-header"
+        hasTextLink && "home-discover-header"
       )}
     >
       <h2
         className={cn(
           "t-h3 text-ink",
-          mobileLightDiscover && "t-clann-section-title home-discover-title"
+          hasTextLink && "t-clann-section-title home-discover-title"
         )}
       >
         {title}
       </h2>
-      {mobileLightDiscover ? (
+      {hasTextLink ? (
         <>
           {/* The legacy link remains mounted for dark mode. The scoped
               stylesheet exchanges it for the real Discover link only in
@@ -71,7 +105,7 @@ const SectionHeading = ({ title, mobileLightDiscover = false }) => {
             See All →
           </span>
           <Link
-            to="/events?filter=upcoming"
+            to={isWorkshop ? "/events?filter=Workshop" : "/events?filter=upcoming"}
             className={cn(
               buttonVariants({ variant: "link", size: "sm" }),
               "home-discover-view-all t-clann-caption-link"
@@ -95,13 +129,15 @@ const HorizontalRow = ({
   events,
   savedIds,
   mobileLightDiscover = false,
+  mobileLightTicket,
   onSaveChange,
   saveCoordinator,
 }) => (
   <div
     className={cn(
       "mt-3 flex gap-3 overflow-x-auto scrollbar-hide [-webkit-overflow-scrolling:touch] px-4 pb-1",
-      mobileLightDiscover && "home-discover-track"
+      (mobileLightDiscover || mobileLightTicket === "workshop") && "home-discover-track",
+      (mobileLightTicket === "government" || mobileLightTicket === "cultural") && "home-wide-track"
     )}
   >
     {events.map((ev, i) => (
@@ -111,6 +147,7 @@ const HorizontalRow = ({
         index={i}
         initialSaved={savedIds ? savedIds.has(ev.event_id) : false}
         mobileLightDiscover={mobileLightDiscover}
+        mobileLightTicket={mobileLightTicket}
         onSaveChange={mobileLightDiscover ? onSaveChange : undefined}
         saveCoordinator={mobileLightDiscover ? saveCoordinator : undefined}
       />
@@ -123,23 +160,38 @@ const HorizontalSection = ({
   events,
   savedIds,
   mobileLightDiscover = false,
+  mobileLightTicket,
   onSaveChange,
   saveCoordinator,
 }) => {
   if (events.length === 0) return null;
+  const isWorkshop = mobileLightTicket === "workshop";
+  const isGovernment = mobileLightTicket === "government";
+  const isCulture = mobileLightTicket === "cultural";
+  const hasWideTrack = isGovernment || isCulture;
+  const hasStandardTrack = mobileLightDiscover || isWorkshop;
   return (
     <section
       className={cn(
         "mt-8 overflow-x-hidden max-w-full",
-        mobileLightDiscover && "clann-mobile-light home-discover-events"
+        hasStandardTrack && "clann-mobile-light home-discover-events",
+        hasWideTrack && "clann-mobile-light home-wide-events",
+        isGovernment && "home-government-events",
+        isCulture && "home-cultural-events",
+        isWorkshop && "home-workshop-events"
       )}
     >
       <div
-        className={cn("px-4", mobileLightDiscover && "home-discover-header-inset")}
+        className={cn(
+          "px-4",
+          hasStandardTrack && "home-discover-header-inset",
+          hasWideTrack && "home-wide-header-inset"
+        )}
       >
         <SectionHeading
           title={title}
           mobileLightDiscover={mobileLightDiscover}
+          mobileLightTicket={mobileLightTicket}
         />
       </div>
       <div className="overflow-hidden overflow-x-hidden max-w-full">
@@ -147,6 +199,7 @@ const HorizontalSection = ({
           events={events}
           savedIds={savedIds}
           mobileLightDiscover={mobileLightDiscover}
+          mobileLightTicket={mobileLightTicket}
           onSaveChange={onSaveChange}
           saveCoordinator={saveCoordinator}
         />
@@ -495,7 +548,12 @@ const MobileEventFeed = ({
 
       {/* Government Events horizontal scroll section */}
       {feed.govList.length > 0 && (
-        <HorizontalSection title="Government Events" events={feed.govList} savedIds={savedIds} />
+        <HorizontalSection
+          title="Government Events"
+          events={feed.govList}
+          savedIds={savedIds}
+          mobileLightTicket={mobileLightDiscover ? "government" : undefined}
+        />
       )}
 
       {/* 2 stacked full width EventCards */}
@@ -507,7 +565,12 @@ const MobileEventFeed = ({
 
       {/* Workshops horizontal scroll section */}
       {feed.workshops.length > 0 && (
-        <HorizontalSection title="Workshops" events={feed.workshops} savedIds={savedIds} />
+        <HorizontalSection
+          title="Workshops"
+          events={feed.workshops}
+          savedIds={savedIds}
+          mobileLightTicket={mobileLightDiscover ? "workshop" : undefined}
+        />
       )}
 
       {/* 2 stacked full width EventCards */}
@@ -543,7 +606,13 @@ const MobileEventFeed = ({
 
       {/* Custom homepage_category sections */}
       {feed.customSections.map((sec) => (
-        <HorizontalSection key={sec.title} title={sec.title} events={sec.events} savedIds={savedIds} />
+        <HorizontalSection
+          key={sec.title}
+          title={sec.title}
+          events={sec.events}
+          savedIds={savedIds}
+          mobileLightTicket={mobileLightDiscover && sec.title === CULTURAL_EVENTS_TITLE ? "cultural" : undefined}
+        />
       ))}
 
       {/* Remaining events as stacked cards */}

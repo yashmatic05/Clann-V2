@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { LEGAL_LINKS } from "@/lib/legal-content";
+import { CONTACT_EMAIL, LEGAL_LINKS } from "@/lib/legal-content";
+import { cn } from "@/lib/utils";
+import "./HomeFooter.css";
 
 const LINE_1 = "Explore More!";
 const LINE_2 = "Upskill More!";
@@ -10,7 +12,7 @@ const TYPE_SPEED = 70;
 const DELETE_SPEED = 40;
 const HOLD_MS = 2200;
 
-const Footer = () => {
+const LegacyFooterContent = () => {
   const reduceMotion = useReducedMotion();
   const [text1, setText1] = useState("");
   const [text2, setText2] = useState("");
@@ -58,7 +60,7 @@ const Footer = () => {
   }, [phase, text1, text2, reduceMotion]);
 
   return (
-    <footer data-testid="site-footer" className="relative mt-16 bg-canvas overflow-hidden">
+    <div className="footer-legacy-content">
       {/* Text block — fixed height so monument row never shifts as text types */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16 pb-4">
         <div className="h-52 flex flex-col justify-start">
@@ -116,8 +118,43 @@ const Footer = () => {
           <p className="t-label text-ink-2">Explore More · Upskill More</p>
         </div>
       </div>
-    </footer>
+    </div>
   );
 };
+
+const Footer = ({ mobileLightHome = false }) => (
+  <footer
+    data-testid="site-footer"
+    className={cn("relative mt-16 bg-canvas overflow-hidden", mobileLightHome && "clann-mobile-light home-footer")}
+  >
+    <LegacyFooterContent />
+    {mobileLightHome && (
+      <div className="home-footer-content">
+        <div className="home-footer-copy">
+          <nav className="home-footer-nav t-clann-caption" aria-label="Footer navigation">
+            <Link to="/terms#what-clann-does">About Clann</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`}>Support</a>
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+          </nav>
+          <p className="home-footer-tagline t-clann-tagline">
+            Explore More<br />Upskill More!
+          </p>
+        </div>
+        <div className="home-footer-skyline">
+          <img
+            src="/brand/redesign/home-footer/skyline.png"
+            alt=""
+            width="2688"
+            height="1512"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+        </div>
+      </div>
+    )}
+  </footer>
+);
 
 export default Footer;

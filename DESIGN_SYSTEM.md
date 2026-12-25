@@ -186,9 +186,9 @@ Color mapping (light values are implemented as raw RGB channels; dark values are
     brand/tint-lime                    --c-clann-lime-tint      clann-lime-tint      250 255 216 / #FAFFD8    48 59 11 / #303B0B
     brand/tint-orange                  --c-clann-orange-tint    clann-orange-tint    255 240 232 / #FFF0E8    96 32 14 / #60200E
     Color Guide Orange 400 / CTA ref   --c-clann-action         clann-action         255 107 53 / #FF6B35    Not specified for the adapted CTA
-    ink on Orange 400                  --c-clann-on-action      clann-on-action      21 15 37 / #150F25      Not specified for the adapted CTA
+    white on Orange 400                --c-clann-on-action      clann-on-action      255 255 255 / #FFFFFF  Not specified for the adapted CTA
 
-Do not use `clann-on-purple` on an orange fill. The purple action values are references; they do not turn every button purple or add a second primary action. Orange CTA states belong to their own section prompts.
+The owner approved the Figma pairing of white text and icons on Orange 400 for the mobile-light redesign. The footer tagline uses the unmodified Figma Brand Fixed Orange, which has the same RGB value as Orange 400. Other themes retain their existing color rules.
 
 Typography (mobile-light scope only; no desktop override in P0). Each class sets only the listed size/line-height, weight, tracking and style plus its family and `font-synthesis: none` (weight and style longhands also none). Everywhere the table says `normal`, line-height is the unitless keyword `normal`.
 
@@ -229,8 +229,7 @@ Contrast contract (recalculated in the guardrail test from the RGB channels; sma
 | clann-link / clann-canvas | 6.71:1 | Pass |
 | clann-link / clann-icon-surface | 6.03:1 | Pass |
 | clann-on-purple / clann-purple-action | 7.14:1 | Pass |
-| white / clann-action | 2.84:1 | Reject (use clann-on-action on Orange 400) |
-| clann-on-action / clann-action | 6.57:1 | Pass |
+| clann-on-action / clann-action | 2.84:1 | Owner-approved Figma pairing below the usual small-text contrast target |
 | clann-line / clann-canvas | 3.18:1 | Pass for control boundaries |
 | clann-line / clann-subtle | 2.86:1 | Reject for meaningful boundaries; use clann-ink-secondary there |
 | clann-focus / clann-action | 2.52:1 | Reject where the ring touches Orange 400; use clann-ink or a canvas-colored gap and verify it |
