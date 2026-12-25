@@ -146,6 +146,58 @@ const SANCTIONED = [
   "t-label",
   "t-caption",
   "t-button",
+  // P0 mobile-light type classes (opt-in and scoped in src/index.css)
+  "t-clann-display",
+  "t-clann-tagline",
+  "t-clann-event-title",
+  "t-clann-panel-title",
+  "t-clann-tile-tight",
+  "t-clann-tile-title",
+  "t-clann-page-title",
+  "t-clann-section-title",
+  "t-clann-body",
+  "t-clann-search-type",
+  "t-clann-ui",
+  "t-clann-meta",
+  "t-clann-meta-italic",
+  "t-clann-caption",
+  "t-clann-caption-link",
+  "t-clann-caption-strong",
+  "t-clann-nav-label",
+  "t-clann-copy-small",
+  "t-clann-caption-spaced",
+  // P0 mobile-light colors (semantic clann-* tokens, not palette classes)
+  "bg-clann-canvas",
+  "bg-clann-surface",
+  "bg-clann-raised",
+  "bg-clann-subtle",
+  "bg-clann-selected",
+  "text-clann-ink",
+  "text-clann-ink-secondary",
+  "text-clann-ink-muted",
+  "text-clann-link",
+  "text-clann-icon",
+  "bg-clann-icon-surface",
+  "border-clann-line",
+  "ring-clann-focus",
+  "bg-clann-purple-action",
+  "hover:bg-clann-purple-hover",
+  "active:bg-clann-purple-pressed",
+  "text-clann-on-purple",
+  "bg-clann-purple-tint",
+  "bg-clann-lime-tint",
+  "bg-clann-orange-tint",
+  "bg-clann-action",
+  "text-clann-on-action",
+  // P0 measured radii and named spacing keys
+  "rounded-clann-header-pill",
+  "rounded-clann-reminder",
+  "p-clann-edge",
+  "px-clann-header-inset",
+  "gap-clann-header-gap",
+  "gap-clann-section-gap",
+  "gap-clann-icon-gap",
+  "p-clann-icon-inset",
   // R6 allowed spacing scale
   "p-0",
   "p-1",
@@ -376,5 +428,207 @@ describe("design-system.allowlist.json hygiene", () => {
   test("every allowlisted match really is covered by an entry", () => {
     expect(result.totals.allowlisted).toBe(result.allowlisted.length);
     expect(result.totals.matches).toBe(result.totals.allowlisted + result.totals.violations);
+  });
+});
+
+describe("P0 mobile-light foundation (opt-in, scoped, no current page opts in)", () => {
+  const INDEX_CSS_PATH = path.join(FRONTEND_ROOT, "src/index.css");
+  const FONT_DIR = path.join(FRONTEND_ROOT, "public", "brand", "fonts", "clann-mobile");
+  const indexCss = fs.readFileSync(INDEX_CSS_PATH, "utf8");
+  const MOBILE_LIGHT_MEDIA = "@media (max-width: 767.98px)";
+  const mobileLightIndex = indexCss.indexOf(MOBILE_LIGHT_MEDIA);
+  const beforeMobileLight = indexCss.slice(0, mobileLightIndex);
+  const mobileLightCss = indexCss.slice(mobileLightIndex);
+
+  const EXPECTED_TOKENS = {
+    "clann-canvas": [249, 247, 252],
+    "clann-surface": [255, 255, 255],
+    "clann-raised": [255, 255, 255],
+    "clann-subtle": [239, 234, 244],
+    "clann-selected": [243, 234, 254],
+    "clann-ink": [21, 15, 37],
+    "clann-ink-secondary": [81, 70, 95],
+    "clann-ink-muted": [113, 103, 127],
+    "clann-link": [113, 55, 184],
+    "clann-icon": [21, 15, 37],
+    "clann-icon-surface": [239, 234, 244],
+    "clann-line": [148, 134, 165],
+    "clann-focus": [113, 55, 184],
+    "clann-purple-action": [113, 55, 184],
+    "clann-purple-hover": [85, 37, 140],
+    "clann-purple-pressed": [53, 22, 83],
+    "clann-on-purple": [255, 255, 255],
+    "clann-purple-tint": [243, 234, 254],
+    "clann-lime-tint": [250, 255, 216],
+    "clann-orange-tint": [255, 240, 232],
+    "clann-action": [255, 107, 53],
+    "clann-on-action": [21, 15, 37],
+  };
+
+  const EXPECTED_FONT_FACES = [
+    { family: "Alumni Sans", weight: "500", style: "normal", src: "/brand/fonts/clann-mobile/alumni-sans-medium.ttf" },
+    { family: "Alumni Sans", weight: "600", style: "normal", src: "/brand/fonts/clann-mobile/alumni-sans-semibold.ttf" },
+    { family: "Be Vietnam", weight: "400", style: "normal", src: "/brand/fonts/clann-mobile/be-vietnam-regular.ttf" },
+    { family: "Be Vietnam", weight: "500", style: "normal", src: "/brand/fonts/clann-mobile/be-vietnam-medium.ttf" },
+    { family: "Be Vietnam", weight: "500", style: "italic", src: "/brand/fonts/clann-mobile/be-vietnam-medium-italic.ttf" },
+    { family: "Be Vietnam", weight: "600", style: "normal", src: "/brand/fonts/clann-mobile/be-vietnam-semibold.ttf" },
+  ];
+
+  const EXPECTED_TYPE = [
+    ["t-clann-display", "Alumni Sans", "72px", "68.3px", "600", "normal", "-0.02em"],
+    ["t-clann-tagline", "Alumni Sans", "42px", "40.8px", "600", "normal", "-0.02em"],
+    ["t-clann-event-title", "Alumni Sans", "32px", "25.6564px", "600", "normal", "-0.02em"],
+    ["t-clann-panel-title", "Alumni Sans", "24px", "normal", "500", "normal", "0.01em"],
+    ["t-clann-tile-tight", "Alumni Sans", "22px", "17.7px", "600", "normal", "-0.02em"],
+    ["t-clann-tile-title", "Alumni Sans", "22px", "25.6564px", "600", "normal", "-0.02em"],
+    ["t-clann-page-title", "Be Vietnam", "32px", "normal", "600", "normal", "-0.03em"],
+    ["t-clann-section-title", "Be Vietnam", "18px", "27px", "500", "normal", "0"],
+    ["t-clann-body", "Be Vietnam", "16px", "24px", "500", "normal", "0"],
+    ["t-clann-search-type", "Be Vietnam", "16px", "normal", "500", "normal", "0"],
+    ["t-clann-ui", "Be Vietnam", "14px", "21px", "500", "normal", "0"],
+    ["t-clann-meta", "Be Vietnam", "13px", "20px", "500", "normal", "0"],
+    ["t-clann-meta-italic", "Be Vietnam", "13px", "21px", "500", "italic", "0"],
+    ["t-clann-caption", "Be Vietnam", "12px", "18px", "500", "normal", "0"],
+    ["t-clann-caption-link", "Be Vietnam", "12px", "18px", "500", "normal", "0"],
+    ["t-clann-caption-strong", "Be Vietnam", "12px", "normal", "600", "normal", "0"],
+    ["t-clann-nav-label", "Be Vietnam", "12px", "17px", "500", "normal", "0"],
+    ["t-clann-copy-small", "Be Vietnam", "12px", "16px", "400", "normal", "0"],
+    ["t-clann-caption-spaced", "Be Vietnam", "12px", "18px", "500", "normal", "0.02em"],
+  ];
+
+  const parseDeclarations = (block) => {
+    const declarations = {};
+    for (const part of block.split(";")) {
+      const match = part.match(/^\s*([a-z-]+)\s*:\s*(.+?)\s*$/);
+      if (match) declarations[match[1]] = match[2];
+    }
+    return declarations;
+  };
+
+  const tokens = {};
+  for (const match of mobileLightCss.matchAll(/--c-(clann-[a-z-]+):\s*(\d+)\s+(\d+)\s+(\d+);/g)) {
+    tokens[match[1]] = [Number(match[2]), Number(match[3]), Number(match[4])];
+  }
+
+  const luminance = ([r, g, b]) =>
+    [r, g, b]
+      .map((value) => {
+        const channel = value / 255;
+        return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+      })
+      .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+
+  const contrast = (foreground, background) => {
+    const a = luminance(foreground);
+    const b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+
+  test("the mobile-light media query and scope are exact, with no scoped styles leaking outside it", () => {
+    expect(mobileLightIndex).toBeGreaterThan(-1);
+    expect(beforeMobileLight).not.toContain(".t-clann-");
+    expect(beforeMobileLight).not.toContain("--c-clann-");
+    expect(mobileLightCss).toContain("html.light .clann-mobile-light {");
+    expect(tokens).toEqual(EXPECTED_TOKENS);
+  });
+
+  test("all six font faces are declared outside the media query at same-origin paths", () => {
+    const faces = [...beforeMobileLight.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((match) =>
+      parseDeclarations(match[1]),
+    );
+    expect(faces).toHaveLength(6);
+    expect(mobileLightCss).not.toContain("@font-face");
+
+    for (const expected of EXPECTED_FONT_FACES) {
+      const face = faces.find(
+        (candidate) =>
+          candidate["font-family"] === `'${expected.family}'` &&
+          candidate["font-weight"] === expected.weight &&
+          candidate["font-style"] === expected.style,
+      );
+      expect(face).toBeDefined();
+      expect(face.src).toContain(expected.src);
+      expect(face.src).toContain("format('truetype')");
+      expect(face.src).not.toContain("http");
+      expect(face["font-display"]).toBe("swap");
+
+      const filePath = path.join(FONT_DIR, path.basename(expected.src));
+      expect(fs.existsSync(filePath)).toBe(true);
+      expect(fs.statSync(filePath).size).toBeGreaterThan(0);
+      expect([...fs.readFileSync(filePath).subarray(0, 4)]).toEqual([0, 1, 0, 0]);
+    }
+
+    for (const license of ["OFL-Alumni-Sans.txt", "OFL-Be-Vietnam.txt"]) {
+      expect(fs.readFileSync(path.join(FONT_DIR, license), "utf8")).toContain("SIL OPEN FONT LICENSE");
+    }
+  });
+
+  test("every t-clann type class is scoped under html.light and the mobile wrapper", () => {
+    for (const [className, family, size, lineHeight, weight, style, tracking] of EXPECTED_TYPE) {
+      const match = mobileLightCss.match(
+        new RegExp(`html\\.light \\.clann-mobile-light \\.${className}\\s*\\{([^}]*)\\}`),
+      );
+      expect(match).not.toBeNull();
+      const block = match[1];
+      expect(block).toContain(`font-family: '${family}', 'Satoshi'`);
+      expect(block).toContain(`font-size: ${size};`);
+      expect(block).toContain(`line-height: ${lineHeight};`);
+      expect(block).toContain(`font-weight: ${weight};`);
+      expect(block).toContain(`font-style: ${style};`);
+      expect(block).toContain(`letter-spacing: ${tracking};`);
+      expect(block).toContain("font-synthesis: none;");
+      expect(block).toContain("font-synthesis-weight: none;");
+      expect(block).toContain("font-synthesis-style: none;");
+      if (className === "t-clann-caption-link") {
+        expect(block).toContain("text-decoration-line: underline;");
+      }
+    }
+    expect(mobileLightCss).not.toContain(".t-clann-t10");
+  });
+
+  test("tailwind exposes only the new clann tokens, exact radii and named spacing keys", () => {
+    const tailwindConfig = require(path.join(FRONTEND_ROOT, "tailwind.config.js"));
+    const extend = tailwindConfig.theme.extend;
+
+    expect(Object.keys(extend.colors).filter((name) => name.startsWith("clann-")).sort()).toEqual(
+      Object.keys(EXPECTED_TOKENS).sort(),
+    );
+    for (const name of Object.keys(EXPECTED_TOKENS)) {
+      expect(extend.colors[name]).toBe(`rgb(var(--c-${name}) / <alpha-value>)`);
+    }
+
+    expect(extend.borderRadius).toMatchObject({
+      sm: "8px",
+      md: "12px",
+      lg: "16px",
+      "clann-header-pill": "80px",
+      "clann-reminder": "18px",
+    });
+    expect(extend.spacing).toMatchObject({
+      "clann-edge": "20px",
+      "clann-header-inset": "24px",
+      "clann-header-gap": "20px",
+      "clann-section-gap": "32px",
+      "clann-icon-gap": "16px",
+      "clann-icon-inset": "8px",
+    });
+    expect(extend.colors.canvas).toBe("rgb(var(--c-canvas) / <alpha-value>)");
+  });
+
+  test("contrast is recalculated from the scoped RGB channels and failing pairs stay rejected", () => {
+    const white = [255, 255, 255];
+
+    expect(contrast(tokens["clann-ink"], tokens["clann-canvas"])).toBeCloseTo(17.51, 1);
+    expect(contrast(tokens["clann-ink-secondary"], tokens["clann-canvas"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-ink-muted"], tokens["clann-canvas"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-link"], tokens["clann-canvas"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-link"], tokens["clann-icon-surface"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-on-purple"], tokens["clann-purple-action"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-on-action"], tokens["clann-action"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-ink-secondary"], tokens["clann-subtle"])).toBeGreaterThanOrEqual(3);
+
+    expect(contrast(white, tokens["clann-action"])).toBeLessThan(4.5);
+    expect(contrast(tokens["clann-line"], tokens["clann-subtle"])).toBeLessThan(3);
+    expect(contrast(tokens["clann-focus"], tokens["clann-action"])).toBeLessThan(3);
   });
 });

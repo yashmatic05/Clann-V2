@@ -156,6 +156,86 @@ Icons. lucide-react only, strokeWidth 1.75, sizes 16, 20, 24, color inherits (cu
 
 R9. BANNED (must not appear anywhere in src after Part 5): `backdrop-blur`, `bg-gradient`, `from-[`, `via-[`, `to-[`, `blur-`, `drop-shadow`, `shadow-sm|md|lg|xl|2xl`, `shadow-[`, `bg-black`, `text-black`, `bg-white`, `text-white`, `border-white`, Tailwind palette color classes (red, green, emerald, amber, yellow, orange, purple, violet, slate, gray, zinc, neutral, stone, blue, pink and so on), hex codes in components or pages, `tracking-widest`, `font-black` outside .t-display, `text-[Npx]`, `rounded-xl|2xl|3xl`, `rounded-[`, `transition-all`, `hover:-translate`, `hover:scale`, `mix-blend`, `.grain`, translucent panel backgrounds such as `bg-xxx/85`.
 
+P0. MOBILE LIGHT FOUNDATION (opt-in preparation; R1-R9 above remain in force everywhere else)
+- Scope: the new values apply only inside `html.light .clann-mobile-light` under `@media (max-width: 767.98px)`. No page mounts that wrapper in P0, so existing pages are unchanged at 375px, 768px and 1280px in both themes. The six `@font-face` rules sit outside the media query (declarations only) and are not applied to the current UI.
+- Naming: new tokens use the `clann-` prefix only (`--c-clann-*` in `src/index.css`, exposed through the existing Tailwind `token()` helper). Do not add new tokens named `base`, `accent`, `primary` or `border`, and do not rename or remove legacy tokens.
+- Icons: P0 adds no icons and changes none. For later redesign sections, the founder-approved override is that new redesign icons use Phosphor only; existing icons stay as they are until their section prompt says otherwise.
+- Fonts are self-hosted at same-origin paths under `/brand/fonts/clann-mobile/`: Alumni Sans Medium (500) and SemiBold (600); Be Vietnam Regular (400), Medium (500), Medium Italic (500 italic) and SemiBold (600), each with `font-display: swap`. The two OFL texts (`OFL-Alumni-Sans.txt`, `OFL-Be-Vietnam.txt`) ship beside them. No npm font package and no external font request.
+
+Color mapping (light values are implemented as raw RGB channels; dark values are Figma documentation only and are NOT added to the live dark theme; all alpha 1):
+
+    FIGMA ROLE                         CSS VARIABLE             TAILWIND           LIGHT RGB / HEX          FIGMA DARK RGB / HEX (documentation only)
+    background/canvas                  --c-clann-canvas         clann-canvas         249 247 252 / #F9F7FC    17 17 19 / #111113
+    surface/default                    --c-clann-surface        clann-surface        255 255 255 / #FFFFFF    25 25 28 / #19191C
+    surface/raised                     --c-clann-raised         clann-raised         255 255 255 / #FFFFFF    41 41 46 / #29292E
+    surface/subtle                     --c-clann-subtle         clann-subtle         239 234 244 / #EFEAF4    34 34 37 / #222225
+    surface/selected                   --c-clann-selected       clann-selected       243 234 254 / #F3EAFE    53 22 83 / #351653
+    text/primary                       --c-clann-ink            clann-ink            21 15 37 / #150F25      249 247 252 / #F9F7FC
+    text/secondary                     --c-clann-ink-secondary  clann-ink-secondary  81 70 95 / #51465F      199 199 204 / #C7C7CC
+    text/tertiary                      --c-clann-ink-muted      clann-ink-muted      113 103 127 / #71677F    165 165 173 / #A5A5AD
+    text/link                          --c-clann-link           clann-link           113 55 184 / #7137B8    208 181 247 / #D0B5F7
+    icon/primary                       --c-clann-icon           clann-icon           21 15 37 / #150F25      249 247 252 / #F9F7FC
+    icon-container/default             --c-clann-icon-surface   clann-icon-surface   239 234 244 / #EFEAF4    34 34 37 / #222225
+    border/default                     --c-clann-line           clann-line           148 134 165 / #9486A5    119 119 128 / #777780
+    border/focus                       --c-clann-focus          clann-focus          113 55 184 / #7137B8    242 255 160 / #F2FFA0
+    action/primary/default (purple)    --c-clann-purple-action  clann-purple-action  113 55 184 / #7137B8    242 255 160 / #F2FFA0
+    action/primary/hover (purple)      --c-clann-purple-hover   clann-purple-hover   85 37 140 / #55258C     229 246 117 / #E5F675
+    action/primary/pressed (purple)    --c-clann-purple-pressed clann-purple-pressed 53 22 83 / #351653      208 230 79 / #D0E64F
+    on purple only                     --c-clann-on-purple      clann-on-purple      255 255 255 / #FFFFFF    21 15 37 / #150F25
+    brand/tint-purple                  --c-clann-purple-tint    clann-purple-tint    243 234 254 / #F3EAFE    53 22 83 / #351653
+    brand/tint-lime                    --c-clann-lime-tint      clann-lime-tint      250 255 216 / #FAFFD8    48 59 11 / #303B0B
+    brand/tint-orange                  --c-clann-orange-tint    clann-orange-tint    255 240 232 / #FFF0E8    96 32 14 / #60200E
+    Color Guide Orange 400 / CTA ref   --c-clann-action         clann-action         255 107 53 / #FF6B35    Not specified for the adapted CTA
+    ink on Orange 400                  --c-clann-on-action      clann-on-action      21 15 37 / #150F25      Not specified for the adapted CTA
+
+Do not use `clann-on-purple` on an orange fill. The purple action values are references; they do not turn every button purple or add a second primary action. Orange CTA states belong to their own section prompts.
+
+Typography (mobile-light scope only; no desktop override in P0). Each class sets only the listed size/line-height, weight, tracking and style plus its family and `font-synthesis: none` (weight and style longhands also none). Everywhere the table says `normal`, line-height is the unitless keyword `normal`.
+
+    FIGMA  CLASS                      FAMILY      SIZE / LINE-HEIGHT        WEIGHT  TRACKING  NOTES
+    T01    t-clann-display            Alumni Sans 72 / 68.3px               600     -0.02em
+    T02    t-clann-tagline            Alumni Sans 42 / 40.8px               600     -0.02em
+    T03    t-clann-event-title        Alumni Sans 32 / 25.6564px            600     -0.02em
+    T04    t-clann-panel-title        Alumni Sans 24px / normal             500     0.01em
+    T05    t-clann-tile-tight         Alumni Sans 22 / 17.7px               600     -0.02em
+    T06    t-clann-tile-title         Alumni Sans 22 / 25.6564px            600     -0.02em
+    T07    t-clann-page-title         Be Vietnam  32px / normal             600     -0.03em
+    T08    t-clann-section-title      Be Vietnam  18 / 27px                 500     0
+    T09    t-clann-body               Be Vietnam  16 / 24px                 500     0
+    T10    document only              Be Vietnam  16 / 68.3px as recorded   500     -0.02em   No P0 class; confirm its line box in its own section
+    T11    t-clann-search-type        Be Vietnam  16px / normal             500     0
+    T12    t-clann-ui                 Be Vietnam  14 / 21px                 500     0         Keep exact for the first header
+    T13    t-clann-meta               Be Vietnam  13 / 20px                 500     0
+    T14    t-clann-meta-italic        Be Vietnam  13 / 21px, italic         500     0
+    T15    t-clann-caption            Be Vietnam  12 / 18px                 500     0         Keep exact for the first header
+    T16    t-clann-caption-link       Be Vietnam  12 / 18px, underline      500     0
+    T17    t-clann-caption-strong     Be Vietnam  12px / normal             600     0
+    T18/T20 t-clann-nav-label         Be Vietnam  12 / 17px                 500     0         Raised from 11 / 10px
+    T19/T22 t-clann-copy-small        Be Vietnam  12 / 16px                 400     0         Raised from 11 / 9px
+    T21    t-clann-caption-spaced     Be Vietnam  12 / 18px                 500     0.02em    Raised from 10px size
+
+Geometry (exact Figma values; legacy R5/R6 sizes unchanged):
+- Radius keys: `clann-header-pill` = 80px and `clann-reminder` = 18px. These are measured radii, not `rounded-full` substitutes. Do not assume or add other corner radii in P0.
+- Spacing keys: `clann-edge` 20px, `clann-header-inset` 24px, `clann-header-gap` 20px, `clann-section-gap` 32px, `clann-icon-gap` 16px, `clann-icon-inset` 8px.
+- 4px-grid tie-breaks recorded here: 14 -> 16 and 6 -> 8; the pencil icon box is 17 -> 16. The 39.4728 x 47.9999 logo box is intrinsic asset geometry for P1a, not a spacing token.
+
+Contrast contract (recalculated in the guardrail test from the RGB channels; small text >= 4.5:1, meaningful boundaries/glyphs >= 3:1):
+
+| Foreground / background | Ratio | Decision |
+|---|---:|---|
+| clann-ink / clann-canvas | 17.51:1 | Pass |
+| clann-ink-secondary / clann-canvas | 8.25:1 | Pass |
+| clann-ink-muted / clann-canvas | 5.00:1 | Pass |
+| clann-link / clann-canvas | 6.71:1 | Pass |
+| clann-link / clann-icon-surface | 6.03:1 | Pass |
+| clann-on-purple / clann-purple-action | 7.14:1 | Pass |
+| white / clann-action | 2.84:1 | Reject (use clann-on-action on Orange 400) |
+| clann-on-action / clann-action | 6.57:1 | Pass |
+| clann-line / clann-canvas | 3.18:1 | Pass for control boundaries |
+| clann-line / clann-subtle | 2.86:1 | Reject for meaningful boundaries; use clann-ink-secondary there |
+| clann-focus / clann-action | 2.52:1 | Reject where the ring touches Orange 400; use clann-ink or a canvas-colored gap and verify it |
+| clann-ink-secondary / clann-subtle | 7.42:1 | Pass |
+
 ---
 
 ## GUARDRAIL (Part 5) — how R4, R6 and R9 are actually enforced

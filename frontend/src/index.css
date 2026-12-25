@@ -1,4 +1,50 @@
 @import url('https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap');
+
+/* P0 — self-hosted mobile-light font faces. Declarations only: no existing
+   page opts in, so these faces are not applied to the current UI. */
+@font-face {
+  font-family: 'Alumni Sans';
+  src: /* webpackIgnore: true */ url('/brand/fonts/clann-mobile/alumni-sans-medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alumni Sans';
+  src: /* webpackIgnore: true */ url('/brand/fonts/clann-mobile/alumni-sans-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam';
+  src: /* webpackIgnore: true */ url('/brand/fonts/clann-mobile/be-vietnam-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam';
+  src: /* webpackIgnore: true */ url('/brand/fonts/clann-mobile/be-vietnam-medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam';
+  src: /* webpackIgnore: true */ url('/brand/fonts/clann-mobile/be-vietnam-medium-italic.ttf') format('truetype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam';
+  src: /* webpackIgnore: true */ url('/brand/fonts/clann-mobile/be-vietnam-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -312,5 +358,251 @@ html, body {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ===========================================================================
+   P0 — CLANN mobile light foundation (opt-in, preparation only)
+   ---------------------------------------------------------------------------
+   Scoped to a future `html.light .clann-mobile-light` wrapper below 768px.
+   No page mounts that wrapper in P0, so these tokens/classes have no effect
+   on the current app in either theme or at desktop widths. The six
+   @font-face rules above are intentionally outside this media query.
+   =========================================================================== */
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-light {
+    --c-clann-canvas: 249 247 252;
+    --c-clann-surface: 255 255 255;
+    --c-clann-raised: 255 255 255;
+    --c-clann-subtle: 239 234 244;
+    --c-clann-selected: 243 234 254;
+    --c-clann-ink: 21 15 37;
+    --c-clann-ink-secondary: 81 70 95;
+    --c-clann-ink-muted: 113 103 127;
+    --c-clann-link: 113 55 184;
+    --c-clann-icon: 21 15 37;
+    --c-clann-icon-surface: 239 234 244;
+    --c-clann-line: 148 134 165;
+    --c-clann-focus: 113 55 184;
+    --c-clann-purple-action: 113 55 184;
+    --c-clann-purple-hover: 85 37 140;
+    --c-clann-purple-pressed: 53 22 83;
+    --c-clann-on-purple: 255 255 255;
+    --c-clann-purple-tint: 243 234 254;
+    --c-clann-lime-tint: 250 255 216;
+    --c-clann-orange-tint: 255 240 232;
+    --c-clann-action: 255 107 53;
+    --c-clann-on-action: 21 15 37;
+  }
+
+  html.light .clann-mobile-light .t-clann-display {
+    font-family: 'Alumni Sans', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 72px;
+    line-height: 68.3px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.02em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-tagline {
+    font-family: 'Alumni Sans', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 42px;
+    line-height: 40.8px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.02em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-event-title {
+    font-family: 'Alumni Sans', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 32px;
+    line-height: 25.6564px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.02em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-panel-title {
+    font-family: 'Alumni Sans', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 24px;
+    line-height: normal;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0.01em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-tile-tight {
+    font-family: 'Alumni Sans', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px;
+    line-height: 17.7px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.02em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-tile-title {
+    font-family: 'Alumni Sans', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px;
+    line-height: 25.6564px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.02em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-page-title {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 32px;
+    line-height: normal;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.03em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-section-title {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    line-height: 27px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-body {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-search-type {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: normal;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-ui {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-meta {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-meta-italic {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    line-height: 21px;
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-caption {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-caption-link {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    text-decoration-line: underline;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-caption-strong {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    line-height: normal;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-nav-label {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    line-height: 17px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-copy-small {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
+  }
+  html.light .clann-mobile-light .t-clann-caption-spaced {
+    font-family: 'Be Vietnam', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0.02em;
+    font-synthesis: none;
+    font-synthesis-weight: none;
+    font-synthesis-style: none;
   }
 }
