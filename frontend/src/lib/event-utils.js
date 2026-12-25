@@ -1,4 +1,4 @@
-import { eventDateDay, parseEventDate, todayIST } from "./dates";
+import { eventDateDay, formatEventDateShort, parseEventDate, todayIST } from "./dates";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const pad2 = (value) => String(value).padStart(2, "0");
@@ -117,6 +117,21 @@ export const registrationStatus = (event) => {
   if (diff === 1) return { text: "1 Day Left", tone: "urgent" };
   if (diff <= 7) return { text: `${diff} Days Left`, tone: "urgent" };
   return { text: `Register before ${formatDeadlineDate(deadline)}`, tone: "normal" };
+};
+
+export const ticketDeadlineLabel = (event, today = todayIST()) => {
+  const deadlineDay = calendarDay(event.registration_deadline);
+  const eventDay = calendarDay(event.event_date);
+  const todayDay = calendarDay(today);
+  if (!deadlineDay || !todayDay || (eventDay && deadlineDay > eventDay)) return "";
+
+  const days = dayNumber(deadlineDay) - dayNumber(todayDay);
+  if (!Number.isFinite(days)) return "";
+  if (days < 0) return "Registration closed";
+  if (days === 0) return "Registration closes today";
+  if (days === 1) return "Registration closes in 1 day";
+  if (days <= 7) return `Registration closes in ${days} days`;
+  return `Register before ${formatEventDateShort(`${deadlineDay}T12:00:00`)}`;
 };
 
 /**

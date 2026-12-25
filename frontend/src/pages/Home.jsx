@@ -12,10 +12,12 @@ import EventCard from "@/components/EventCard";
 import WhatsAppReminderBar from "@/components/WhatsAppReminderBar";
 import Footer from "@/components/Footer";
 import MobileEventFeed from "@/components/MobileEventFeed";
+import HomeOrganizerEntry from "@/components/HomeOrganizerEntry";
 import { useAuth } from "@/context/AuthContext";
-import { Landmark, Megaphone } from "lucide-react";
+import { Landmark } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import "./HomeBrowseEvents.css";
 
 const MODES = ["Both", "Online", "Offline"];
 
@@ -251,31 +253,19 @@ const Home = () => {
         </section>
       )}
 
-      {/* Organizer CTA — public submission workflow */}
-      <section data-testid="organizer-cta" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 md:mt-16 pb-16 md:pb-6">
-        <div className="rounded-lg border border-line bg-surface p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-lg bg-raised border border-line flex items-center justify-center text-ink-muted shrink-0">
-              <Megaphone size={24} strokeWidth={1.75} />
-            </div>
-            <div>
-              <h2 className="t-h2 text-ink">Organizing an event in Delhi?</h2>
-              <p className="t-body text-ink-muted mt-1 max-w-md">
-                List it on Clann — our team reviews every submission before it goes live on the platform.
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/organizer"
-            data-testid="organizer-cta-btn"
-            className={cn(buttonVariants({ variant: "primary", size: "md" }), "shrink-0")}
-          >
-            Submit Your Event
-          </Link>
-        </div>
-      </section>
+      <Link
+        to="/events"
+        className={cn(
+          buttonVariants({ variant: "primary", size: "md" }),
+          "clann-mobile-light home-browse-events"
+        )}
+      >
+        <span className="t-clann-body">Browse all events</span>
+      </Link>
 
-      <Footer />
+      <HomeOrganizerEntry />
+
+      <Footer mobileLightHome />
       <BottomTabBar />
     </div>
   );

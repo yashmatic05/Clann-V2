@@ -4,7 +4,7 @@ import { MapPin, Calendar, ChevronRight, Share2, Bookmark, Rocket } from "lucide
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { registrationStatus, priceLabel, priceBadgeClass, openRegistrationLink } from "@/lib/event-utils";
+import { registrationStatus, ticketDeadlineLabel, priceLabel, priceBadgeClass, openRegistrationLink } from "@/lib/event-utils";
 import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
@@ -56,6 +56,7 @@ const CompactEventCard = ({
   index = 0,
   initialSaved = false,
   mobileLightDiscover = false,
+  mobileLightTicket,
   onSaveChange,
   saveCoordinator,
 }) => {
@@ -70,10 +71,17 @@ const CompactEventCard = ({
     accountKeyRef.current = accountKey;
     userVersionRef.current += 1;
   }
-  const discoverScope = mobileLightDiscover
-    ? " clann-mobile-light home-discover-card"
-    : "";
-  const discoverHook = (name) => (mobileLightDiscover ? ` ${name}` : "");
+  const isWorkshop = mobileLightTicket === "workshop";
+  const hasWideTicket = mobileLightTicket === "government" || mobileLightTicket === "cultural";
+  const hasStandardTicket = mobileLightDiscover || isWorkshop;
+  const hasMobileLayout = hasStandardTicket || hasWideTicket;
+  const mobileScope = cn(
+    hasMobileLayout && "clann-mobile-light",
+    hasStandardTicket && "home-discover-card",
+    hasWideTicket && "home-wide-card",
+    isWorkshop && "home-workshop-card"
+  );
+  const layoutHook = (name) => (hasMobileLayout ? ` ${name}` : "");
 
   useEffect(() => {
     setSaved(initialSaved);
@@ -183,32 +191,36 @@ const CompactEventCard = ({
   };
 
   const status = registrationStatus(event);
+  const workshopDeadline = isWorkshop ? ticketDeadlineLabel(event) : "";
+  const showsSummary = mobileLightDiscover
+    ? Boolean(event.short_description)
+    : isWorkshop && typeof event.short_description === "string" && Boolean(event.short_description.trim());
   const displayDate = formatEventDateShort(event.event_date);
 
   return (
     <article
       data-testid={`compact-card-${index}`}
-      className={`relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard${discoverScope}`}
+      className={`relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard ${mobileScope}`}
     >
       {/* Image — fixed 100px height in the legacy card; the scoped Discover
           stylesheet changes only this opted-in instance to a 172px poster. */}
       <div
-        className={`relative h-[100px] shrink-0 overflow-hidden bg-raised${discoverHook("home-discover-poster")}`}
+        className={`relative h-[100px] shrink-0 overflow-hidden bg-raised${layoutHook("home-discover-poster")}`}
       >
         <EventImage event={event} size="sm" className="h-full w-full" />
         {/* R1: solid surface/ink chips instead of a translucent black overlay, so
             they stay legible over any photograph in both themes. */}
         <div
-          className={`absolute top-2 right-2 z-10 flex items-center gap-2${discoverHook("home-discover-actions")}`}
+          className={`absolute top-2 right-2 z-10 flex items-center gap-2${layoutHook("home-discover-actions")}`}
         >
           <button
             type="button"
             onClick={copyLink}
             aria-label="Copy link"
             title="Copy link"
-            className={`flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised${discoverHook("home-discover-share")}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised${layoutHook("home-discover-share")}`}
           >
-            {mobileLightDiscover && (
+            {hasStandardTicket && (
               <img
                 src="/brand/redesign/home-discover/discover-share.svg"
                 alt=""
@@ -229,10 +241,10 @@ const CompactEventCard = ({
               saved
                 ? "border-selected bg-selected text-on-selected"
                 : "border-line bg-surface text-ink hover:bg-raised",
-              mobileLightDiscover && "home-discover-save"
+              hasMobileLayout && "home-discover-save"
             )}
           >
-            {mobileLightDiscover && (
+            {hasStandardTicket && (
               <img
                 src="/brand/redesign/home-discover/discover-bookmark.svg"
                 alt=""
@@ -252,28 +264,28 @@ const CompactEventCard = ({
       {/* Legacy content keeps its fixed-height clamps; Discover overrides the
           geometry only inside its mobile-light scope. */}
       <div
-        className={`flex-1 min-h-0 p-2 flex flex-col gap-1${discoverHook("home-discover-content")}`}
+        className={`flex-1 min-h-0 p-2 flex flex-col gap-1${layoutHook("home-discover-content")}`}
       >
         {/* LEFT GROUP: Category + Mode | RIGHT GROUP: Free/Paid */}
         <div
-          className={`flex items-center justify-between gap-2${discoverHook("home-discover-tags")}`}
+          className={`flex items-center justify-between gap-2${layoutHook("home-discover-tags")}`}
         >
           <div
-            className={`flex items-center gap-2 min-w-0 overflow-hidden${discoverHook("home-discover-chip-group")}`}
+            className={`flex items-center gap-2 min-w-0 overflow-hidden${layoutHook("home-discover-chip-group")}`}
           >
             <span
-              className={`${chipClass} ${categoryColor(event.category)}${discoverHook("home-discover-category t-clann-caption")}`}
+              className={`${chipClass} ${categoryColor(event.category)}${layoutHook("home-discover-category t-clann-caption")}`}
             >
               {event.category}
             </span>
             <span
-              className={`${chipClass} bg-raised text-ink-2 border-line${discoverHook("home-discover-mode t-clann-caption")}`}
+              className={`${chipClass} bg-raised text-ink-2 border-line${layoutHook("home-discover-mode t-clann-caption")}`}
             >
               {event.mode}
             </span>
           </div>
           <span
-            className={`${chipClass} ${priceBadgeClass(event)}${discoverHook("home-discover-price t-clann-caption")}`}
+            className={`${chipClass} ${priceBadgeClass(event)}${layoutHook("home-discover-price")}${mobileLightTicket ? " t-clann-meta" : layoutHook("t-clann-caption")}`}
           >
             {priceLabel(event)}
           </span>
@@ -281,11 +293,11 @@ const CompactEventCard = ({
 
         {/* Title — max 2 lines */}
         <h3
-          className={`t-caption font-bold text-ink line-clamp-2${discoverHook("home-discover-title t-clann-tile-title")}`}
+          className={`t-caption font-bold text-ink line-clamp-2${layoutHook("home-discover-title")}${mobileLightTicket ? " t-clann-body" : layoutHook("t-clann-tile-title")}`}
         >
           <Link
             to={`/event/${event.event_id}`}
-            className={`after:absolute after:inset-0${discoverHook("home-discover-title-link")}`}
+            className={`after:absolute after:inset-0${layoutHook("home-discover-title-link")}`}
           >
             {event.title}
           </Link>
@@ -293,18 +305,25 @@ const CompactEventCard = ({
 
         {/* Discover uses the existing plain-text summary as React text. It is
             hidden outside the mobile-light scope, including dark mode. */}
-        {mobileLightDiscover && event.short_description ? (
+        {showsSummary ? (
           <p className="home-discover-description t-clann-copy-small text-ink-muted">
             {event.short_description}
           </p>
         ) : null}
-        {mobileLightDiscover && (
-          <div className="home-discover-divider" aria-hidden="true" />
+        {hasMobileLayout && (
+          <div className="home-discover-divider" aria-hidden="true">
+            {(isWorkshop || hasWideTicket) && (
+              <img
+                src={hasWideTicket ? "/brand/redesign/home-wide-ticket/ticket-divider.svg" : "/brand/redesign/home-workshops/ticket-divider.svg"}
+                alt=""
+              />
+            )}
+          </div>
         )}
 
         {/* Location — 1 line, truncated */}
         <p
-          className={`flex items-center gap-1 t-caption text-ink-2 truncate${discoverHook("home-discover-location t-clann-meta")}`}
+          className={`flex items-center gap-1 t-caption text-ink-2 truncate${layoutHook("home-discover-location t-clann-meta")}`}
         >
           <MapPin size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
           <span className="truncate">
@@ -315,7 +334,7 @@ const CompactEventCard = ({
 
         {/* Date — 1 line, truncated */}
         <p
-          className={`flex items-center gap-1 t-caption text-ink-2 truncate${discoverHook("home-discover-date t-clann-meta")}`}
+          className={`flex items-center gap-1 t-caption text-ink-2 truncate${layoutHook("home-discover-date t-clann-meta")}`}
         >
           <Calendar size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
           <span className="truncate">{displayDate}</span>
@@ -330,10 +349,12 @@ const CompactEventCard = ({
             status.tone === "urgent" ? "text-danger" :
               status.tone === "muted" ? "text-ink-muted" :
                 "text-ink-2",
-            mobileLightDiscover && "home-discover-status t-clann-meta"
+              hasMobileLayout && "home-discover-status",
+              isWorkshop ? "t-clann-caption" : layoutHook("t-clann-meta"),
+              isWorkshop && !workshopDeadline && "home-workshop-no-deadline"
           )}
         >
-          {mobileLightDiscover && (
+          {hasStandardTicket && (
             <img
               src="/brand/redesign/home-discover/discover-clock.svg"
               alt=""
@@ -344,7 +365,12 @@ const CompactEventCard = ({
           {status.tone === "urgent" ? (
             <span className="rocket-bounce inline-flex items-center gap-1"><Rocket size={16} strokeWidth={1.75} /></span>
           ) : null}
-          {status.text}
+          {isWorkshop ? (
+            <>
+              <span className="home-workshop-legacy-status">{status.text}</span>
+              <span className="home-workshop-deadline">{workshopDeadline}</span>
+            </>
+          ) : status.text}
         </p>
 
         {/* Register button — full width, pinned to bottom.
@@ -360,7 +386,7 @@ const CompactEventCard = ({
             // Keep the native title tooltip reachable while disabled, which the
             // shared disabled:pointer-events-none would otherwise block.
             "disabled:pointer-events-auto disabled:cursor-not-allowed",
-            mobileLightDiscover && "home-discover-register"
+            hasMobileLayout && "home-discover-register"
           )}
         >
           Register <ChevronRight size={16} strokeWidth={1.75} />

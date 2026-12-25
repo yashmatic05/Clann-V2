@@ -462,7 +462,7 @@ describe("P0 mobile-light foundation (opt-in, scoped, no current page opts in)",
     "clann-lime-tint": [250, 255, 216],
     "clann-orange-tint": [255, 240, 232],
     "clann-action": [255, 107, 53],
-    "clann-on-action": [21, 15, 37],
+    "clann-on-action": [255, 255, 255],
   };
 
   const EXPECTED_FONT_FACES = [
@@ -615,19 +615,16 @@ describe("P0 mobile-light foundation (opt-in, scoped, no current page opts in)",
     expect(extend.colors.canvas).toBe("rgb(var(--c-canvas) / <alpha-value>)");
   });
 
-  test("contrast is recalculated from the scoped RGB channels and failing pairs stay rejected", () => {
-    const white = [255, 255, 255];
-
+  test("contrast is recalculated, including the approved Figma orange/white pairing", () => {
     expect(contrast(tokens["clann-ink"], tokens["clann-canvas"])).toBeCloseTo(17.51, 1);
     expect(contrast(tokens["clann-ink-secondary"], tokens["clann-canvas"])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens["clann-ink-muted"], tokens["clann-canvas"])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens["clann-link"], tokens["clann-canvas"])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens["clann-link"], tokens["clann-icon-surface"])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens["clann-on-purple"], tokens["clann-purple-action"])).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(tokens["clann-on-action"], tokens["clann-action"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens["clann-on-action"], tokens["clann-action"])).toBeCloseTo(2.84, 2);
     expect(contrast(tokens["clann-ink-secondary"], tokens["clann-subtle"])).toBeGreaterThanOrEqual(3);
 
-    expect(contrast(white, tokens["clann-action"])).toBeLessThan(4.5);
     expect(contrast(tokens["clann-line"], tokens["clann-subtle"])).toBeLessThan(3);
     expect(contrast(tokens["clann-focus"], tokens["clann-action"])).toBeLessThan(3);
   });

@@ -1,0 +1,164 @@
+.home-wide-arrow {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-light.home-wide-events {
+    margin-top: 32px;
+    padding-inline: 20px;
+    overflow: visible;
+    background-color: rgb(var(--c-clann-canvas));
+  }
+
+  html.light .home-wide-events .home-wide-header-inset {
+    padding: 0;
+  }
+
+  html.light .home-wide-events .home-wide-header {
+    position: relative;
+    min-height: 27px;
+    margin-bottom: 16px;
+    padding-inline-end: 48px;
+  }
+
+  html.light .home-wide-events .home-wide-header h2 {
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .home-cultural-events .home-wide-header {
+    min-height: 24px;
+  }
+
+  html.light .home-cultural-events .home-wide-header h2 {
+    letter-spacing: -0.02em;
+  }
+
+  html.light .home-wide-events .home-wide-view-all {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  html.light .home-wide-events .home-wide-view-all span {
+    display: none;
+  }
+
+  html.light .home-wide-events .home-wide-arrow {
+    display: block;
+    flex: none;
+  }
+
+  html.light .home-wide-events .home-wide-view-all:focus-visible,
+  html.light .home-wide-card .home-discover-title-link:focus-visible::after {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: -2px;
+  }
+
+  html.light .home-wide-events .home-wide-track {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  html.light .home-wide-card {
+    /* Hold the Figma width at 430px and leave a small peek on narrower screens. */
+    flex: 0 0 min(357px, calc(100% - 32px));
+    height: auto;
+    min-width: 0;
+    border: 0;
+    border-radius: 14px;
+    background-color: rgb(var(--c-clann-surface));
+  }
+
+  html.light .home-wide-card .home-discover-poster {
+    height: auto;
+    aspect-ratio: 357 / 199;
+  }
+
+  html.light .home-wide-card .home-discover-content {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 10px 8px;
+    padding: 12px;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .home-wide-card .home-discover-tags {
+    display: contents;
+  }
+
+  html.light .home-wide-card .home-discover-title {
+    display: block;
+    grid-area: 1 / 1 / 2 / -1;
+    padding-inline-end: 72px;
+    color: inherit;
+    /* The Figma text-box trim does not include descenders in the layout box. */
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-wide-card .home-discover-price {
+    display: block;
+    grid-area: 1 / 2;
+    justify-self: end;
+    max-width: 64px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--c-clann-link));
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-wide-card .home-discover-divider {
+    display: block;
+    grid-area: 2 / 1 / 3 / -1;
+    height: 1px;
+  }
+
+  html.light .home-wide-card .home-discover-divider img {
+    display: block;
+    width: 100%;
+    height: 1px;
+  }
+
+  html.light .home-wide-card .home-discover-date {
+    grid-area: 3 / 1;
+    color: inherit;
+  }
+
+  html.light .home-wide-card .home-discover-location {
+    grid-area: 3 / 2;
+    justify-content: flex-end;
+    color: rgb(var(--c-clann-ink-secondary));
+  }
+
+  html.light .home-wide-card .home-discover-date svg,
+  html.light .home-wide-card .home-discover-location svg,
+  html.light .home-wide-card .home-discover-actions,
+  html.light .home-wide-card .home-discover-chip-group,
+  html.light .home-wide-card .home-discover-status,
+  html.light .home-wide-card .home-discover-register {
+    display: none;
+  }
+
+  html.light .home-wide-card .home-discover-date span,
+  html.light .home-wide-card .home-discover-location span {
+    text-box: trim-both cap alphabetic;
+  }
+}

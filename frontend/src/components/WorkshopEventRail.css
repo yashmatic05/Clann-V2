@@ -1,0 +1,147 @@
+.home-workshop-deadline {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-light.home-workshop-events {
+    max-width: 100%;
+    margin-inline: 0;
+    padding-inline: 20px;
+    overflow: visible;
+  }
+
+  html.light .home-workshop-events .home-discover-header {
+    position: relative;
+    min-height: 27px;
+    padding-inline-end: 52px;
+  }
+
+  html.light .home-workshop-events .home-discover-view-all {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    width: 44px;
+    transform: translateY(-50%);
+  }
+
+  html.light .home-workshop-events .home-discover-track {
+    align-items: flex-start;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-actions {
+    top: 9px;
+    right: 9px;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-content {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, max-content);
+    align-items: center;
+    gap: 0 8px;
+    padding: 12px;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .home-workshop-card .home-discover-tags {
+    display: contents;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-title {
+    display: block;
+    grid-area: 1 / 1 / 2 / 3;
+    color: inherit;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-price {
+    display: block;
+    grid-area: 1 / 3;
+    justify-self: end;
+    max-width: 64px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--c-clann-link));
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-description {
+    display: block;
+    grid-area: 2 / 1 / 3 / -1;
+    max-width: 194px;
+    margin-top: 4px;
+    color: rgb(var(--c-clann-ink-muted));
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-divider {
+    grid-area: 3 / 1 / 4 / -1;
+    height: 1px;
+    margin-top: 8px;
+    border: 0;
+  }
+
+  html.light .home-workshop-card .home-discover-divider img {
+    display: block;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-status {
+    display: flex;
+    grid-area: 4 / 1 / 5 / -1;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    color: rgb(var(--c-clann-link));
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-clock {
+    flex: none;
+    margin: 0;
+  }
+
+  html.light .home-workshop-card .home-workshop-deadline {
+    display: inline;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-date,
+  html.light .home-discover-card.home-workshop-card .home-discover-location {
+    margin-top: 8px;
+  }
+
+  html.light .home-workshop-card .home-discover-date {
+    grid-area: 5 / 1;
+    color: inherit;
+  }
+
+  html.light .home-workshop-card .home-discover-location {
+    grid-area: 5 / 2 / 6 / -1;
+    justify-content: flex-end;
+    color: rgb(var(--c-clann-ink-secondary));
+  }
+
+  html.light .home-workshop-card .home-discover-date span,
+  html.light .home-workshop-card .home-discover-location span {
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-workshop-card .home-discover-date svg,
+  html.light .home-workshop-card .home-discover-location svg,
+  html.light .home-workshop-card .home-discover-chip-group,
+  html.light .home-workshop-card .home-workshop-legacy-status,
+  html.light .home-discover-card.home-workshop-card .home-workshop-no-deadline,
+  html.light .home-discover-card.home-workshop-card .home-discover-register {
+    display: none;
+  }
+
+  html.light .home-discover-card.home-workshop-card .home-discover-title-link:focus-visible::after {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: -2px;
+  }
+}

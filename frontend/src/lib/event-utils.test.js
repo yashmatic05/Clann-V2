@@ -20,12 +20,27 @@ const {
   priceBadgeClass,
   priceLabel,
   registrationStatus,
+  ticketDeadlineLabel,
 } = require("./event-utils");
 
 /** "today" for every test in this file: Tuesday 10 March 2026, 09:00 local. */
 const TODAY = new Date(2026, 2, 10, 9, 0, 0);
 
 const at = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}T12:00:00`;
+
+test.each([
+  [undefined, ""],
+  ["2026-02-30", ""],
+  ["2026-03-09", "Registration closed"],
+  ["2026-03-10", "Registration closes today"],
+  ["2026-03-11", "Registration closes in 1 day"],
+  ["2026-03-13", "Registration closes in 3 days"],
+  ["2026-03-18", "Register before 18-03-2026"],
+  ["2026-03-26", ""],
+])("formats the ticket deadline %s using only an explicit calendar day", (deadline, expected) => {
+  expect(ticketDeadlineLabel({ registration_deadline: deadline, event_date: "2026-03-25" }, "2026-03-10"))
+    .toBe(expected);
+});
 
 beforeAll(() => {
   jest.useFakeTimers().setSystemTime(TODAY);

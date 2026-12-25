@@ -7,7 +7,7 @@
  *   2. Behaviour: the three REAL tiles each produce exactly one category
  *      callback with the existing chip word; Cultural Events only toggles the
  *      local status and never touches the category, the network or a route.
- *   3. The nine founder PNGs are the only artwork, in the documented slots, all
+ *   3. The nine founder assets are the only artwork, in the documented slots, all
  *      decorative.
  *   4. The scoped CSS as written — visibility gate, 67×4px grid, row spans,
  *      14px radius, 39.4% art box, purple fallback token — because jsdom
@@ -363,7 +363,7 @@ describe("MobileExploreClann — the nine founder assets", () => {
     "/brand/redesign/explore-clann/hackathons-art.png",
     "/brand/redesign/explore-clann/culture-dots.png",
     "/brand/redesign/explore-clann/culture-art.png",
-    "/brand/redesign/explore-clann/tile-arrow.png",
+    "/brand/redesign/explore-clann/tile-arrow.svg",
   ];
 
   test("exactly the nine same-origin files are used", async () => {

@@ -14,7 +14,7 @@
    Colour: the two purple tiles fall back to the scoped
    --c-clann-explore-purple below (a source value with no P0 token); the two
    orange tiles use P0's clann-action. All dot patterns and effects live in the
-   founder's PNG exports — nothing here recreates them.
+   founder's Figma exports — nothing here recreates them.
    =========================================================================== */
 
 .clann-mobile-explore {
@@ -152,7 +152,7 @@
     color: rgb(var(--c-clann-on-purple));
   }
 
-  /* Orange tiles keep Figma's 22px with the dark P0 ink. */
+  /* Orange tiles use Figma's white 22px labels. */
   html.light .clann-mobile-explore .clann-mobile-explore__tile--conferences .clann-mobile-explore__title,
   html.light .clann-mobile-explore .clann-mobile-explore__tile--hackathons .clann-mobile-explore__title {
     font-size: 22px;

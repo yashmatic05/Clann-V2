@@ -1,0 +1,87 @@
+.footer-legacy-content {
+  display: contents;
+}
+
+.home-footer-content {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-light.home-footer {
+    margin-top: 0;
+    /* Keep the skyline visible above the existing fixed bottom tab bar. */
+    padding-bottom: 53px;
+    background-color: rgb(var(--c-clann-canvas));
+  }
+
+  html.light .home-footer .footer-legacy-content {
+    display: none;
+  }
+
+  html.light .home-footer .home-footer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 32px;
+  }
+
+  html.light .home-footer .home-footer-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-inline: 20px;
+  }
+
+  html.light .home-footer .home-footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    color: rgb(var(--c-clann-link));
+  }
+
+  html.light .home-footer .home-footer-nav a {
+    position: relative;
+    text-box: trim-both cap alphabetic;
+    white-space: nowrap;
+  }
+
+  html.light .home-footer .home-footer-nav a::after {
+    position: absolute;
+    top: 50%;
+    inset-inline: -8px;
+    height: 44px;
+    transform: translateY(-50%);
+    content: "";
+  }
+
+  html.light .home-footer .home-footer-nav a:hover {
+    text-decoration: underline;
+  }
+
+  html.light .home-footer .home-footer-nav a:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-focus));
+    outline-offset: 4px;
+  }
+
+  html.light .home-footer .home-footer-tagline {
+    margin: 0;
+    color: rgb(var(--c-clann-action));
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-footer .home-footer-skyline {
+    position: relative;
+    aspect-ratio: 430.285 / 155.013;
+    overflow: hidden;
+  }
+
+  html.light .home-footer .home-footer-skyline img {
+    position: absolute;
+    bottom: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+}

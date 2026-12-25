@@ -1,0 +1,122 @@
+.home-organizer .home-organizer-content,
+.home-organizer .home-organizer-light-label {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-light.home-organizer {
+    margin-top: 32px;
+    padding-inline: 20px;
+    padding-bottom: 24px;
+  }
+
+  html.light .home-organizer .home-organizer-card {
+    gap: 16px;
+    padding: 16px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: rgb(var(--c-clann-purple-tint)) url("../assets/home-organizer/panel-background.png") center bottom / 100% auto no-repeat;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .home-organizer .home-organizer-legacy,
+  html.light .home-organizer .home-organizer-legacy-label {
+    display: none;
+  }
+
+  html.light .home-organizer .home-organizer-content {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+  }
+
+  html.light .home-organizer .home-organizer-title {
+    margin: 0;
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .home-organizer .home-organizer-benefits {
+    padding: 0 10px;
+    border-radius: 7px;
+    background-color: rgb(var(--c-clann-canvas));
+  }
+
+  html.light .home-organizer .home-organizer-summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 0;
+    color: rgb(var(--c-clann-action));
+    cursor: pointer;
+    list-style: none;
+  }
+
+  html.light .home-organizer .home-organizer-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  html.light .home-organizer .home-organizer-summary img {
+    flex: none;
+    margin-top: 3px;
+    transform: rotate(-90deg);
+  }
+
+  html.light .home-organizer .home-organizer-benefits[open] .home-organizer-summary img {
+    transform: none;
+  }
+
+  html.light .home-organizer .home-organizer-benefits-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0 0 16px;
+    list-style: none;
+    color: rgb(var(--c-clann-ink-muted));
+  }
+
+  html.light .home-organizer .home-organizer-benefits-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  html.light .home-organizer .home-organizer-benefits-list img {
+    flex: none;
+    margin-top: 5px;
+  }
+
+  html.light .home-organizer .home-organizer-submit {
+    width: 200px;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 10px 8px 14px;
+    border-radius: 14px;
+    background-color: rgb(var(--c-clann-action));
+    color: rgb(var(--c-clann-on-action));
+    white-space: normal;
+  }
+
+  html.light .home-organizer .home-organizer-light-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+  }
+
+  html.light .home-organizer .home-organizer-submit-icon {
+    flex: 0 0 24px;
+    height: 24px;
+    background-color: currentColor;
+    mask: url("../assets/home-organizer/submit-arrow.svg") center / contain no-repeat;
+  }
+
+  html.light .home-organizer .home-organizer-summary:focus-visible,
+  html.light .home-organizer .home-organizer-submit:focus-visible {
+    outline: 2px solid rgb(var(--c-clann-ink));
+    outline-offset: 2px;
+  }
+}

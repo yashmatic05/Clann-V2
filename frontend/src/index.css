@@ -392,7 +392,7 @@ html, body {
     --c-clann-lime-tint: 250 255 216;
     --c-clann-orange-tint: 255 240 232;
     --c-clann-action: 255 107 53;
-    --c-clann-on-action: 21 15 37;
+    --c-clann-on-action: 255 255 255;
   }
 
   html.light .clann-mobile-light .t-clann-display {
