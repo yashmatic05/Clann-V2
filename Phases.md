@@ -7,8 +7,8 @@ The owner approved the revamp in stages. Work from `revamp` and use the Figma re
 | Phase | Scope | Status or exit criteria |
 | --- | --- | --- |
 | 0 | Capture pre-revamp baseline and add GitHub checks for `revamp` | PR #53 merged into `revamp`. Baseline build, design scan and 584 frontend tests passed. 36 fixture screenshots captured. `pre-revamp` exists locally and GitHub publication is pending. |
-| 1 | Reconcile the design and workflow documents | Draft PR for owner review. Verified Figma values and open decisions are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
-| 2 | Align mobile light color roles | Confirm the outstanding color roles and contrast treatment, then update the implementation with the approved scope. |
+| 1 | Reconcile the design and workflow documents | PR #54 merged into `revamp`. Verified Figma values and open decisions are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
+| 2 | Align mobile light color roles | Draft PR based on the owner's Color Guide PDF. Browser color checks, frontend tests, design lint and build passed. Awaiting owner review. |
 | 3 | Align typography and shared controls | Reuse the self-hosted fonts and update shared button, input, chip, tab and radius rules. Verify the component preview. |
 | 4 | Consolidate event cards | Share working card logic across ticket, wide and list variants. Verify the card in each existing consumer and obtain the list/grid reference. |
 | 5 | Update screens | Review Home, Events, Event Detail, Search, Saved, Profile, Calendar, Auth and Complete Profile, Organizer, legal and Not Found, then Admin. Confirm missing frames as each screen approaches. |
