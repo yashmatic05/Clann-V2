@@ -17,12 +17,22 @@ Use semantic Tailwind tokens backed by CSS variables. Values below are reference
 | `ink` | `#150F25` | Primary text |
 | `ink-2` | `#51465F` | Secondary text |
 | `ink-muted` | `#71677F` | Supporting copy |
-| `line-input` | `#9486A5` | Input boundary candidate from the handoff, with contrast checked against the adjacent fill |
-| `focus` | `#7137B8` | Focus candidate from the handoff, with a contrasting gap or ring where needed |
+| `line-input` | `#9486A5` | Input boundary, 3.18:1 against the canvas and 3.38:1 against white |
+| `focus` | `#7137B8` | Focus ring, with a contrasting gap or ring where needed |
 | `cta` | `#FF6B35` | Orange CTA fill |
 | `on-cta` | `#FFFFFF` | White labels and icons on orange CTAs |
 
-Figma uses Purple 700 for the active Home tab, with white foreground, and for footer links. The Phase 2 plan calls for owner approval before mapping global `line`, `selected`, `on-selected`, `brand`, `cta-hover`, `cta-text` and `ink-disabled` roles. Keep existing semantic error and success roles available and check their contrast in context.
+Figma uses Purple 700 for the active Home tab, with white foreground, and for footer links. Phase 2 maps the existing shared token names to the Color Guide paints below, inside the light theme at widths under 768 px. Error and success colors keep their existing semantic roles.
+
+| Shared role | Color Guide value | Usage |
+| --- | --- | --- |
+| `line` | `#DED7E8` | Decorative separators and surface outlines. Use `line-input` for input boundaries. |
+| `selected` | `#7137B8` | Selected tabs and controls |
+| `on-selected` | `#FFFFFF` | Foreground on selected purple, 7.14:1 |
+| `brand` | `#55258C` | Deep purple brand surfaces |
+| `cta-hover` | `#E25C2C` | Orange button hover with white foreground, 3.62:1 |
+| `cta-text` | `#7137B8` | Small action links on the light canvas, 6.71:1 |
+| `ink-disabled` | `#9486A5` | Disabled controls |
 
 White on Orange 400 measures **2.84:1**. Orange 400 on Neutral 50 measures **2.66:1**. The owner confirmed white labels and white icons on orange CTAs. Record these combinations as open accessibility issues for the release review. The target is 4.5:1 for normal text, 3:1 for large text and 3:1 for meaningful control graphics and focus boundaries.
 
@@ -133,7 +143,7 @@ Use the approved artwork from Codex development. Keep its original graphic effec
 ## Owner decisions before implementation
 
 1. **Footer orange.** The Home, Event Detail, Saved and Profile tagline layers read `#FF6B35`, the same swatch as the inspected orange buttons. The owner mentioned a different footer orange. Which swatch or updated node should be used for the tagline? Retain a separate semantic footer role so the two can change independently.
-2. **Contrast and interaction states.** Keep white CTA labels and icons as confirmed. Review the measured contrast before release. Confirm hover, pressed, disabled, loading, destructive and focus colors where a frame does not specify them, plus the Phase 2 global color roles listed above.
+2. **Contrast and interaction states.** Keep white CTA labels and icons as confirmed. Review the measured contrast before release. Confirm additional states where a frame does not specify them, including pressed, loading and destructive controls.
 3. **Typography.** The guide heading says 37 configurations, while the visible inventory contains T01–T22. Are T23–T37 in another guide or are the extra configurations screen-specific? Confirm the intended 68.3 px line height on T10 (16 px text), and identify any Satoshi or mixed-font text that should stay distinct during the Alumni Sans/Be Vietnam rollout.
 4. **Card and screen references.** Confirm a list/grid card and frames for the Events list, Search, Complete Profile, Organizer form, legal pages, Not Found and Admin when those sections are scheduled. Confirm whether the featured artwork is a fixed asset or a changing event banner.
 5. **Responsive and interaction behavior.** Confirm when the full navigation becomes compact and returns, and the expected calendar overlay dismissal interactions. Supply desktop and dark references when those design phases begin.

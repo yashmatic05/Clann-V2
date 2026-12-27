@@ -361,15 +361,29 @@ html, body {
   }
 }
 
-/* ===========================================================================
-   P0 — CLANN mobile light foundation (opt-in, preparation only)
-   ---------------------------------------------------------------------------
-   Scoped to a future `html.light .clann-mobile-light` wrapper below 768px.
-   No page mounts that wrapper in P0, so these tokens/classes have no effect
-   on the current app in either theme or at desktop widths. The six
-   @font-face rules above are intentionally outside this media query.
-   =========================================================================== */
+/* Shared mobile light colors and the existing mobile component styles. */
 @media (max-width: 767.98px) {
+  html.light {
+    --c-canvas: 249 247 252;
+    --c-surface: 255 255 255;
+    --c-raised: 239 234 244;
+    --c-brand: 85 37 140;
+    --c-chip: 243 234 254;
+    --c-selected: 113 55 184;
+    --c-on-selected: 255 255 255;
+    --c-line: 222 215 232;
+    --c-line-input: 148 134 165;
+    --c-ink: 21 15 37;
+    --c-ink-2: 81 70 95;
+    --c-ink-muted: 113 103 127;
+    --c-ink-disabled: 148 134 165;
+    --c-cta: 255 107 53;
+    --c-cta-hover: 226 92 44;
+    --c-on-cta: 255 255 255;
+    --c-cta-text: 113 55 184;
+    --c-focus: 113 55 184;
+  }
+
   html.light .clann-mobile-light {
     --c-clann-canvas: 249 247 252;
     --c-clann-surface: 255 255 255;

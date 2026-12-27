@@ -49,13 +49,20 @@
                 var PREVIEW_KEY = "clann-preview-theme";
                 var FALLBACK_THEME = "light";
                 var DARK_ONLY_THEME = "dark";
+                var MOBILE_LIGHT_CANVAS = "#F9F7FC";
 
                 function apply(theme) {
                     var root = document.documentElement;
                     if (theme === "dark") {
+                        root.classList.remove("light");
                         root.classList.add("dark");
                     } else {
                         root.classList.remove("dark");
+                        root.classList.add("light");
+                        if (window.matchMedia && window.matchMedia("(max-width: 767.98px)").matches) {
+                            var meta = document.querySelector('meta[name="theme-color"]');
+                            if (meta) meta.setAttribute("content", MOBILE_LIGHT_CANVAS);
+                        }
                     }
                     root.style.colorScheme = theme;
                 }

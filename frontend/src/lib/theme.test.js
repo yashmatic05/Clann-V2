@@ -54,9 +54,9 @@ function bootstrapVar(source, name) {
   return m[1].trim();
 }
 
-function setPrefersDark(prefersDark) {
+function setPrefersDark(prefersDark, mobile) {
   window.matchMedia = (query) => ({
-    matches: query === "(prefers-color-scheme: dark)" ? prefersDark : false,
+    matches: query === "(prefers-color-scheme: dark)" ? prefersDark : mobile && query === "(max-width: 767.98px)",
     media: query,
     onchange: null,
     addListener: () => {},
@@ -68,7 +68,7 @@ function setPrefersDark(prefersDark) {
 }
 
 /** Run the real bootstrap against a clean document, and report what it applied. */
-function runBootstrap({ source, prefersDark = false, stored = null, search = "" } = {}) {
+function runBootstrap({ source, prefersDark = false, stored = null, search = "", mobile = false } = {}) {
   const script = source || bootstrapSource();
   document.documentElement.className = "";
   document.documentElement.style.colorScheme = "";
@@ -76,7 +76,7 @@ function runBootstrap({ source, prefersDark = false, stored = null, search = "" 
   window.sessionStorage.clear();
   if (stored !== null) window.localStorage.setItem(THEME_STORAGE_KEY, stored);
   window.history.pushState({}, "", search ? `/?${search}` : "/");
-  setPrefersDark(prefersDark);
+  setPrefersDark(prefersDark, mobile);
 
   /* eslint-disable-next-line no-new-func */
   new Function(script)();
@@ -152,6 +152,29 @@ describe("cross-file invariants (the ones that are easy to break silently)", () 
       light: THEME_COLOR_META.light.toUpperCase(),
       dark: THEME_COLOR_META.dark.toUpperCase(),
     });
+  });
+
+  test("first paint uses the Color Guide canvas in mobile light mode only", () => {
+    const mobileLight = /@media \(max-width: 767\.98px\)\s*\{\s*html\.light\s*\{([^}]+)\}/.exec(INDEX_CSS);
+    const canvas = /--c-canvas:\s*([^;]+);/.exec(mobileLight[1]);
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.append(meta);
+
+    try {
+      for (const [mobile, search, expected] of [
+        [true, "previewTheme=light", "#F9F7FC"],
+        [true, "previewTheme=dark", "#000000"],
+        [false, "previewTheme=light", "#000000"],
+      ]) {
+        meta.content = "#000000";
+        runBootstrap({ mobile, search });
+        expect(meta.content).toBe(expected);
+      }
+      expect(toHex(canvas[1])).toBe("#F9F7FC");
+    } finally {
+      meta.remove();
+    }
   });
 });
 

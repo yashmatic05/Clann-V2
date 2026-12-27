@@ -43,20 +43,26 @@ function ScrollToTop() {
 
 /**
  * Keeps <meta name="theme-color"> in step with the active theme so mobile
- * browser chrome matches the canvas token (cream in light, near-black in dark).
- * The meta tag cannot resolve a CSS custom property, hence the literal pair in
- * THEME_COLOR_META — the only sanctioned hex values in src/.
+ * browser chrome matches the active canvas, including mobile light colors.
  */
 function ThemeColorMeta() {
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) return;
-    meta.setAttribute(
-      "content",
-      resolvedTheme === "light" ? THEME_COLOR_META.light : THEME_COLOR_META.dark
-    );
+    if (!meta || !resolvedTheme) return;
+
+    const viewport = window.matchMedia("(max-width: 767.98px)");
+    const update = () => {
+      const canvasColor = window.getComputedStyle(document.documentElement)
+        .getPropertyValue("--c-canvas").trim();
+      const fallback = resolvedTheme === "light" ? THEME_COLOR_META.light : THEME_COLOR_META.dark;
+      meta.setAttribute("content", canvasColor ? `rgb(${canvasColor})` : fallback);
+    };
+
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
   }, [resolvedTheme]);
 
   return null;

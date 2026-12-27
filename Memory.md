@@ -51,6 +51,10 @@ Updated 24 December 2026. This is a concise progress log, not a place for secret
 ### Revamp Phase 1
 
 PR #53 merged the Phase 0 checks into `revamp`. Phase 1 documents the Figma measurements, contrast findings and unresolved design decisions in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). The owner approved opening a draft PR, confirmed white CTA labels and icons, and left the footer swatch and typography questions open.
+
+### Revamp Phase 2
+
+PR #54 merged the Phase 1 docs into `revamp`. Phase 2 uses exact swatches from the owner's Color Guide PDF for 18 shared color roles below 768 px in light mode. The browser chrome follows the active canvas. Local Chrome verified the palette at 375 and 430 px, and the baseline colors at 768 and 1280 px in light mode and 375 px in dark mode. Design lint, the production build and all 585 frontend tests passed. The owner approved sending the changes as a draft PR. Footer orange and typography remain open.
 - Production CORS owner confirmed localhost:3000 and clann.netlify.app; preview does not automatically have access. Do not relax the allowlist for previews.
 - Owner supplied operator Clann, Delhi, India, clann2005@gmail.com, no direct payments, all ages intended. Compliance including child-data requirements remains to be reviewed.
 - No added paid services unless specifically agreed. No external tracking or session replay introduced.
