@@ -1,10 +1,8 @@
 # CLANN — Design Context
 
-This document maps current production design to its canonical technical rules. [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) is the source of truth for current tokens and component use; do not duplicate token values here.
+The approved mobile light revamp follows the **Codex development** page in **Clann Design System**. Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the measured values, component references and open owner decisions. [Open Codex development in Figma](https://www.figma.com/design/M6sXx3hBjeNalikzhzKYQH/Clann-Design-System?node-id=125-976)
 
-- Current frontend theme: token-based light/dark modes, Satoshi typography, orange CTA, purple brand accents, light cream and dark near-black canvas. Actual variables live in frontend/src/index.css and frontend/tailwind.config.js.
-- Current implementation: React components, Tailwind utilities, shared shadcn/Radix primitives, lucide-react icons. Use existing icon and button components for maintenance; no new icon package or re-theme during hardening.
-- Event cards use EventImage and the real event poster URL or a neutral category fallback. Never substitute stock imagery.
-- Existing theme behavior, keyboard focus, contrast rules, type scales, responsive grid spacing and design guardrail must be preserved.
-- Figma exploration and new design directions are not yet deployed. Do not treat draft Figma colors, icons, navigation or screen concepts as current production. When the owner explicitly approves the UI phase, document the approved Figma version and update the canonical system collaboratively.
-- For any approved UI change run the design lint and test keyboard, responsive and both theme states. Crash fallback is the only newly added error-only surface in PR #41.
+- Replace the previous mobile light treatment in each approved section. Use the frame's order, content, type, spacing, corner radii, artwork and Phosphor icons. Preserve existing working flows and accessible controls.
+- Review each section locally at the Figma width and at narrower phone widths. Use desktop and dark previews to catch regressions while those designs are pending.
+- Reuse the shared event card behavior and EventImage. Use the event's real poster or its approved fallback. Follow the chosen card variant and keep full titles readable.
+- The repo's CSS and Tailwind configuration describe what the app currently renders. The Figma frames describe the design target. Phase 1 updates the written rules only. See [Phases.md](Phases.md) for implementation order and [Rules.md](Rules.md) for approvals and verification.

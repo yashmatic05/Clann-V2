@@ -20,7 +20,11 @@ Updated 24 December 2026, based on actual master after PR #45. See Memory.md for
 3. Legal/privacy: PR #44 merged and offline workflow succeeded; adds policy pages, acknowledgment evidence, optional phone and preference-only reminders. No verified parental consent, named grievance officer/entity details, deletion/retention/transfer/processor workflow or legal signoff. Owner elected to leave all-age accounts unchanged; child-data launch gate remains unresolved. See ops/privacy-readiness.md.
 4. CI/release: offline GitHub Actions workflow proposed in the combined security PR. Verify actual runs and branch policies; local tests are not proof of a clean runner install.
 5. SEO/reliability/performance: PR #45 merged and Netlify published; adds route-specific metadata, public sitemap/robots, nonindexable account routes, 404 and route splitting; verify Netlify status codes, event discovery, mobile, async errors, links, images and speed. Crash reports are best-effort logs, not automatic notifications.
-6. Accessibility/content audit and final gate. Proposed combined final-readiness PR adds dynamic event sitemap, stable canonical, semantic cards/labels, stale-filter/request handling and lossless image optimization. Live home sampled across five widths; content, contrast, screen-reader and all-route checks, dependency upgrades, owner release gates remain open. See ops/final-readiness.md. UI revamp last.
+6. Accessibility/content audit and final gate. Proposed combined final-readiness PR adds dynamic event sitemap, stable canonical, semantic cards/labels, stale-filter/request handling and lossless image optimization. Live home sampled across five widths; content, contrast, screen-reader and all-route checks, dependency upgrades, owner release gates remain open. See ops/final-readiness.md.
+
+## Mobile light revamp
+
+Phase 0 checks were merged into `revamp` in PR #53. Phase 1 documentation is under draft PR review. [Phases.md](Phases.md) tracks the revamp and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) records verified Figma values and decisions needed before implementation.
 
 ## Deliberately not built / decisions required
 
