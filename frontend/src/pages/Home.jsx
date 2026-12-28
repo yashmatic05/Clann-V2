@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import Navbar from "@/components/Navbar";
@@ -17,7 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Landmark } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import "./HomeBrowseEvents.css";
+import MobileBrowseEventsLink from "@/components/MobileBrowseEventsLink";
 
 const MODES = ["Both", "Online", "Offline"];
 
@@ -33,8 +33,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // P1c — the existing mode/filter control block the Explore tiles scroll to.
-  const modeControlsRef = useRef(null);
+  const eventResultsRef = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -91,14 +90,9 @@ const Home = () => {
     return events;
   }, [events, mode]);
 
-  /**
-   * P1c — a real Explore tile activation. This is the same `setCategory` state
-   * the chips use, so the existing chipToCategory mapping and the existing GET
-   * /events category request do all the work; no second code path exists.
-   */
   const handleExploreCategory = (nextCategory) => {
-    setCategory(nextCategory);
-    modeControlsRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
+    setCategory((current) => current === nextCategory ? "All" : nextCategory);
+    eventResultsRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
   };
 
   const isAll = category === "All";
@@ -147,8 +141,8 @@ const Home = () => {
       />
       <WhatsAppReminderBar testid="whatsapp-bar-home" mobileLightHome />
 
-      {/* Row 1 — Online / Offline mode toggle with live event counts */}
-      <div ref={modeControlsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <div className="clann-mobile-home-legacy-slot">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="inline-flex bg-raised rounded-full p-1" data-testid="mode-toggle">
           {MODES.map((m) => (
             <button
@@ -166,10 +160,11 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Row 2 — Category chips */}
       <CategoryFilter active={category} onChange={setCategory} />
+      </div>
 
       {/* Results block (desktop section + mobile feed) — animates as a unit on mode/category change. */}
+      <div ref={eventResultsRef}>
       <AnimatePresence mode="wait">
         <motion.div
           key={`mode-${mode}-${category}`}
@@ -228,6 +223,7 @@ const Home = () => {
           )}
         </motion.div>
       </AnimatePresence>
+      </div>
 
       {govEvents.length > 0 && (
         <section className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 md:mt-16 ${isAll ? "hidden md:block" : ""}`} data-testid="government-section">
@@ -253,15 +249,7 @@ const Home = () => {
         </section>
       )}
 
-      <Link
-        to="/events"
-        className={cn(
-          buttonVariants({ variant: "primary", size: "md" }),
-          "clann-mobile-light home-browse-events"
-        )}
-      >
-        <span className="t-clann-body">Browse all events</span>
-      </Link>
+      <MobileBrowseEventsLink />
 
       <HomeOrganizerEntry />
 

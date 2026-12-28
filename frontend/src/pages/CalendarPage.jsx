@@ -6,6 +6,40 @@ import Navbar from "@/components/Navbar";
 import BottomTabBar from "@/components/BottomTabBar";
 import EventImage from "@/components/EventImage";
 import { ChevronLeft, ChevronRight, CalendarDays, ExternalLink } from "lucide-react";
+import { useTheme } from "next-themes";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { formatEventDateShort } from "@/lib/dates";
+import dateArt from "@/assets/shared-controls/event-date.svg";
+import timeArt from "@/assets/shared-controls/event-time.svg";
+import venueArt from "@/assets/shared-controls/event-venue.svg";
+import "./CalendarPage.css";
+
+const mobileWeekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const CalendarEventRow = ({ event }) => {
+  const venue = [...new Set([event.location, event.city].filter(Boolean))].join(" | ");
+  const time = [event.start_time, event.end_time].filter(Boolean).join(" – ");
+
+  return (
+    <Link className="calendar-light-event" to={`/event/${event.event_id}`} data-testid={`cal-event-${event.event_id}`}>
+      <h3 className="t-clann-body">{event.title}</h3>
+      <p className="calendar-light-venue t-clann-caption">
+        <img src={venueArt} alt="" />{venue || "Location to be announced"}
+      </p>
+      <dl className="calendar-light-schedule">
+        <div>
+          <img src={dateArt} alt="" />
+          <div><dt className="t-clann-caption">Event Date</dt><dd className="t-clann-ui">{formatEventDateShort(event.event_date)}</dd></div>
+        </div>
+        <div>
+          <img src={timeArt} alt="" />
+          <div><dt className="t-clann-caption">Timing</dt><dd className="t-clann-ui">{time || "To be announced"}</dd></div>
+        </div>
+      </dl>
+    </Link>
+  );
+};
 
 const monthName = (m) => new Date(2020, m, 1).toLocaleString("en-US", { month: "long" });
 
@@ -20,6 +54,17 @@ const CalendarPage = () => {
   const [month, setMonth] = useState(now.getMonth()); // 0-11
   const [events, setEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [mobile, setMobile] = useState(false);
+  const { forcedTheme, resolvedTheme } = useTheme();
+  const mobileLight = mobile && (forcedTheme || resolvedTheme) === "light";
+
+  useEffect(() => {
+    const viewport = window.matchMedia("(max-width: 767.98px)");
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (loading) return;
@@ -45,7 +90,8 @@ const CalendarPage = () => {
     return m;
   }, [events]);
 
-  const firstDay = startOfMonth(year, month).getDay(); // 0 Sun
+  const weekday = startOfMonth(year, month).getDay();
+  const firstDay = mobileLight ? (weekday + 6) % 7 : weekday;
   const total = daysInMonth(year, month);
   const cells = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
@@ -62,6 +108,10 @@ const CalendarPage = () => {
     [selectedDate, eventsByDate],
   );
 
+  const toggleDay = (key) => {
+    if (eventsByDate[key]?.length) setSelectedDate((current) => current === key ? null : key);
+  };
+
   return (
     <div className="min-h-screen bg-canvas pb-16 md:pb-8">
       <Navbar />
@@ -71,7 +121,57 @@ const CalendarPage = () => {
         </h1>
         <p className="t-body text-ink-muted mt-1">Events you've registered for, all in one view.</p>
 
-        <div className="mt-6 bg-surface border border-line rounded-lg p-4 sm:p-6">
+        {mobileLight ? (
+          <section className="clann-mobile-light calendar-light-panel" aria-label="Registered events calendar">
+            <div className="calendar-light-month">
+              <h2 data-testid="cal-month" className="t-clann-section-title" aria-live="polite">{monthName(month)} {year}</h2>
+              <div className="calendar-light-arrows">
+                <button type="button" data-testid="cal-prev" aria-label="Previous month" onClick={prev} className={buttonVariants({ variant: "tertiary", size: "icon" })}>
+                  <ChevronLeft aria-hidden="true" />
+                </button>
+                <button type="button" data-testid="cal-next" aria-label="Next month" onClick={next} className={buttonVariants({ variant: "tertiary", size: "icon" })}>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div className="calendar-light-grid">
+              {mobileWeekdays.map((day) => <span key={day} aria-label={day} className="calendar-light-weekday t-clann-ui">{day.slice(0, 2)}</span>)}
+              {cells.map((day, index) => {
+                if (day === null) return <span key={`empty-${index}`} aria-hidden="true" />;
+                const key = dateKey(day);
+                const count = eventsByDate[key]?.length || 0;
+                const active = selectedDate === key;
+                const isToday = key === todayKey;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    data-testid={`cal-day-${day}`}
+                    data-has-events={count > 0}
+                    aria-label={`${formatEventDateShort(key)}, ${count} ${count === 1 ? "event" : "events"}`}
+                    aria-current={isToday ? "date" : undefined}
+                    aria-pressed={count ? active : undefined}
+                    disabled={!count}
+                    onClick={() => toggleDay(key)}
+                    className={cn(buttonVariants({ variant: "tertiary", size: "icon" }), "calendar-light-day")}
+                  >
+                    <span className="t-clann-ui">{day}</span>
+                    {count > 1 && <span className="calendar-light-count" aria-hidden="true">{count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedDate && (
+              <div className="calendar-light-day-panel" data-testid="cal-day-panel" aria-label={`Events on ${formatEventDateShort(selectedDate)}`}>
+                {selectedEvents.length > 1 && <p className="t-clann-caption calendar-light-overlap">Overlap · {selectedEvents.length} events</p>}
+                {selectedEvents.map((event) => <CalendarEventRow key={event.event_id} event={event} />)}
+              </div>
+            )}
+            {events.length === 0 && (
+              <p className="calendar-light-empty t-clann-caption" data-testid="cal-empty">No registered events yet. Click <strong>Register Now</strong> on any event to add it here.</p>
+            )}
+          </section>
+        ) : <div className="mt-6 bg-surface border border-line rounded-lg p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <button data-testid="cal-prev" onClick={prev} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised">
               <ChevronLeft size={16} strokeWidth={1.75}/>
@@ -104,7 +204,7 @@ const CalendarPage = () => {
                 <button
                   key={key}
                   data-testid={`cal-day-${d}`}
-                  onClick={() => count > 0 && setSelectedDate(active ? null : key)}
+                  onClick={() => toggleDay(key)}
                   className={`aspect-square rounded-lg t-body font-bold flex flex-col items-center justify-center relative transition-colors duration-fast ease-standard border ${
                     active ? "bg-selected text-on-selected border-selected"
                     : overlap ? "bg-raised text-ink border-line-input hover:border-ink-2"
@@ -162,7 +262,7 @@ const CalendarPage = () => {
               No registered events yet. Click <span className="text-cta-text font-bold">Register Now</span> on any event to add it here.
             </p>
           )}
-        </div>
+        </div>}
       </div>
       <BottomTabBar />
     </div>

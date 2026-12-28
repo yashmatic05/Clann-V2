@@ -8,13 +8,15 @@ The owner approved the revamp in stages. Work from `revamp` and use the Figma re
 | --- | --- | --- |
 | 0 | Capture pre-revamp baseline and add GitHub checks for `revamp` | PR #53 merged into `revamp`. Baseline build, design scan and 584 frontend tests passed. 36 fixture screenshots captured. `pre-revamp` exists locally and GitHub publication is pending. |
 | 1 | Reconcile the design and workflow documents | PR #54 merged into `revamp`. Verified Figma values and open decisions are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). |
-| 2 | Align mobile light color roles | Draft PR based on the owner's Color Guide PDF. Browser color checks, frontend tests, design lint and build passed. Awaiting owner review. |
-| 3 | Align typography and shared controls | Reuse the self-hosted fonts and update shared button, input, chip, tab and radius rules. Verify the component preview. |
-| 4 | Consolidate event cards | Share working card logic across ticket, wide and list variants. Verify the card in each existing consumer and obtain the list/grid reference. |
+| 2 | Align mobile light color roles | PR #55 merged into `revamp`. Browser color checks, frontend tests, design lint and build passed. |
+| 3 | Align typography and shared controls | Implemented locally for owner review. The mobile light component preview is available at `/design-system`. |
+| 4 | Consolidate event cards | Local mobile light implementation for Home rails and Saved. The owner approved the Saved card as the list reference. Existing desktop and dark card layouts continue to use their current presentation. |
 | 5 | Update screens | Review Home, Events, Event Detail, Search, Saved, Profile, Calendar, Auth and Complete Profile, Organizer, legal and Not Found, then Admin. Confirm missing frames as each screen approaches. |
 | 6 | Clean up and verify release | Review the unused-file list with the owner before deletion. Test and capture final evidence before a separately approved release. |
 
 Dark and desktop redesigns await owner-provided references. Open production readiness items still follow the release checklist below.
+
+Keep Phases 3–5 local for section reviews. Open one combined draft PR after the owner approves the batch.
 
 ## Production readiness history
 

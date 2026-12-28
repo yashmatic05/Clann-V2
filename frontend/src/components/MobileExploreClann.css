@@ -6,10 +6,8 @@
    are untouched — and the hidden section is out of layout, the tab order and
    the accessibility tree.
 
-   Layout: one CSS grid, two equal columns, 67 internal 4px rows (= 268px). The
-   four-row hole between the two tiles of a column is the 16px gutter; there is
-   no row-gap utility and no magic margin. Row spans are the measured Figma
-   heights rounded up to that grid: 42→168px, 28→112px, 21→84px, 35→140px.
+   Layout: two equal columns with 14px gutters. Pixel tracks reproduce the
+   staggered Figma tile edges within one pixel at the reference width.
 
    Colour: the two purple tiles fall back to the scoped
    --c-clann-explore-purple below (a source value with no P0 token); the two
@@ -33,17 +31,18 @@
     background-color: rgb(var(--c-clann-canvas));
   }
 
-  /* Heading: the t-clann-body 16/24 line box, then a 12px gap to the grid. */
+  /* Align the Figma heading's trimmed type box and the grid start. */
   html.light .clann-mobile-explore .clann-mobile-explore__heading {
-    margin: 0 0 12px;
+    margin: 0 0 16px;
+    text-box: trim-both cap alphabetic;
     color: rgb(var(--c-clann-ink));
   }
 
   html.light .clann-mobile-explore .clann-mobile-explore__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(67, 4px);
-    column-gap: 16px;
+    grid-template-rows: repeat(264, 1px);
+    column-gap: 14px;
     row-gap: 0;
     margin: 0;
     padding: 0;
@@ -71,25 +70,25 @@
 
   html.light .clann-mobile-explore .clann-mobile-explore__tile--workshops {
     grid-column: 1;
-    grid-row: 1 / span 42;
+    grid-row: 1 / span 167;
     background-color: rgb(var(--c-clann-explore-purple));
   }
 
   html.light .clann-mobile-explore .clann-mobile-explore__tile--conferences {
     grid-column: 2;
-    grid-row: 1 / span 28;
+    grid-row: 1 / span 111;
     background-color: rgb(var(--c-clann-action));
   }
 
   html.light .clann-mobile-explore .clann-mobile-explore__tile--hackathons {
     grid-column: 1;
-    grid-row: 47 / span 21;
+    grid-row: 182 / span 83;
     background-color: rgb(var(--c-clann-action));
   }
 
   html.light .clann-mobile-explore .clann-mobile-explore__tile--culture {
     grid-column: 2;
-    grid-row: 33 / span 35;
+    grid-row: 126 / span 139;
     background-color: rgb(var(--c-clann-explore-purple));
   }
 
@@ -137,19 +136,24 @@
 
   html.light .clann-mobile-explore .clann-mobile-explore__tile .clann-mobile-explore__title {
     position: absolute;
-    top: 12px;
-    left: 12px;
+    top: 14px;
+    left: 10px;
     display: block;
     max-width: calc(60.6% - 20px);
     overflow-wrap: break-word;
+    text-box: trim-both cap alphabetic;
   }
 
-  /* Purple tiles: 24px/25.6564 white — the large-text contrast decision. */
+  /* Purple tiles use the same 22px faces as the Figma tile labels. */
   html.light .clann-mobile-explore .clann-mobile-explore__tile--workshops .clann-mobile-explore__title,
   html.light .clann-mobile-explore .clann-mobile-explore__tile--culture .clann-mobile-explore__title {
-    font-size: 24px;
+    font-size: 22px;
     line-height: 25.6564px;
     color: rgb(var(--c-clann-on-purple));
+  }
+
+  html.light .clann-mobile-explore .clann-mobile-explore__tile--culture .clann-mobile-explore__title {
+    line-height: 17.7px;
   }
 
   /* Orange tiles use Figma's white 22px labels. */

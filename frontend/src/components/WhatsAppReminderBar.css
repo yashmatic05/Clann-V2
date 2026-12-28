@@ -42,7 +42,7 @@
     box-sizing: border-box;
     box-shadow: none;
     padding: 16px;
-    gap: 8px;
+    gap: 10px;
     min-height: 68px;
     /* Fills the 20px-inset outer: 390px at a 430px viewport, 335px at 375px,
        and is allowed to grow if the explanatory copy wraps to two lines. */
@@ -74,6 +74,14 @@
     display: block;
   }
 
+  html.light .whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__light-copy p {
+    text-box: trim-both cap alphabetic;
+  }
+
+  html.light .whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__light-copy p + p {
+    margin-top: 10px;
+  }
+
   /* Real preference switch, restyled to the Figma geometry. The Radix root and
      thumb are targeted by attribute so no shared Switch class is changed. */
   html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"] {
@@ -102,12 +110,12 @@
     height: 22px;
     border-radius: 50%;
     background-color: rgb(var(--c-clann-on-purple));
-    transform: translateX(4px);
+    transform: translateX(2px);
   }
 
   html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"][data-state="checked"] > span {
     background-color: rgb(var(--c-clann-on-purple));
-    transform: translateX(16px);
+    transform: translateX(18px);
   }
 
   html.light .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner [role="switch"]:disabled > span {

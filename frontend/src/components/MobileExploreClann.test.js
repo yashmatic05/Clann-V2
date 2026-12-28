@@ -9,7 +9,7 @@
  *      local status and never touches the category, the network or a route.
  *   3. The nine founder assets are the only artwork, in the documented slots, all
  *      decorative.
- *   4. The scoped CSS as written — visibility gate, 67×4px grid, row spans,
+ *   4. The scoped CSS as written — visibility gate, tile grid, row spans,
  *      14px radius, 39.4% art box, purple fallback token — because jsdom
  *      computes no layout. Pixels and contrast remain a browser check and are
  *      reported as unverified rather than claimed here.
@@ -415,18 +415,18 @@ describe("MobileExploreClann.css — the scoped contract", () => {
     expect(CSS).not.toContain("--radius");
   });
 
-  test("a 67-row 4px grid with a 16px gutter and the four measured spans", () => {
+  test("the measured tile heights and 14px gutters", () => {
     const grid = declarations(`${SCOPE} .clann-mobile-explore__grid`);
     expect(grid).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
-    expect(grid).toContain("grid-template-rows: repeat(67, 4px);");
-    expect(grid).toContain("column-gap: 16px;");
+    expect(grid).toContain("grid-template-rows: repeat(264, 1px);");
+    expect(grid).toContain("column-gap: 14px;");
     expect(grid).toContain("row-gap: 0;");
 
     const spans = {
-      workshops: ["grid-column: 1;", "grid-row: 1 / span 42;"],
-      conferences: ["grid-column: 2;", "grid-row: 1 / span 28;"],
-      hackathons: ["grid-column: 1;", "grid-row: 47 / span 21;"],
-      culture: ["grid-column: 2;", "grid-row: 33 / span 35;"],
+      workshops: ["grid-column: 1;", "grid-row: 1 / span 167;"],
+      conferences: ["grid-column: 2;", "grid-row: 1 / span 111;"],
+      hackathons: ["grid-column: 1;", "grid-row: 182 / span 83;"],
+      culture: ["grid-column: 2;", "grid-row: 126 / span 139;"],
     };
     for (const [tile, expected] of Object.entries(spans)) {
       const block = declarations(
@@ -472,15 +472,15 @@ describe("MobileExploreClann.css — the scoped contract", () => {
     const title = declarations(
       `${SCOPE} .clann-mobile-explore__tile .clann-mobile-explore__title`
     );
-    expect(title).toContain("top: 12px;");
-    expect(title).toContain("left: 12px;");
+    expect(title).toContain("top: 14px;");
+    expect(title).toContain("left: 10px;");
     expect(title).toContain("max-width: calc(60.6% - 20px);");
 
     for (const purple of ["workshops", "culture"]) {
       const block = declarations(
         `${SCOPE} .clann-mobile-explore__tile--${purple} .clann-mobile-explore__title`
       );
-      expect(block).toContain("font-size: 24px;");
+      expect(block).toContain("font-size: 22px;");
       expect(block).toContain("line-height: 25.6564px;");
       expect(block).toContain("rgb(var(--c-clann-on-purple))");
     }

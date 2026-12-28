@@ -2,8 +2,8 @@
    P1b — CLANN mobile light featured event banner (Figma node 125:1006)
    ---------------------------------------------------------------------------
    Geometry only, and only inside html.light below 768px. The carousel, its
-   handlers, the dots and the poster <img> are untouched: this file changes the
-   inset, the top gap and the clipping box that the existing markup already has.
+   handlers and the poster <img> are untouched. The Figma frame shows artwork
+   without visible pagination. Keyboard focus still reveals the slide controls.
    No colour outside the P0 mobile-light tokens, no elevation, no new artwork.
 
    The 28px corner is the measured Figma frame radius. It is declared here as
@@ -44,5 +44,15 @@
     aspect-ratio: 2080 / 1167;
     border-radius: var(--clann-featured-radius);
     background-color: rgb(var(--c-clann-raised));
+  }
+
+  html.light .clann-mobile-featured-slot .hero-banner__dots {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html.light .clann-mobile-featured-slot .hero-banner__dots:focus-within {
+    opacity: 1;
+    pointer-events: auto;
   }
 }

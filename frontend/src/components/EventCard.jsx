@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { registrationStatus, priceLabel, priceBadgeClass, openRegistrationLink } from "@/lib/event-utils";
 import { formatEventDateShort } from "@/lib/dates";
 import EventImage from "@/components/EventImage";
+import CompactEventCard from "@/components/CompactEventCard";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +39,7 @@ const categoryColor = (cat) => {
 const chipClass =
   "inline-flex h-6 shrink-0 items-center rounded-md border px-2 t-caption font-semibold whitespace-nowrap";
 
-const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
+const EventCard = ({ event, index = 0, initialSaved = false, onUnsave, variant }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [saved, setSaved] = useState(initialSaved);
@@ -118,7 +119,9 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
       {/* R1/R5: a flat card — surface + a 1px line border, rounded-lg, no lift,
           no drop shadow and no image zoom on hover. The only hover cue is the
           border stepping from line to line-input. */}
-      <article
+      {variant === "list" ? (
+        <CompactEventCard event={event} index={index} variant="list" initialSaved={saved} onToggleSave={toggleSave} className={removing && "opacity-0"} />
+      ) : <article
         data-testid={`event-card-${index}`}
         className={`relative group bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-[border-color,transform,opacity] duration-standard ease-standard flex flex-col ${removing ? "opacity-0 scale-95" : ""}`}
       >
@@ -242,7 +245,7 @@ const EventCard = ({ event, index = 0, initialSaved = false, onUnsave }) => {
             </Link>
           </div>
         </div>
-      </article>
+      </article>}
 
       {confirmOpen && (
         <div className="fixed inset-0 z-40 bg-scrim/60 flex items-center justify-center p-4" data-testid="unsave-confirm">

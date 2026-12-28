@@ -17,6 +17,8 @@ import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
+import MobileProfile from "./MobileProfile";
 
 const MAX = 300;
 
@@ -217,6 +219,18 @@ const Profile = () => {
   const [sent, setSent] = useState(false);
   const [feedbackAcknowledged, setFeedbackAcknowledged] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const { forcedTheme, resolvedTheme } = useTheme();
+  const mobileLight = mobile && (forcedTheme || resolvedTheme) === "light";
+
+  useEffect(() => {
+    const viewport = window.matchMedia("(max-width: 767.98px)");
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, []);
 
   // Ensure freshest user (fetches phone/city again from DB on every visit)
   useEffect(() => {
@@ -247,6 +261,9 @@ const Profile = () => {
 
   if (!loading && !user) { return null; }
   if (!user) return <div className="min-h-screen bg-canvas"/>;
+  if (mobileLight && !showSettings) {
+    return <MobileProfile user={user} saved={saved} applications={myEvents} onSettings={() => setShowSettings(true)} onApplicationSubmitted={(submission) => setMyEvents((events) => [submission, ...events.filter((event) => event.submission_id !== submission.submission_id)])} />;
+  }
 
   const removeSaved = (id) => setSaved((prev) => prev.filter((e) => e.event_id !== id));
 
@@ -266,6 +283,9 @@ const Profile = () => {
     <div className="min-h-screen bg-canvas pb-16">
       <Navbar />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+        {mobileLight && (
+          <button type="button" className={buttonVariants({ variant: "secondary", size: "sm" })} onClick={() => setShowSettings(false)}>Back to Profile</button>
+        )}
         {/* 1. User Details */}
         <div className="bg-surface border border-line rounded-lg p-6" data-testid="profile-card">
           <div className="flex items-center gap-4">

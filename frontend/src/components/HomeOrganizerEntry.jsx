@@ -54,12 +54,12 @@ const HomeOrganizerEntry = () => (
       <Link
         to="/organizer"
         data-testid="organizer-cta-btn"
-        className={cn(buttonVariants({ variant: "primary", size: "md" }), "home-organizer-submit shrink-0")}
+        className={cn(buttonVariants({ variant: "primary", size: "md", mobileStyle: "organizer" }), "home-organizer-submit shrink-0")}
       >
         <span className="home-organizer-legacy-label">Submit Your Event</span>
         <span className="home-organizer-light-label t-clann-caption">
           Submit your event details
-          <span className="home-organizer-submit-icon" aria-hidden="true" />
+          <span className="clann-mobile-icon clann-icon-organizer" aria-hidden="true" />
         </span>
       </Link>
     </div>

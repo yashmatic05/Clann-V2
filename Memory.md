@@ -55,6 +55,54 @@ PR #53 merged the Phase 0 checks into `revamp`. Phase 1 documents the Figma meas
 ### Revamp Phase 2
 
 PR #54 merged the Phase 1 docs into `revamp`. Phase 2 uses exact swatches from the owner's Color Guide PDF for 18 shared color roles below 768 px in light mode. The browser chrome follows the active canvas. Local Chrome verified the palette at 375 and 430 px, and the baseline colors at 768 and 1280 px in light mode and 375 px in dark mode. Design lint, the production build and all 585 frontend tests passed. The owner approved sending the changes as a draft PR. Footer orange and typography remain open.
+
+### Revamp Phase 3
+
+PR #55 merged Phase 2 into `revamp`. Phase 3 updates mobile light fonts and shared buttons, fields, chips and tabs, with a component preview at `/design-system`. The current navigation destinations, sign-in, registration and reminder flows are preserved. After the owner's compact navigation feedback, the mobile light bar compacts on scroll and uses 16 px icons with 8 px of vertical padding in each tab. Footer orange and the unresolved typography details remain open. Keep work local until the owner approves one combined draft PR for Phases 3–5.
+
+All 585 frontend tests, design lint and the strict build passed. Chrome verified the controls and arrow-key tab selection at 375 and 430 px in light mode, the Home profile radius, and the existing typography outside mobile light mode. Local screenshots are ready for owner review.
+
+Compact navigation follow-up: the compact mobile light bar shows centered 16 px icons and keeps the labels available to assistive technology. The full bar still displays the labels.
+
+### Revamp Phase 4
+
+The owner approved the Figma Saved card as the list variant. Ticket, wide and list share the CompactEventCard presentation. Home rails use ticket and wide, and Saved uses list in mobile light mode while preserving its removal confirmation. The component guide shows all three variants. Keep this work local for the combined Phases 3–5 PR.
+
+Card follow-up: List reuses the Ticket bookmark artwork and button styling. All three titles use the same mobile type style. Wide keeps its own divider geometry and uses the Ticket stroke color from the Color Guide.
+
+Mobile light cards now share the List date and calendar-icon styling. Ticket, Wide and List heights are 328, 312 and 284 px respectively, with width caps of 260, 357 and 171 px. Wide and List can fit narrower containers. List uses the Ticket's purple bookmark circle while keeping its saved-state semantics.
+
+### Revamp Phase 5, Section 1
+
+The mobile light bottom bar uses Home, Search and Saved as shown in Figma. Calendar remains in the Home header. The compact bar remains icon-only with accessible names. Section 2 awaits review of the local preview.
+
+Home follow-up: omit the legacy mode and category controls from the mobile light Home layout. Explore tiles still load the selected category and scroll to the results. Selecting the active tile again restores all events.
+
+### Revamp Phase 5, Section 2
+
+The Featured banner follows the 390 × 218.8 px mobile light Figma frame at the 430 px reference width, with 20 px side gutters, a 32 px header gap and 28 px corners. Pagination appears on keyboard focus. The banner still uses qualified event posters and keeps its existing opening and swipe behavior. The local preview is for owner review before Section 3.
+
+### Revamp Phase 5, Section 3
+
+Explore uses the measured staggered Figma tile geometry, original art and 22 px labels. The mobile light WhatsApp card measures 390 × 68 px at the 430 px reference, and retains accurate preference-only copy and behavior. Chrome checked 375 and 430 px light, dark and desktop scope. The build, design check and 44 focused tests passed. Section 4 awaits preview review.
+
+### Revamp Phase 5, Section 4
+
+Mobile light Home follows the Figma event rail order: Discover near you, Registration closing soon, By Govt. of India, Workshops, and Cultural Events. Each populated rail uses the approved Ticket or Wide card and its existing View all destination. The previous stacked cards and extra rails remain outside this mobile light layout. Browse all events follows the rails. The approved fixed card heights take precedence over the older Figma specimen heights.
+
+### Revamp Phase 5, Section 5
+
+Mobile light Home aligns the organizer benefits text and icon spacing and adds the Figma inset below the footer skyline. The reviewed claims, organizer form route and footer destinations stay in place. Footer orange remains open. The local preview is for owner review before any push.
+
+### Revamp Phase 5, Event Details header and poster
+
+The mobile light Event Details page uses the Figma logo, Calendar and Profile header, a 390 × 246 px poster at the 430 px reference width, and the original Phosphor share artwork. The poster still uses EventImage. The existing Save and copy-ID controls sit immediately below the poster until the next section review. The registration flow and remaining sections are outside this pass.
+
+Event Details title and schedule follow-up: use the developer measurement PDF as the reference for the mobile light Event Details page. The owner confirmed 48 px for both action buttons when that section is implemented. The CLANN ID and copy icon now sit above the poster without a separate label. The title, description, category, price, venue and schedule use real event data and the PDF ordering. Save stays below the poster until the action section is reviewed.
+
+Event Details action follow-up: the CLANN ID starts 32 px below the top navigation. The mobile light poster no longer carries a separate save control. Save & Remind and Register Now use the existing save and registration actions in a 48 px button stack. The WhatsApp preference remains separate below the actions.
+
+The full mobile light Event Details page reuses Home's WhatsApp panel with the existing event-specific preference, Ticket cards for related events, Browse all events, organizer entry and footer. Skills and audience show listing data when present. Footer orange remains open. The full-page preview is local for the combined Phases 3–5 PR.
 - Production CORS owner confirmed localhost:3000 and clann.netlify.app; preview does not automatically have access. Do not relax the allowlist for previews.
 - Owner supplied operator Clann, Delhi, India, clann2005@gmail.com, no direct payments, all ages intended. Compliance including child-data requirements remains to be reviewed.
 - No added paid services unless specifically agreed. No external tracking or session replay introduced.
@@ -74,3 +122,43 @@ Full locked install/build is not locally verified: `cdn.sheetjs.com` and `assets
 - GitHub workflow dispatch was attempted for the fix branch but the integration returned HTTP 403 (`Resource not accessible by integration`). The normal `pull_request` workflow only targets `master`, so a fix PR targeting PR #51's head will not itself run that workflow. Once the fix is integrated into #51, its normal PR workflow should run; full CI remains pending.
 
 - Published fix PR #52: https://github.com/yashmatic05/Clann-V2/pull/52, targeting `codex/mobile-government-events` so it can update #51. Integration awaits owner approval; #51 has not been merged or deployed.
+
+### Revamp Phase 5, My Events
+
+Mobile light Saved follows Figma node 119:30314 on the final handoff page. It reuses the list ticket at 171 by 236 px at the reference viewport and uses saved event data for categories, title and CLANN ID search. It retains the existing removal confirmation and shared reminder, organizer and footer flows. The work stays local for batch review.
+
+### Revamp Phase 5, Profile
+
+Mobile light Profile uses Figma Profile Page Final (119:29098) and the Profile developer measurement board. Uses existing registered events, WhatsApp preference, organizer tracking with email verification, Browse all events and footer. Settings provides existing account controls, saved items, feedback and sign out. Verification, communities, saved addresses, connected apps and attendance use honest unavailable states. Keep local for batch review.
+
+### Revamp Phase 5, Calendar
+
+Mobile light /calendar uses Figma Calendar Expanded (Light), node 119:42733, as a panel on the existing page. Month navigation, registered events source, date toggle, overlap and Event Details links stay in use. The mobile light grid starts Monday and event rows show title, venue, date and times. Keep the Calendar changes local for batch review.
+
+### Revamp Phase 5, Sign In and Sign Up
+
+Mobile light /auth uses Figma Frame 22 (119:42809) with original flower and dot SVGs and a 2x skyline export. The existing tabs, individual acknowledgements and Google handoff remain. Email and phone display Coming soon. Apple remains deferred. Keep local for the combined PR.
+
+Auth layout follow-up: the supplied sign in up screenshot sets the mobile entry layout. Use the inline sign-in switch, white email/phone row, purple Google button with a white mark, and original Figma artwork. Keep the required acknowledgement below the Google action, Apple deferred, and Google's own account chooser and consent flow.
+
+### Revamp Phase 5, Complete Profile
+
+Mobile light Complete Profile adapts Sign in 1–3 styling to the existing form and confirmation. It reuses the sign-in artwork and Clann wordmark with rounded light panels. Attendee and organizer fields, optional phone and preferences, privacy acknowledgement and redirects stay on the existing flow. Chrome verified both branches with local sample accounts. Keep local for the combined PR.
+
+Complete Profile artwork correction: use the original orange CLANN mark from Figma Sign in 2, node 119:44673, in both the form and confirmation. The full wordmark is replaced in mobile light onboarding.
+
+Complete Profile simplification: mobile light asks only for optional mobile number and city with the existing privacy acknowledgement. The existing account role, organizer details and WhatsApp preference carry forward without showing their controls. New attendee accounts continue through the existing confirmation to Home.
+
+Organizer follow-up: mobile light Profile owns both the inline event submission and the Figma application status card. Status uses the submission ID with the signed-in email in the existing lookup. The mobile light /organizer URL redirects into Profile; desktop and dark retain their existing route. Verified sample create and status on Profile and the legacy mobile URL redirect.
+
+### Revamp Phase 5, Privacy Policy and Terms
+
+Mobile light Privacy Policy and Terms use the agreed CLANN typography, lavender contents panels and semantic link colors. The original policy copy, update date, email and About Clann link remain sourced from the existing legal content. Cookie and Payments pages keep their current presentation. Keep local for batch review.
+
+### Revamp Phase 5, Not Found
+
+Mobile light missing pages and missing events now share the orange CLANN mark, lavender message panel, orange Browse all events action with white text and arrow, existing skyline, and bottom navigation. Verified both error routes and the Browse all events destination locally. Keep for batch review.
+
+### Combined mobile light revamp review
+
+The owner approved one draft PR targeting revamp for Phases 3–5. The batch covers shared controls and event cards, Home, Search, Event Details, Saved, Profile and its Organizer flow, Calendar, sign-in, Complete Profile, Privacy Policy, Terms and Not Found. Admin, desktop and dark redesigns are outside the batch. Footer orange and the remaining typography questions are open. Release requires separate approval.

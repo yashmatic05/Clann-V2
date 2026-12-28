@@ -28,7 +28,11 @@ const WhatsAppReminderBar = ({ testid = "whatsapp-reminder-bar", mobileLightHome
     setBusy(false);
   };
 
-  // P2a: only an opted-in Home instance carries the mobile-light scope. All
+  return <WhatsAppReminderPanel testid={testid} mobileLightHome={mobileLightHome} enabled={enabled} busy={busy} onToggle={onToggle} />;
+};
+
+export const WhatsAppReminderPanel = ({ testid, mobileLightHome, enabled, busy, onToggle, switchTestId }) => {
+  // Only opted-in instances carry the mobile-light scope. All
   // other callers retain the legacy layout; the switch and its handler are
   // shared, so there is no second preference state or delivery workflow.
   const scopeClass = mobileLightHome
@@ -80,7 +84,7 @@ const WhatsAppReminderBar = ({ testid = "whatsapp-reminder-bar", mobileLightHome
             The Home variant supplies a stable accessible name; other callers keep
             the existing role and behaviour unchanged. */}
         <Switch
-          data-testid={`${testid}-switch`}
+          data-testid={switchTestId || `${testid}-switch`}
           checked={enabled}
           disabled={busy}
           onCheckedChange={onToggle}

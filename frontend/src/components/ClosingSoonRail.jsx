@@ -72,7 +72,7 @@ const ClosingSoonRail = ({
               event={event}
               index={2000 + index}
               initialSaved={savedIds ? savedIds.has(event.event_id) : false}
-              mobileLightDiscover
+              variant="ticket"
               onSaveChange={onSaveChange}
               saveCoordinator={saveCoordinator}
             />

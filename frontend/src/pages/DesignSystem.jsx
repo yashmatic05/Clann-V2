@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import EventCard from "@/components/EventCard";
+import MobileLightControlPreview from "@/components/MobileLightControlPreview";
+import CompactEventCard from "@/components/CompactEventCard";
 import ThemedLogo from "@/components/ThemedLogo";
 import { cn } from "@/lib/utils";
 
@@ -634,6 +636,18 @@ const DesignSystem = () => {
   return (
     <div className="min-h-screen bg-canvas">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <MobileLightControlPreview />
+        <section className="clann-controls-preview mx-auto max-w-md space-y-4 py-6" aria-label="Mobile event card previews">
+          <h2 className="t-h1">Mobile event cards</h2>
+          {[["ticket", "Design Systems Workshop"], ["wide", "A course in Mughal history"], ["list", "Design Systems Workshop"]].map(([variant, title], index) => (
+            <div key={variant} className="space-y-2">
+              <h3 className="t-h2 capitalize">{variant}</h3>
+              <div className="flex">
+                <CompactEventCard event={{ ...MOCK_EVENT, title }} index={index} variant={variant} initialSaved={variant === "list"} />
+              </div>
+            </div>
+          ))}
+        </section>
         <header className="border-b border-line pb-6">
           <p className="t-label text-ink-2">Clann design system</p>
           <h1 className="t-display mt-2 text-ink">Tokens, type and components</h1>
