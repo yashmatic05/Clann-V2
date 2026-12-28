@@ -10,6 +10,9 @@ import EventImage from "@/components/EventImage";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import "./DiscoverEventRail.css";
+import "./WideEventRail.css";
+import "./WorkshopEventRail.css";
+import "./MobileEventCard.css";
 
 const getAccountKey = (user) => {
   if (!user) return null;
@@ -56,7 +59,10 @@ const CompactEventCard = ({
   index = 0,
   initialSaved = false,
   mobileLightDiscover = false,
-  mobileLightTicket,
+  variant = mobileLightDiscover ? "ticket" : undefined,
+  workshopDeadline: showWorkshopDeadline = false,
+  onToggleSave,
+  className,
   onSaveChange,
   saveCoordinator,
 }) => {
@@ -71,15 +77,17 @@ const CompactEventCard = ({
     accountKeyRef.current = accountKey;
     userVersionRef.current += 1;
   }
-  const isWorkshop = mobileLightTicket === "workshop";
-  const hasWideTicket = mobileLightTicket === "government" || mobileLightTicket === "cultural";
-  const hasStandardTicket = mobileLightDiscover || isWorkshop;
-  const hasMobileLayout = hasStandardTicket || hasWideTicket;
+  const isWorkshop = variant === "ticket" && showWorkshopDeadline;
+  const hasWideTicket = variant === "wide";
+  const hasStandardTicket = variant === "ticket";
+  const isList = variant === "list";
+  const hasMobileLayout = hasStandardTicket || hasWideTicket || isList;
   const mobileScope = cn(
     hasMobileLayout && "clann-mobile-light",
     hasStandardTicket && "home-discover-card",
     hasWideTicket && "home-wide-card",
-    isWorkshop && "home-workshop-card"
+    hasStandardTicket && "home-workshop-card",
+    isList && "clann-list-card"
   );
   const layoutHook = (name) => (hasMobileLayout ? ` ${name}` : "");
 
@@ -192,15 +200,14 @@ const CompactEventCard = ({
 
   const status = registrationStatus(event);
   const workshopDeadline = isWorkshop ? ticketDeadlineLabel(event) : "";
-  const showsSummary = mobileLightDiscover
-    ? Boolean(event.short_description)
-    : isWorkshop && typeof event.short_description === "string" && Boolean(event.short_description.trim());
+  const showsSummary = hasStandardTicket && typeof event.short_description === "string" && Boolean(event.short_description.trim());
   const displayDate = formatEventDateShort(event.event_date);
 
   return (
     <article
-      data-testid={`compact-card-${index}`}
-      className={`relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard ${mobileScope}`}
+      data-testid={`${isList ? "event-card" : "compact-card"}-${index}`}
+      data-card-variant={variant}
+      className={cn("relative group w-[200px] h-[280px] shrink-0 flex flex-col bg-surface rounded-lg overflow-hidden border border-line hover:border-line-input transition-colors duration-fast ease-standard", mobileScope, className)}
     >
       {/* Image — fixed 100px height in the legacy card; the scoped Discover
           stylesheet changes only this opted-in instance to a 172px poster. */}
@@ -213,7 +220,7 @@ const CompactEventCard = ({
         <div
           className={`absolute top-2 right-2 z-10 flex items-center gap-2${layoutHook("home-discover-actions")}`}
         >
-          <button
+          {!isList && <button
             type="button"
             onClick={copyLink}
             aria-label="Copy link"
@@ -229,10 +236,11 @@ const CompactEventCard = ({
               />
             )}
             <Share2 size={16} strokeWidth={1.75} />
-          </button>
+          </button>}
           <button
             type="button"
-            onClick={toggleSave}
+            onClick={onToggleSave || toggleSave}
+            data-testid={isList ? `save-btn-${index}` : undefined}
             aria-label={saved ? "Remove from saved" : "Save event"}
             aria-pressed={saved}
             title={saved ? "Remove from saved" : "Save event"}
@@ -244,7 +252,7 @@ const CompactEventCard = ({
               hasMobileLayout && "home-discover-save"
             )}
           >
-            {hasStandardTicket && (
+            {(hasStandardTicket || isList) && (
               <img
                 src="/brand/redesign/home-discover/discover-bookmark.svg"
                 alt=""
@@ -267,7 +275,7 @@ const CompactEventCard = ({
         className={`flex-1 min-h-0 p-2 flex flex-col gap-1${layoutHook("home-discover-content")}`}
       >
         {/* LEFT GROUP: Category + Mode | RIGHT GROUP: Free/Paid */}
-        <div
+        {!isList && <div
           className={`flex items-center justify-between gap-2${layoutHook("home-discover-tags")}`}
         >
           <div
@@ -285,15 +293,15 @@ const CompactEventCard = ({
             </span>
           </div>
           <span
-            className={`${chipClass} ${priceBadgeClass(event)}${layoutHook("home-discover-price")}${mobileLightTicket ? " t-clann-meta" : layoutHook("t-clann-caption")}`}
+            className={`${chipClass} ${priceBadgeClass(event)}${layoutHook("home-discover-price t-clann-meta")}`}
           >
             {priceLabel(event)}
           </span>
-        </div>
+        </div>}
 
         {/* Title — max 2 lines */}
         <h3
-          className={`t-caption font-bold text-ink line-clamp-2${layoutHook("home-discover-title")}${mobileLightTicket ? " t-clann-body" : layoutHook("t-clann-tile-title")}`}
+          className={`t-caption font-bold text-ink line-clamp-2${layoutHook("home-discover-title t-clann-body")}`}
         >
           <Link
             to={`/event/${event.event_id}`}
@@ -312,7 +320,7 @@ const CompactEventCard = ({
         ) : null}
         {hasMobileLayout && (
           <div className="home-discover-divider" aria-hidden="true">
-            {(isWorkshop || hasWideTicket) && (
+            {(hasStandardTicket || hasWideTicket) && (
               <img
                 src={hasWideTicket ? "/brand/redesign/home-wide-ticket/ticket-divider.svg" : "/brand/redesign/home-workshops/ticket-divider.svg"}
                 alt=""
@@ -322,7 +330,7 @@ const CompactEventCard = ({
         )}
 
         {/* Location — 1 line, truncated */}
-        <p
+        {!isList && <p
           className={`flex items-center gap-1 t-caption text-ink-2 truncate${layoutHook("home-discover-location t-clann-meta")}`}
         >
           <MapPin size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
@@ -330,7 +338,7 @@ const CompactEventCard = ({
             {event.city}
             {event.location ? ` | ${event.location.split(",")[0]}` : ""}
           </span>
-        </p>
+        </p>}
 
         {/* Date — 1 line, truncated */}
         <p
@@ -343,7 +351,7 @@ const CompactEventCard = ({
         {/* Registration status — 1 line, truncated with rocket animation for urgent.
             R2/R4: urgency uses the danger token so the Register button stays the
             card's only orange element. R7: lucide Rocket replaces the emoji. */}
-        <p
+        {!isList && <p
           className={cn(
             "t-caption font-semibold truncate",
             status.tone === "urgent" ? "text-danger" :
@@ -371,11 +379,11 @@ const CompactEventCard = ({
               <span className="home-workshop-deadline">{workshopDeadline}</span>
             </>
           ) : status.text}
-        </p>
+        </p>}
 
         {/* Register button — full width, pinned to bottom.
             R4: the single primary action on this card. */}
-        <button
+        {!isList && <button
           type="button"
           onClick={handleRegister}
           disabled={!hasRegLink}
@@ -390,7 +398,7 @@ const CompactEventCard = ({
           )}
         >
           Register <ChevronRight size={16} strokeWidth={1.75} />
-        </button>
+        </button>}
       </div>
     </article>
   );

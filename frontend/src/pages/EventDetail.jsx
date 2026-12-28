@@ -6,6 +6,12 @@ import NotFound from "@/pages/NotFound";
 import Navbar from "@/components/Navbar";
 import BottomTabBar from "@/components/BottomTabBar";
 import EventCard from "@/components/EventCard";
+import CompactEventCard from "@/components/CompactEventCard";
+import Footer from "@/components/Footer";
+import HomeOrganizerEntry from "@/components/HomeOrganizerEntry";
+import MobileBrowseEventsLink from "@/components/MobileBrowseEventsLink";
+import { WhatsAppReminderPanel } from "@/components/WhatsAppReminderBar";
+import { useTheme } from "next-themes";
 import { MapPin, Calendar, Clock, Copy, Share2, Bookmark, ChevronRight, Rocket } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
@@ -16,6 +22,72 @@ import EventImage from "@/components/EventImage";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import calendarArt from "@/assets/shared-controls/calendar.svg";
+import shareArt from "@/assets/shared-controls/event-detail-share.svg";
+import venueArt from "@/assets/shared-controls/event-venue.svg";
+import deadlineArt from "@/assets/shared-controls/event-deadline.svg";
+import dateArt from "@/assets/shared-controls/event-date.svg";
+import timeArt from "@/assets/shared-controls/event-time.svg";
+import "./EventDetailHeader.css";
+
+const EventDetailHeader = ({ user }) => (
+  <>
+    <div className="event-detail-legacy-header"><Navbar /></div>
+    <header className="event-detail-mobile-header" data-testid="event-detail-mobile-header">
+      <Link to="/" aria-label="Clann home">
+        <img src="/brand/redesign/mobile-home-header/logo.svg" alt="" />
+      </Link>
+      <nav aria-label="Event page shortcuts">
+        <Link to="/calendar" aria-label="Open calendar"><img src={calendarArt} alt="" /></Link>
+        <Link to={user ? "/profile" : "/auth"} aria-label={user ? "Go to your profile" : "Sign in or sign up"}>
+          <img src="/brand/redesign/mobile-home-header/profile.svg" alt="" />
+        </Link>
+      </nav>
+    </header>
+  </>
+);
+
+const MobileEventDetails = ({ event }) => {
+  const start = event.start_time?.trim();
+  const end = event.end_time?.trim();
+  const deadline = event.registration_deadline?.trim();
+  const date = event.event_date?.trim();
+  const venue = [event.location?.trim(), event.city?.trim()].filter(Boolean);
+  const distinctVenue = [...new Set(venue)];
+  const schedule = [
+    { icon: deadlineArt, label: "Register Before", value: deadline ? formatEventDateShort(deadline) : "To be announced" },
+    { icon: dateArt, label: "Event Date", value: date ? formatEventDateShort(date) : "To be announced" },
+    { icon: timeArt, label: "Timings", value: start ? [start, end].filter(Boolean).join(" – ") : "To be announced" },
+  ];
+
+  return (
+    <div className="event-detail-mobile-info" data-testid="event-detail-mobile-info">
+      <section className="event-detail-intro" aria-labelledby="mobile-event-title">
+        <div className="event-detail-intro-copy">
+          <h1 id="mobile-event-title" className="clann-event-heading">{event.title}</h1>
+          <p className="t-caption text-ink-2">{event.full_description || event.short_description}</p>
+        </div>
+        <div className="event-detail-category-price">
+          {event.category && <span className="clann-chip-category inline-flex items-center px-3">{event.category}</span>}
+          <span className="t-body-lg text-selected">{priceLabel(event)}</span>
+        </div>
+      </section>
+      <section className="event-detail-schedule" aria-label="Venue and schedule">
+        <p className="event-detail-venue t-body-lg text-ink-2">
+          <img src={venueArt} alt="" /> {distinctVenue.join(" | ") || "Location to be announced"}
+        </p>
+        <dl className="event-detail-schedule-grid">
+          {schedule.map(({ icon, label, value }) => (
+            <div key={label}>
+              <img src={icon} alt="" />
+              <div><dt className="t-label text-ink-2">{label}</dt><dd className="t-caption text-ink">{value}</dd></div>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  );
+};
 
 /**
  * Category chips are uniform (R2) — same decision as EventCard,
@@ -105,7 +177,20 @@ const EventDetail = () => {
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState(false);
+  const [relatedSavedIds, setRelatedSavedIds] = useState(() => new Set());
   const [remindOn, setRemindOn] = useState(false);
+  const { forcedTheme, resolvedTheme } = useTheme();
+  const [mobile, setMobile] = useState(false);
+  const mobileLight = mobile && (forcedTheme || resolvedTheme) === "light";
+
+  useEffect(() => {
+    const viewport = window.matchMedia?.("(max-width: 767.98px)");
+    if (!viewport) return undefined;
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -139,21 +224,28 @@ const EventDetail = () => {
 
   // load saved + reminder state
   useEffect(() => {
-    if (!user) return;
+    let stale = false;
+    setSaved(false);
+    setRelatedSavedIds(new Set());
+    setRemindOn(false);
+    if (!user) return undefined;
     (async () => {
       try {
         const { data: sv } = await api.get("/saved");
+        if (stale) return;
         setSaved(sv.some((e) => e.event_id === id));
+        setRelatedSavedIds(new Set(sv.map((e) => e.event_id)));
       } catch (err) {
         console.error("[event-detail] load saved failed");
       }
       try {
         const { data: prefs } = await api.get("/reminder-prefs");
-        setRemindOn(prefs.includes(id));
+        if (!stale) setRemindOn(prefs.includes(id));
       } catch (err) {
         console.error("[event-detail] load reminder prefs failed");
       }
     })();
+    return () => { stale = true; };
   }, [user, id]);
 
   const share = async () => {
@@ -223,7 +315,7 @@ const EventDetail = () => {
   if (loadError === "missing") return <NotFound event />;
   if (!event || event.event_id !== id) return (
     <div className="min-h-screen bg-canvas">
-      <Navbar />
+      <EventDetailHeader user={user} />
       <main className="max-w-2xl mx-auto px-4 py-16 text-center">
         {loadError === "unavailable" ? <>
           <h1 className="t-h2 text-ink">Unable to load event</h1>
@@ -238,17 +330,17 @@ const EventDetail = () => {
   const status = registrationStatus(event);
 
   return (
-    <div className="min-h-screen bg-canvas pb-16 md:pb-8">
-      <Navbar />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-6 pb-16 md:pb-0">
+    <div className="event-detail-page min-h-screen bg-canvas pb-16 md:pb-8">
+      <EventDetailHeader user={user} />
+      <div className="event-detail-area max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-6 pb-16 md:pb-0">
         {/* Banner container — relative anchor for the Clann Event ID chip.
             The chip is absolutely positioned above the banner image
             (never overlapping the image content or the share/save buttons):
             top-right on mobile, top-left on desktop. */}
-        <div className={`relative${event.clann_event_id ? " pt-16" : ""}`}>
+        <div className={`event-detail-media relative${event.clann_event_id ? " pt-16" : ""}`}>
           {event.clann_event_id && (
-            <div className="absolute top-0 right-0 flex flex-col items-end md:top-0 md:right-auto md:left-0 md:items-start">
-              <span className="t-caption text-ink-muted font-semibold mb-1">EVENT ID</span>
+            <div className="event-detail-id absolute top-0 right-0 flex flex-col items-end md:top-0 md:right-auto md:left-0 md:items-start">
+              <span className="event-detail-id-label t-caption text-ink-muted font-semibold mb-1">EVENT ID</span>
               <button
                 type="button"
                 onClick={copyEventId}
@@ -262,11 +354,12 @@ const EventDetail = () => {
             </div>
           )}
 
-          <div className="relative rounded-lg overflow-hidden aspect-[16/9] bg-raised">
+          <div className="event-detail-poster relative rounded-lg overflow-hidden aspect-[16/9] bg-raised">
             <EventImage event={event} size="lg" priority className="h-full w-full" />
-            <div className="absolute top-4 right-4 flex gap-2">
-              <button data-testid="detail-share" onClick={share} title="Share event" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised">
-                <Share2 size={16} strokeWidth={1.75}/>
+            <div className="event-detail-poster-actions absolute top-4 right-4 flex gap-2">
+              <button type="button" data-testid="detail-share" onClick={share} aria-label="Share event" title="Share event" className="event-detail-share flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-raised">
+                <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                <img src={shareArt} alt="" width="24" height="24" />
               </button>
               <button data-testid="detail-save" type="button" aria-label={saved ? "Remove from saved" : "Save event"} aria-pressed={saved} onClick={toggleSave} className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-fast ease-standard ${saved ? "border-selected bg-selected text-on-selected" : "border-line bg-surface text-ink hover:bg-raised"}`}>
                 <Bookmark size={16} strokeWidth={1.75} fill={saved ? "currentColor" : "none"}/>
@@ -275,9 +368,11 @@ const EventDetail = () => {
           </div>
         </div>
 
+        <MobileEventDetails event={event} />
+        <div className="event-detail-legacy-info">
         <div className="mt-6 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 items-center rounded-md border border-line bg-chip px-3 t-body-strong text-ink">
+            <span className="clann-chip-category inline-flex h-8 items-center rounded-md border border-line bg-chip px-3 t-body-strong text-ink">
               {event.category}
             </span>
             <span className="inline-flex h-8 items-center rounded-md border border-line bg-raised px-3 t-body-strong text-ink-2">{event.mode}</span>
@@ -289,7 +384,7 @@ const EventDetail = () => {
           </div>
         </div>
 
-        <h1 data-testid="event-title" className="mt-3 t-h1 text-ink">
+        <h1 data-testid="event-title" className="clann-event-heading mt-3 t-h1 text-ink">
           {event.title}
         </h1>
 
@@ -365,13 +460,14 @@ const EventDetail = () => {
           <h2 className="t-h3 text-ink mb-2">About This Event</h2>
           <p className="t-body text-ink-2 leading-relaxed whitespace-pre-line">{event.full_description}</p>
         </div>
+        </div>
 
-        <div className="mt-6">
+        <div className={cn("event-detail-tags mt-6", !event.skills?.length && "event-detail-tags-empty")}>
           <h3 className="t-label text-ink-2 mb-3">Skills You Will Learn</h3>
           <div className="flex flex-wrap gap-2">
             {event.skills && event.skills.length > 0 ? (
               event.skills.map((s) => (
-                <span key={s} className="inline-flex h-8 items-center rounded-md border border-line bg-raised px-3 t-body text-ink">{s}</span>
+                <span key={s} className="clann-chip-audience inline-flex h-8 items-center rounded-md border border-line bg-raised px-3 t-body text-ink">{s}</span>
               ))
             ) : (
               <span className="inline-flex h-8 items-center rounded-md border border-line bg-raised px-3 t-body text-ink-muted">Tags coming soon</span>
@@ -379,12 +475,12 @@ const EventDetail = () => {
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className={cn("event-detail-tags mt-6", !event.recommended_for?.length && "event-detail-tags-empty")}>
           <h3 className="t-label text-ink-2 mb-3">Recommended For</h3>
           <div className="flex flex-wrap gap-2">
             {event.recommended_for && event.recommended_for.length > 0 ? (
               event.recommended_for.map((s) => (
-                <span key={s} className="inline-flex h-8 items-center rounded-md border border-line bg-chip px-3 t-body text-ink">{s}</span>
+                <span key={s} className="clann-chip-audience inline-flex h-8 items-center rounded-md border border-line bg-chip px-3 t-body text-ink">{s}</span>
               ))
             ) : (
               <span className="inline-flex h-8 items-center rounded-md border border-line bg-raised px-3 t-body text-ink-muted">Open to all</span>
@@ -392,8 +488,13 @@ const EventDetail = () => {
           </div>
         </div>
 
-        {/* Per-event WhatsApp reminder toggle (inline, above Register) */}
-        <div className="mt-6 bg-surface border border-line rounded-lg p-4 flex items-center gap-4" data-testid="event-reminder-toggle-row">
+        <div className="event-detail-action-area">
+        {/* The reminder remains a separate preference below the mobile light actions. */}
+        {mobileLight ? (
+          <div className="event-detail-shared-reminder">
+            <WhatsAppReminderPanel testid="event-reminder-toggle-row" switchTestId="event-reminder-switch" mobileLightHome enabled={remindOn} onToggle={toggleReminder} />
+          </div>
+        ) : <div className="event-detail-reminder mt-6 bg-surface border border-line rounded-lg p-4 flex items-center gap-4" data-testid="event-reminder-toggle-row">
           <WhatsAppIcon size={28} />
           <div className="flex-1 min-w-0">
             <p className="t-body-strong text-ink">Save a reminder preference for this event</p>
@@ -404,22 +505,58 @@ const EventDetail = () => {
             checked={remindOn}
             onCheckedChange={toggleReminder}
           />
-        </div>
+        </div>}
 
-        <div className="mt-6">
+        <div className="event-detail-actions mt-6">
+          <button
+            type="button"
+            data-testid="detail-save-remind"
+            aria-pressed={saved}
+            onClick={toggleSave}
+            className={cn(buttonVariants({ variant: "secondary", mobileStyle: "save" }), "event-detail-save-remind w-full")}
+          >
+            <span className="clann-mobile-icon clann-icon-bookmark" aria-hidden="true" />
+            {saved ? "Saved" : "Save & Remind"}
+          </button>
           <button
             type="button"
             onClick={handleRegister}
             disabled={!hasRegLink}
             title={hasRegLink ? "" : "Registration link coming soon"}
             data-testid="detail-register-btn"
-            className={cn(buttonVariants({ variant: "primary", size: "lg" }), "w-full", "disabled:pointer-events-auto disabled:cursor-not-allowed")}
+            className={cn(buttonVariants({ variant: "primary", size: "lg", mobileStyle: "register" }), "w-full", "disabled:pointer-events-auto disabled:cursor-not-allowed")}
           >
-            Register Now <ChevronRight size={20} strokeWidth={1.75}/>
+            <span className="clann-mobile-icon clann-icon-lightning" aria-hidden="true" />
+            Register Now <ChevronRight size={20} strokeWidth={1.75} className="clann-desktop-icon" aria-hidden="true" />
           </button>
         </div>
+        </div>
 
-        {related.length > 0 && (
+        {related.length > 0 && (mobileLight ? (
+          <section className="event-detail-related" aria-labelledby="event-detail-related-title">
+            <div className="event-detail-related-heading">
+              <h2 className="t-h2 text-ink" id="event-detail-related-title">More exciting Events</h2>
+              <Link to="/events" className="t-caption text-cta-text underline">View all</Link>
+            </div>
+            <div className="event-detail-related-track scrollbar-hide">
+              {related.map((r, index) => (
+                <CompactEventCard
+                  key={r.event_id}
+                  event={r}
+                  variant="ticket"
+                  index={index}
+                  initialSaved={relatedSavedIds.has(r.event_id)}
+                  onSaveChange={(eventId, nextSaved) => setRelatedSavedIds((previous) => {
+                    const next = new Set(previous);
+                    if (nextSaved) next.add(eventId);
+                    else next.delete(eventId);
+                    return next;
+                  })}
+                />
+              ))}
+            </div>
+          </section>
+        ) : (
           <div className="mt-8">
             <h2 className="t-h3 text-ink mb-4 text-left">More Events</h2>
             <div
@@ -431,13 +568,21 @@ const EventDetail = () => {
               ))}
             </div>
           </div>
-        )}
+        ))}
       </div>
+
+      {mobileLight && (
+        <div className="event-detail-end">
+          <MobileBrowseEventsLink />
+          <HomeOrganizerEntry />
+          <Footer mobileLightHome />
+        </div>
+      )}
 
       {/* Sticky Register Now bar — mobile only (hidden at md and above) */}
       <div
         data-testid="sticky-register-bar"
-        className="fixed bottom-[52px] left-0 right-0 z-40 md:hidden bg-canvas border-t border-line px-4 py-3"
+        className="clann-sticky-register fixed bottom-[52px] left-0 right-0 z-40 md:hidden bg-canvas border-t border-line px-4 py-3"
       >
         <div className="flex items-center gap-3">
           <p className="flex-1 min-w-0 truncate t-body-strong text-danger">

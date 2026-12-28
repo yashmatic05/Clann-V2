@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { useTheme } from "next-themes";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import {
@@ -71,30 +72,36 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-const OrganizerSubmit = () => {
-  const [form, setForm] = useState(emptyForm);
+export const OrganizerSubmission = ({ embedded = false, accountEmail = "", onSubmitted }) => {
+  const [form, setForm] = useState(() => ({ ...emptyForm, organizer_email: accountEmail }));
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [submitted, setSubmitted] = useState(null); // {submission_id, ...} from POST /api/submissions
-  const [trackId, setTrackId] = useState("");
+  const { state, hash } = useLocation();
+  const [trackId, setTrackId] = useState(typeof state?.submissionId === "string" ? state.submissionId : "");
   const [trackEmail, setTrackEmail] = useState("");
   const [tracking, setTracking] = useState(false);
   const [trackResult, setTrackResult] = useState(null); // {status, title, reject_reason, ...}
   const [trackError, setTrackError] = useState("");
 
+  useEffect(() => {
+    if (!embedded && hash === "#submission-status") document.getElementById("submission-status")?.scrollIntoView();
+  }, [embedded, hash]);
+
   // Recover the old tracker once in memory, then remove persistent contact data.
   useEffect(() => {
+    if (embedded) return;
     try {
       const raw = localStorage.getItem("clann_last_submission");
       localStorage.removeItem("clann_last_submission");
       const saved = JSON.parse(raw || "null");
       if (saved && saved.submission_id && saved.organizer_email) {
-        setTrackId(saved.submission_id);
+          setTrackId((current) => current || saved.submission_id);
         setTrackEmail(saved.organizer_email);
       }
     } catch {}
-  }, []);
+  }, [embedded]);
 
   const set = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -129,13 +136,14 @@ const OrganizerSubmit = () => {
       };
       const { data } = await api.post("/submissions", payload);
       setSubmitted(data);
+      onSubmitted?.(data);
       setTrackId(data.submission_id);
       setTrackEmail(data.organizer_email);
       setTrackResult(null);
       setTrackError("");
 
       toast.success("Submission received — our team will review it");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!embedded) window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       const detail = err.response?.data?.detail;
       toast.error(detail ? (typeof detail === "string" ? detail : "Please check your submission") : "Submission failed — please try again");
@@ -176,13 +184,13 @@ const OrganizerSubmit = () => {
   };
 
   return (
-    <div className="min-h-screen bg-canvas pb-16 md:pb-6 overflow-x-hidden max-w-full">
-      <Navbar />
+    <div className={embedded ? "mobile-profile-organizer-form" : "min-h-screen bg-canvas pb-16 md:pb-6 overflow-x-hidden max-w-full"}>
+      {!embedded && <Navbar />}
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12">
+      <div className={embedded ? undefined : "max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12"} role={embedded ? undefined : "main"}>
         {/* Hero */}
         <div>
-          <h1 className="t-h1 text-ink">List Your Event on Clann</h1>
+          {embedded ? <h2 className="t-clann-section-title">List Your Event on Clann</h2> : <h1 className="t-h1 text-ink">List Your Event on Clann</h1>}
           <p className="t-body text-ink-muted mt-2 max-w-xl">
             Tell us about your event — our team reviews every submission before it goes live.
           </p>
@@ -226,7 +234,7 @@ const OrganizerSubmit = () => {
             </div>
             <button
               data-testid="submit-another-btn"
-              onClick={() => { setSubmitted(null); setForm(emptyForm); setAcknowledged(false); }}
+              onClick={() => { setSubmitted(null); setForm({ ...emptyForm, organizer_email: accountEmail }); setAcknowledged(false); }}
               className="mt-4 t-caption font-bold text-cta-text hover:underline transition-colors duration-fast ease-standard"
             >
               List another event
@@ -241,7 +249,7 @@ const OrganizerSubmit = () => {
                 <Input data-testid="org-name" value={form.organizer_name} onChange={set("organizer_name")} placeholder="e.g. Ananya Sharma" />
               </FormField>
               <FormField label="Email" required error={errors.organizer_email}>
-                <Input data-testid="org-email" type="email" value={form.organizer_email} onChange={set("organizer_email")} placeholder="you@example.com" />
+                <Input data-testid="org-email" type="email" value={form.organizer_email} readOnly={embedded} onChange={set("organizer_email")} placeholder="you@example.com" />
               </FormField>
               <FormField label="Phone (optional)">
                 <Input data-testid="org-phone" value={form.organizer_phone} onChange={set("organizer_phone")} placeholder="+91 98765 43210" />
@@ -345,7 +353,7 @@ const OrganizerSubmit = () => {
         )}
 
         {/* -------- Track your submission -------- */}
-        <div className="mt-8 bg-surface border border-line rounded-lg p-4 sm:p-6">
+        {!embedded && <div id="submission-status" className="mt-8 bg-surface border border-line rounded-lg p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-1">
             <SearchIcon size={20} strokeWidth={1.75} className="text-ink-muted" aria-hidden="true" />
             <h2 className="t-h3 text-ink">Check submission status</h2>
@@ -398,11 +406,11 @@ const OrganizerSubmit = () => {
               )}
             </div>
           )}
-        </div>
-      </main>
+        </div>}
+      </div>
 
-      <Footer />
-      <BottomTabBar />
+      {!embedded && <Footer />}
+      {!embedded && <BottomTabBar />}
     </div>
   );
 };
@@ -413,4 +421,20 @@ const SelectBox = ({ "data-testid": testid, value, onChange, options }) => (
   </select>
 );
 
-export default OrganizerSubmit;
+export default function OrganizerSubmit() {
+  const { hash } = useLocation();
+  const { forcedTheme, resolvedTheme } = useTheme();
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const viewport = window.matchMedia("(max-width: 767.98px)");
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, []);
+
+  if (mobile && (forcedTheme || resolvedTheme) === "light") {
+    return <Navigate to={`/profile${hash === "#submission-status" ? hash : "#submit-event"}`} replace />;
+  }
+  return <OrganizerSubmission />;
+}

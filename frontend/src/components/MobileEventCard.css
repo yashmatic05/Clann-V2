@@ -1,0 +1,65 @@
+@media (max-width: 767.98px) {
+  html.light .clann-mobile-light[data-card-variant='ticket'] { height: 328px; }
+
+  html.light .clann-mobile-light[data-card-variant='wide'] {
+    width: min(357px, calc(100% - 32px));
+    max-width: 357px;
+    height: 312px;
+  }
+
+  html.light .clann-list-card {
+    width: min(100%, 171px);
+    height: 284px;
+    border: 0;
+    border-radius: 18px;
+    background: rgb(var(--c-surface));
+  }
+
+  html.light .clann-list-card .home-discover-poster { height: 172px; }
+
+  html.light .clann-list-card .home-discover-content {
+    min-height: 64px;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  html.light .clann-list-card .home-discover-title {
+    display: block;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  html.light .clann-list-card .home-discover-divider {
+    display: block;
+    border-top: 1px dashed rgb(var(--c-line));
+  }
+
+  html.light .clann-mobile-light[data-card-variant] .home-discover-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-box: normal;
+  }
+
+  html.light .clann-mobile-light[data-card-variant] .home-discover-date {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: rgb(var(--c-ink-2));
+  }
+
+  html.light .clann-mobile-light[data-card-variant] .home-discover-date svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: rgb(var(--c-ink-muted));
+  }
+
+  html.light .clann-saved-grid {
+    grid-template-columns: repeat(2, minmax(0, 171px));
+    gap: 16px;
+  }
+}

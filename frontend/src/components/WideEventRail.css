@@ -148,7 +148,6 @@
     color: rgb(var(--c-clann-ink-secondary));
   }
 
-  html.light .home-wide-card .home-discover-date svg,
   html.light .home-wide-card .home-discover-location svg,
   html.light .home-wide-card .home-discover-actions,
   html.light .home-wide-card .home-discover-chip-group,
@@ -157,7 +156,6 @@
     display: none;
   }
 
-  html.light .home-wide-card .home-discover-date span,
   html.light .home-wide-card .home-discover-location span {
     text-box: trim-both cap alphabetic;
   }

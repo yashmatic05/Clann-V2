@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
     ref={ref}
     className={cn(
       fieldBaseClassNames,
-      "flex h-11 items-center justify-between gap-2 px-4 data-[placeholder]:text-ink-muted data-[state=open]:border-ink [&>span]:line-clamp-1",
+      "clann-field-single flex h-11 items-center justify-between gap-2 px-4 data-[placeholder]:text-ink-muted data-[state=open]:border-ink [&>span]:line-clamp-1",
       className
     )}
     {...props}>

@@ -1,0 +1,364 @@
+.mobile-profile {
+  min-height: 100vh;
+  background: rgb(var(--c-clann-canvas));
+  color: rgb(var(--c-clann-ink));
+}
+
+.mobile-profile-stack {
+  display: grid;
+  gap: 32px;
+  padding: 24px 20px 0;
+  min-width: 0;
+}
+
+.mobile-profile-top,
+.mobile-profile-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-profile-top .t-clann-page-title {
+  text-box: trim-both cap alphabetic;
+}
+
+.mobile-profile .mobile-profile-settings {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: rgb(var(--c-clann-icon-surface));
+  border-radius: 50%;
+}
+
+.mobile-profile-settings img {
+  width: 32px;
+  height: 32px;
+}
+
+.mobile-profile-account,
+.mobile-profile-interests,
+.mobile-profile-communities,
+.mobile-profile-events {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mobile-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 125px;
+}
+
+.mobile-profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 120.58px;
+  height: 120.58px;
+  padding: 6px;
+  border: 3px solid rgb(var(--c-clann-action));
+  border-radius: 50%;
+  background: rgb(var(--c-clann-purple-tint));
+  color: rgb(var(--c-clann-link));
+}
+
+.mobile-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.mobile-profile-person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mobile-profile-id {
+  margin-bottom: 16px;
+  color: rgb(var(--c-clann-link));
+}
+
+.mobile-profile-interests {
+  min-height: 91px;
+  align-content: start;
+}
+
+.mobile-profile-interests ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mobile-profile-interests li {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgb(var(--c-clann-purple-tint));
+  color: rgb(var(--c-clann-link));
+}
+
+.mobile-profile-communities {
+  width: min(204px, 100%);
+}
+
+.mobile-profile-community-state {
+  display: grid;
+  min-height: 63px;
+  place-items: center;
+  border-radius: 14px;
+  background: rgb(var(--c-clann-purple-tint));
+}
+
+.mobile-profile-panel {
+  background: rgb(var(--c-clann-purple-tint));
+}
+
+.mobile-profile-verification {
+  min-height: 161px;
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.mobile-profile-verify-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 16px;
+  min-height: 77px;
+  border-bottom: 1px solid rgb(var(--c-clann-line));
+}
+
+.mobile-profile-accent {
+  color: rgb(var(--c-clann-action));
+}
+
+html.light .mobile-profile .whatsapp-reminder-bar--light-home {
+  margin: 0;
+}
+
+html.light .mobile-profile .whatsapp-reminder-bar__inner {
+  padding: 16px 0 0;
+  min-height: 0;
+}
+
+.mobile-profile-host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 30.77%);
+  min-height: 150px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.mobile-profile-host > div {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+}
+
+.mobile-profile-host > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mobile-profile .mobile-profile-action {
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+  background: rgb(var(--c-clann-action));
+  color: rgb(var(--c-clann-on-action));
+}
+
+.mobile-profile-host .mobile-profile-action {
+  margin-top: 4px;
+}
+
+.mobile-profile-submissions {
+  min-height: 210px;
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.mobile-profile-submissions form {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+}
+
+.mobile-profile-submissions input {
+  height: 34px;
+  border-radius: 8px;
+  border: 0;
+  background: rgb(var(--c-clann-surface));
+}
+
+.mobile-profile-submissions .mobile-profile-action {
+  margin-top: 8px;
+}
+
+.mobile-profile .mobile-profile-link {
+  color: rgb(var(--c-clann-link));
+  padding-inline: 0;
+  text-decoration: underline;
+}
+
+.mobile-profile-submissions > .mobile-profile-link {
+  margin-top: 4px;
+}
+
+.mobile-profile-small,
+.mobile-profile-hint {
+  font-family: "Be Vietnam", sans-serif;
+  font-weight: 500;
+  color: rgb(var(--c-clann-ink-secondary));
+}
+
+.mobile-profile-small {
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.mobile-profile-hint {
+  font-size: 10px;
+  line-height: 18px;
+  letter-spacing: .02em;
+}
+
+.mobile-profile-list {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+}
+
+.mobile-profile-section-heading .mobile-profile-link {
+  flex-shrink: 0;
+  height: auto;
+  min-height: 27px;
+}
+
+.mobile-profile-rail {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  margin-right: -20px;
+  padding-right: 20px;
+  scroll-snap-type: x mandatory;
+}
+
+.mobile-profile-rail > article {
+  scroll-snap-align: start;
+}
+
+.mobile-profile-rail-expanded {
+  display: grid;
+  justify-content: start;
+  margin-right: 0;
+  padding-right: 0;
+  overflow: visible;
+}
+
+.mobile-profile-personal {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 70px;
+}
+
+.mobile-profile-social {
+  min-height: 115px;
+}
+
+.mobile-profile-divider {
+  border-color: rgb(var(--c-clann-line));
+}
+
+html.light .mobile-profile .home-footer-content {
+  gap: 47px;
+}
+
+html.light .mobile-profile-rail .clann-mobile-light[data-card-variant="ticket"] {
+  height: 278px;
+}
+
+html.light .mobile-profile-rail .home-workshop-card .home-discover-content {
+  padding-block: 8px;
+}
+
+html.light .mobile-profile-rail .home-workshop-card .home-discover-title,
+html.light .mobile-profile-rail .home-workshop-card .home-discover-description {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html.light .mobile-profile-rail .home-workshop-card .home-discover-description {
+  margin-top: 0;
+}
+
+html.light .mobile-profile-rail .home-workshop-card .home-discover-status,
+html.light .mobile-profile-rail .home-workshop-card .home-discover-date,
+html.light .mobile-profile-rail .home-workshop-card .home-discover-location {
+  margin-top: 4px;
+}
+
+@media (max-width: 374px) {
+  .mobile-profile-identity { gap: 16px; }
+  .mobile-profile-host > div { padding-inline: 12px; }
+}
+
+html.light .mobile-profile .clann-mobile-light.whatsapp-reminder-bar--light-home .whatsapp-reminder-bar__inner {
+  min-height: 0;
+  padding: 16px 0 0;
+}
+
+html.light .mobile-profile .mobile-profile-submissions input {
+  min-height: 34px;
+  height: 34px;
+  padding-block: 0;
+}
+
+.mobile-profile-submissions h2 {
+  text-box: trim-both cap alphabetic;
+}
+
+.mobile-profile-submissions .mobile-profile-hint {
+  line-height: 15px;
+}
+
+.mobile-profile-submissions > .mobile-profile-link {
+  min-height: 0;
+  height: 18px;
+  margin-top: 12px;
+}
+
+.mobile-profile-verify-copy .mobile-profile-action {
+  width: 89px;
+  flex-shrink: 0;
+  padding-inline: 4px;
+}
+
+.mobile-profile-submit-event {
+  min-width: 0;
+  padding: 20px;
+  border-radius: 14px;
+}
+
+.mobile-profile-organizer-form input,
+.mobile-profile-organizer-form select,
+.mobile-profile-organizer-form textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mobile-profile-lookup {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: start;
+  background: rgb(var(--c-clann-surface));
+}

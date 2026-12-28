@@ -240,7 +240,7 @@ const HeroBanner = ({ events }) => {
           </div>
 
           {/* Dot indicators — R2: the active dot uses selected, never orange. */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+          <div className="hero-banner__dots absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
             {slides.map((ev, i) => (
               <button
                 key={`dot-${ev.event_id}`}

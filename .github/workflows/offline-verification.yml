@@ -1,7 +1,7 @@
 name: CLANN offline verification
 on:
   pull_request:
-    branches: [master]
+    branches: [master, revamp]
   workflow_dispatch:
 permissions:
   contents: read

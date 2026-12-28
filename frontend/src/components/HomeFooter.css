@@ -23,6 +23,7 @@
     flex-direction: column;
     gap: 20px;
     padding-top: 32px;
+    padding-bottom: 8px;
   }
 
   html.light .home-footer .home-footer-copy {

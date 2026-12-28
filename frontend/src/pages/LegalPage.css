@@ -1,0 +1,105 @@
+.policy-contents { display: none; }
+.policy-navbar { display: contents; }
+
+@media (max-width: 767.98px) {
+  html.light .mobile-policy {
+    background: rgb(var(--c-clann-canvas));
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .mobile-policy .policy-navbar {
+    display: none;
+  }
+
+  html.light .mobile-policy .policy-main {
+    padding: 24px 20px 40px;
+  }
+
+  html.light .mobile-policy .policy-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  html.light .mobile-policy .policy-back,
+  html.light .mobile-policy .policy-links a,
+  html.light .mobile-policy .policy-contact a,
+  html.light .mobile-policy .policy-contents a {
+    color: rgb(var(--c-clann-link));
+  }
+
+  html.light .mobile-policy .policy-title {
+    margin-top: 12px;
+    font: 600 32px / 1.12 "Be Vietnam", sans-serif;
+    letter-spacing: -.03em;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .mobile-policy .policy-updated {
+    margin-top: 12px;
+    font: 500 12px / 18px "Be Vietnam", sans-serif;
+    color: rgb(var(--c-clann-ink-muted));
+  }
+
+  html.light .mobile-policy .policy-intro,
+  html.light .mobile-policy .policy-section p,
+  html.light .mobile-policy .policy-contact {
+    font: 400 16px / 25px "Be Vietnam", sans-serif;
+    color: rgb(var(--c-clann-ink-secondary));
+    overflow-wrap: anywhere;
+  }
+
+  html.light .mobile-policy .policy-contents {
+    display: block;
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 18px;
+    background: rgb(var(--c-clann-purple-tint));
+  }
+
+  html.light .mobile-policy .policy-contents ul {
+    margin-top: 8px;
+  }
+
+  html.light .mobile-policy .policy-contents a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  html.light .mobile-policy .policy-section {
+    margin-top: 32px;
+  }
+
+  html.light .mobile-policy .policy-section h2 {
+    font: 500 18px / 27px "Be Vietnam", sans-serif;
+    color: rgb(var(--c-clann-ink));
+  }
+
+  html.light .mobile-policy .policy-contact {
+    margin-top: 32px;
+    padding: 16px;
+    border-radius: 14px;
+    background: rgb(var(--c-clann-purple-tint));
+  }
+
+  html.light .mobile-policy .policy-links {
+    gap: 0 16px;
+    border-color: rgb(var(--c-clann-line));
+  }
+
+  html.light .mobile-policy .policy-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 14px / 21px "Be Vietnam", sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  html.light .mobile-policy .policy-links a[aria-current="page"] {
+    color: rgb(var(--c-clann-ink));
+  }
+}

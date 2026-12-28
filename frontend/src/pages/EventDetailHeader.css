@@ -1,0 +1,215 @@
+.event-detail-legacy-header { display: contents; }
+.event-detail-mobile-header,
+.event-detail-share img { display: none; }
+.event-detail-mobile-info { display: none; }
+.event-detail-legacy-info { display: contents; }
+.event-detail-action-area { display: contents; }
+.event-detail-save-remind { display: none; }
+
+@media (max-width: 767.98px) {
+  html.light .event-detail-legacy-header { display: none; }
+
+  html.light .event-detail-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 20px 0;
+  }
+
+  html.light .event-detail-mobile-header > a {
+    display: block;
+    min-width: 44px;
+  }
+
+  html.light .event-detail-mobile-header > a img {
+    width: 39.4728px;
+    height: 48px;
+  }
+
+  html.light .event-detail-mobile-header nav { display: flex; gap: 14px; }
+
+  html.light .event-detail-mobile-header nav a {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 80px;
+    background: rgb(var(--c-raised));
+  }
+
+  html.light .event-detail-mobile-header nav img { width: 32px; height: 32px; }
+
+  html.light .event-detail-area { padding-top: 32px; padding-bottom: 0; }
+  html.light .event-detail-page { padding-bottom: 0; }
+
+  html.light .event-detail-media {
+    display: flow-root;
+    margin-inline: 4px;
+    padding: 0;
+  }
+
+  html.light .event-detail-poster {
+    aspect-ratio: 390 / 246.146;
+    border-radius: 24px;
+    overflow: visible;
+  }
+
+  html.light .event-detail-poster > [data-testid='event-image'] { border-radius: inherit; }
+
+  html.light .event-detail-poster-actions { position: static; }
+
+  html.light .event-detail-share {
+    position: absolute;
+    inset: 9px 9px auto auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  html.light .event-detail-share::before {
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: rgb(var(--c-selected));
+    content: '';
+  }
+
+  html.light .event-detail-share svg { display: none; }
+
+  html.light .event-detail-share img { display: block; position: relative; }
+
+  html.light .event-detail-poster [data-testid='detail-save'] {
+    display: none;
+  }
+
+  html.light .event-detail-id {
+    position: static;
+    margin-bottom: 8px;
+    max-width: 100%;
+  }
+
+  html.light .event-detail-id-label { display: none; }
+
+  html.light .event-detail-id button {
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--c-ink-2));
+  }
+
+  html.light .event-detail-legacy-info { display: none; }
+
+  html.light .event-detail-mobile-info {
+    display: grid;
+    gap: 32px;
+    margin: 32px 4px 0;
+  }
+
+  html.light .event-detail-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 104px);
+    gap: 32px;
+  }
+
+  html.light .event-detail-intro-copy { display: grid; min-width: 0; gap: 20px; }
+
+  html.light .event-detail-intro-copy p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  html.light .event-detail-category-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    overflow-wrap: anywhere;
+  }
+
+  html.light .event-detail-schedule { display: grid; gap: 16px; }
+
+  html.light .event-detail-venue {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-block: 1px solid rgb(var(--c-line));
+    padding-block: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  html.light .event-detail-schedule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+  }
+
+  html.light .event-detail-schedule-grid > div { display: flex; gap: 4px; min-width: 0; }
+
+  html.light .event-detail-schedule-grid > div + div {
+    border-inline-start: 1px solid rgb(var(--c-line));
+    padding-inline-start: min(3.25vw, 14px);
+  }
+
+  html.light .event-detail-schedule-grid img,
+  html.light .event-detail-venue img { width: 14px; height: 14px; flex: none; }
+
+  html.light .event-detail-schedule-grid img { margin-top: 3px; }
+  html.light .event-detail-schedule-grid dd { overflow-wrap: anywhere; }
+
+  html.light .event-detail-action-area { display: flex; flex-direction: column; gap: 32px; margin-top: 32px; }
+  html.light .event-detail-actions { order: -1; display: grid; gap: 8px; margin: 0; }
+  html.light .event-detail-reminder { margin-top: 0; }
+  html.light .event-detail-save-remind { display: inline-flex; }
+
+  html.light .event-detail-actions .clann-button {
+    height: 48px;
+    min-height: 48px;
+    gap: 5px;
+  }
+
+  html.light .clann-sticky-register { display: none; }
+
+  html.light .event-detail-tags,
+  html.light .event-detail-action-area,
+  html.light .event-detail-related { margin: 32px 4px 0; }
+
+  html.light .event-detail-tags-empty { display: none; }
+
+  html.light .event-detail-tags h3 {
+    margin: 0 0 8px;
+    font: 500 18px / 27px var(--clann-ui-font);
+    color: rgb(var(--c-ink));
+  }
+
+  html.light .event-detail-shared-reminder .whatsapp-reminder-bar--light-home { margin: 0; }
+
+  html.light .event-detail-related-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  html.light .event-detail-related-heading a { position: relative; white-space: nowrap; }
+  html.light .event-detail-related-heading a::after { position: absolute; inset: -14px -4px; content: ''; }
+
+  html.light .event-detail-related-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  html.light .event-detail-end .home-browse-events,
+  html.light .event-detail-end .home-organizer-submit { min-height: 48px; }
+
+  html.light .event-detail-end .home-organizer { padding-bottom: 0; }
+}
+
+@media (min-width: 640px) and (max-width: 767.98px) {
+  html.light .event-detail-media,
+  html.light .event-detail-mobile-info,
+  html.light .event-detail-tags,
+  html.light .event-detail-action-area,
+  html.light .event-detail-related { margin-inline: -4px; }
+}

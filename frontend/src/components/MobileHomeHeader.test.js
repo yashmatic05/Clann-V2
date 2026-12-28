@@ -90,7 +90,7 @@ const {
   mobileHomeNotifications,
 } = require("@/lib/prototype");
 
-const CSS = fs.readFileSync(path.join(__dirname, "MobileHomeHeader.css"), "utf8");
+const CSS = fs.readFileSync(path.join(__dirname, "MobileHomeHeader.css"), "utf8").replace(/\r\n/g, "\n");
 /* Home is only pulled in by the integration block; requiring it here keeps the
  * router/TextEncoder ordering above intact. */
 const Home = require("@/pages/Home").default;
