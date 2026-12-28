@@ -87,6 +87,24 @@
     outline-offset: 2px;
   }
 
+  html.light .home-figma-event-rails .clann-mobile-light.home-discover-events .home-discover-view-all {
+    position: relative;
+    inset: auto;
+    transform: none;
+    height: 27px;
+    min-height: 27px;
+  }
+
+  html.light .home-figma-event-rails .home-workshop-events .home-discover-header {
+    padding-inline-end: 0;
+  }
+
+  html.light .home-figma-event-rails .home-discover-view-all::after {
+    position: absolute;
+    inset: -8.5px -4px;
+    content: '';
+  }
+
   html.light .clann-mobile-light.home-discover-events .home-discover-track {
     box-sizing: border-box;
     width: 100%;
@@ -143,7 +161,8 @@
      purple circle. The supplied 24px Phosphor artwork stays local and
      byte-identical, while the legacy Lucide glyph is hidden only here. */
   html.light .clann-mobile-light.home-discover-card .home-discover-share,
-  html.light .clann-mobile-light.home-discover-card .home-discover-save {
+  html.light .clann-mobile-light.home-discover-card .home-discover-save,
+  html.light .clann-mobile-light.clann-list-card .home-discover-save {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -161,7 +180,8 @@
   }
 
   html.light .clann-mobile-light.home-discover-card .home-discover-share::before,
-  html.light .clann-mobile-light.home-discover-card .home-discover-save::before {
+  html.light .clann-mobile-light.home-discover-card .home-discover-save::before,
+  html.light .clann-mobile-light.clann-list-card .home-discover-save::before {
     content: "";
     position: absolute;
     inset: 3px;
@@ -178,13 +198,15 @@
   }
 
   html.light .clann-mobile-light.home-discover-card .home-discover-share:focus-visible,
-  html.light .clann-mobile-light.home-discover-card .home-discover-save:focus-visible {
+  html.light .clann-mobile-light.home-discover-card .home-discover-save:focus-visible,
+  html.light .clann-mobile-light.clann-list-card .home-discover-save:focus-visible {
     outline: 2px solid rgb(var(--c-clann-focus));
     outline-offset: 2px;
   }
 
   html.light .clann-mobile-light.home-discover-card .home-discover-share-icon,
-  html.light .clann-mobile-light.home-discover-card .home-discover-save-icon {
+  html.light .clann-mobile-light.home-discover-card .home-discover-save-icon,
+  html.light .clann-mobile-light.clann-list-card .home-discover-save-icon {
     position: relative;
     z-index: 1;
     display: block;
@@ -195,7 +217,8 @@
   }
 
   html.light .clann-mobile-light.home-discover-card .home-discover-share svg,
-  html.light .clann-mobile-light.home-discover-card .home-discover-save svg {
+  html.light .clann-mobile-light.home-discover-card .home-discover-save svg,
+  html.light .clann-mobile-light.clann-list-card .home-discover-save svg {
     display: none;
   }
 

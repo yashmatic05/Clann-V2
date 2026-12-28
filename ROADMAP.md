@@ -24,7 +24,7 @@ Updated 24 December 2026, based on actual master after PR #45. See Memory.md for
 
 ## Mobile light revamp
 
-Phase 0 checks and Phase 1 documentation were merged into `revamp` in PRs #53 and #54. The Phase 2 draft PR maps the shared mobile light colors to the supplied Color Guide. [Phases.md](Phases.md) tracks the revamp and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) records the values and remaining owner decisions.
+Phases 0–2 were merged into `revamp` in PRs #53–55. Phase 3 applies the approved mobile light typography and shared controls and is local for preview review. Phases 3–5 will ship in one draft PR after owner approval. [Phases.md](Phases.md) tracks the revamp and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) records the values and remaining owner decisions.
 
 ## Deliberately not built / decisions required
 
@@ -65,3 +65,5 @@ Use the production verification checklist after each approved merge. Reconcile c
 - GitHub workflow dispatch was attempted for the fix branch but the integration returned HTTP 403 (`Resource not accessible by integration`). The normal `pull_request` workflow only targets `master`, so a fix PR targeting PR #51's head will not itself run that workflow. Once the fix is integrated into #51, its normal PR workflow should run; full CI remains pending.
 
 - Published fix PR #52: https://github.com/yashmatic05/Clann-V2/pull/52, targeting `codex/mobile-government-events` so it can update #51. Integration awaits owner approval; #51 has not been merged or deployed.
+
+The owner approved opening one combined Phases 3–5 draft PR to revamp for the reviewed mobile light screens. This batch is for review before any merge or production release.

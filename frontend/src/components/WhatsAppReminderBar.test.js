@@ -328,7 +328,7 @@ describe("WhatsAppReminderBar.css — the scoped mobile-light contract", () => {
       "@apply bg-clann-purple-tint border-0 rounded-clann-reminder;"
     );
     expect(inner).toContain("padding: 16px;");
-    expect(inner).toContain("gap: 8px;");
+    expect(inner).toContain("gap: 10px;");
     expect(inner).toContain("min-height: 68px;");
     expect(inner).toContain("box-shadow: none;");
   });
@@ -362,12 +362,12 @@ describe("WhatsAppReminderBar.css — the scoped mobile-light contract", () => {
     expect(thumb).toContain("height: 22px;");
     expect(thumb).toContain("border-radius: 50%;");
     expect(thumb).toContain("background-color: rgb(var(--c-clann-on-purple));");
-    expect(thumb).toContain("transform: translateX(4px);");
+    expect(thumb).toContain("transform: translateX(2px);");
 
     const thumbChecked = declarations(
       `${SCOPE} .whatsapp-reminder-bar__inner [role="switch"][data-state="checked"] > span`
     );
-    expect(thumbChecked).toContain("transform: translateX(16px);");
+    expect(thumbChecked).toContain("transform: translateX(18px);");
 
     const focus = declarations(
       `${SCOPE} .whatsapp-reminder-bar__inner [role="switch"]:focus-visible`

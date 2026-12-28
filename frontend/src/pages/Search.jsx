@@ -82,12 +82,14 @@ const Search = () => {
         <p className="t-body text-ink-muted mt-1">Find events by name, category, city, or CLANN Event ID.</p>
 
         <div className="mt-6 relative">
-          <SearchIcon size={16} strokeWidth={1.75} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
+          <SearchIcon size={16} strokeWidth={1.75} className="clann-desktop-icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+          <span className="clann-mobile-icon clann-icon-search-field pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-disabled" aria-hidden="true" />
           <Input
             data-testid="search-input"
             aria-label="Search events"
             autoFocus
             type="text"
+            mobileStyle="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search events, workshops, meetups..."

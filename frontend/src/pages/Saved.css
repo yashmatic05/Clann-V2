@@ -1,0 +1,128 @@
+.saved-mobile {
+  min-height: 100vh;
+  color: rgb(var(--c-clann-ink));
+  background: rgb(var(--c-clann-canvas));
+}
+
+.saved-mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 24px 20px 0;
+}
+
+.saved-mobile-header nav {
+  display: flex;
+  gap: 14px;
+}
+
+.saved-mobile-header nav a {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(var(--c-clann-icon-surface));
+}
+
+.saved-mobile-header nav img {
+  width: 32px;
+  height: 32px;
+}
+
+.saved-mobile-main {
+  margin: 32px 20px 0;
+}
+
+.saved-mobile-search {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: rgb(var(--c-clann-icon-surface));
+}
+
+.saved-mobile-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+}
+
+.saved-mobile-search input::placeholder {
+  color: rgb(var(--c-clann-line));
+}
+
+.saved-mobile-filter {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+}
+
+.saved-mobile-filter select {
+  position: absolute;
+  inset: -6px;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.saved-mobile-search:focus-within,
+.saved-mobile-filter:focus-within {
+  outline: 2px solid rgb(var(--c-clann-focus));
+  outline-offset: 2px;
+}
+
+.saved-mobile-groups {
+  display: grid;
+  gap: 32px;
+  margin-top: 32px;
+}
+
+.saved-mobile-group {
+  display: grid;
+  gap: 16px;
+}
+
+.saved-mobile-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 171px));
+  gap: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgb(var(--c-clann-purple-tint));
+}
+
+html.light .saved-mobile-cards .clann-list-card {
+  height: 236px;
+  background: rgb(var(--c-clann-surface));
+}
+
+html.light .saved-mobile-cards .home-discover-content {
+  justify-content: space-between;
+  gap: 0;
+  padding: 8px 12px;
+}
+
+html.light .saved-mobile-cards .home-discover-title {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html.light .saved-mobile-cards .home-discover-date {
+  color: rgb(var(--c-clann-ink-secondary));
+}
+
+.saved-mobile-status {
+  margin-top: 32px;
+}
+
+html.light .saved-mobile .home-organizer {
+  padding-bottom: 0;
+}

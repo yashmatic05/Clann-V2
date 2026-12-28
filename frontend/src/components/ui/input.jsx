@@ -20,20 +20,20 @@ import { cn } from "@/lib/utils"
  * `border-ink`, and `aria-invalid="true"` turns it red.
  */
 export const fieldBaseClassNames =
-  "w-full rounded-md border border-line-input bg-surface text-ink text-base md:text-sm transition-colors duration-fast ease-standard placeholder:text-ink-muted hover:border-ink-2 focus-visible:border-ink aria-[invalid=true]:border-danger disabled:bg-raised disabled:text-ink-disabled"
+  "clann-field w-full rounded-md border border-line-input bg-surface text-ink text-base md:text-sm transition-colors duration-fast ease-standard placeholder:text-ink-muted hover:border-ink-2 focus-visible:border-ink aria-[invalid=true]:border-danger disabled:bg-raised disabled:text-ink-disabled"
 
 /** The shared input class string referenced by R8. Import this rather than
  *  re-typing field classes in a page. */
 export const inputClassNames = cn(
   fieldBaseClassNames,
-  "flex h-11 px-4 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-ink"
+  "clann-field-single flex h-11 px-4 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-ink"
 )
 
-const Input = React.forwardRef(({ className, type, ...props }, ref) => {
+const Input = React.forwardRef(({ className, type, mobileStyle, ...props }, ref) => {
   return (
     <input
       type={type}
-      className={cn(inputClassNames, className)}
+      className={cn(inputClassNames, mobileStyle === "search" && "clann-field-search", className)}
       ref={ref}
       {...props} />
   );

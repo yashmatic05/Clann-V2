@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
  * `:focus-visible` ring from index.css (R7) must stay visible on every button.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full t-button transition-colors duration-fast ease-standard active:scale-[0.98] disabled:pointer-events-none disabled:bg-raised disabled:text-ink-disabled [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "clann-button inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full t-button transition-colors duration-fast ease-standard active:scale-[0.98] disabled:pointer-events-none disabled:bg-raised disabled:text-ink-disabled [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -40,7 +40,14 @@ const buttonVariants = cva(
         sm: "h-9 px-4",
         md: "h-11 px-6",
         lg: "h-[52px] px-8 text-base",
-        icon: "h-11 w-11 p-0",
+        icon: "clann-button-icon h-11 w-11 p-0",
+      },
+      mobileStyle: {
+        browse: "clann-button-browse",
+        organizer: "clann-button-organizer",
+        register: "clann-button-register",
+        save: "clann-button-save",
+        google: "clann-button-google",
       },
     },
     defaultVariants: {
@@ -65,7 +72,7 @@ const warnIfIconWithoutLabel = (size, props) => {
 };
 
 const Button = React.forwardRef(
-  ({ className, variant, size, asChild = false, loading = false, children, ...props }, ref) => {
+  ({ className, variant, size, mobileStyle, asChild = false, loading = false, children, ...props }, ref) => {
     const resolvedSize = size ?? "md";
     warnIfIconWithoutLabel(resolvedSize, props);
 
@@ -75,7 +82,7 @@ const Button = React.forwardRef(
     if (asChild) {
       return (
         <Slot
-          className={cn(buttonVariants({ variant, size, className }))}
+          className={cn(buttonVariants({ variant, size, mobileStyle, className }))}
           ref={ref}
           {...props}>
           {children}
@@ -104,7 +111,7 @@ const Button = React.forwardRef(
 
     return (
       <button
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size, mobileStyle, className }))}
         ref={ref}
         {...props}
         disabled={loading || props.disabled}>

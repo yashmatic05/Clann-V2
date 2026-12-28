@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTheme } from "next-themes";
 import EventCard from "@/components/EventCard";
 import CompactEventCard from "@/components/CompactEventCard";
 import ClosingSoonRail from "@/components/ClosingSoonRail";
@@ -146,10 +147,10 @@ const HorizontalRow = ({
         event={ev}
         index={i}
         initialSaved={savedIds ? savedIds.has(ev.event_id) : false}
-        mobileLightDiscover={mobileLightDiscover}
-        mobileLightTicket={mobileLightTicket}
-        onSaveChange={mobileLightDiscover ? onSaveChange : undefined}
-        saveCoordinator={mobileLightDiscover ? saveCoordinator : undefined}
+        variant={mobileLightTicket === "government" || mobileLightTicket === "cultural" ? "wide" : mobileLightDiscover || mobileLightTicket === "workshop" ? "ticket" : undefined}
+        workshopDeadline={mobileLightTicket === "workshop"}
+        onSaveChange={onSaveChange}
+        saveCoordinator={saveCoordinator}
       />
     ))}
   </div>
@@ -247,6 +248,18 @@ const MobileEventFeed = ({
   mobileLightDiscover = false,
 }) => {
   const { user } = useAuth();
+  const { forcedTheme, resolvedTheme } = useTheme();
+  const [mobile, setMobile] = useState(false);
+  const useFigmaRails = mobileLightDiscover && mobile && (forcedTheme || resolvedTheme) === "light";
+
+  useEffect(() => {
+    const viewport = window.matchMedia?.("(max-width: 767.98px)");
+    if (!viewport) return undefined;
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, []);
   const accountKey = getAccountKey(user);
   const accountRef = useRef({
     key: accountKey,
@@ -505,6 +518,22 @@ const MobileEventFeed = ({
       remaining,
     };
   }, [events, govEvents, homepageSections]);
+
+  if (useFigmaRails) {
+    const cultural = homepageSections.find(({ title }) => title === CULTURAL_EVENTS_TITLE)?.events ?? [];
+    const culturalIds = new Set(cultural.map(({ event_id }) => event_id));
+    const discover = events.filter(({ event_id }) => !culturalIds.has(event_id)).slice(0, 10);
+    const workshops = events.filter(({ category }) => category === "Workshop");
+    return (
+      <div className="md:hidden overflow-x-hidden max-w-full home-figma-event-rails" data-testid="mobile-event-feed">
+        <HorizontalSection title="Discover near you" events={discover} savedIds={railSavedIds} mobileLightDiscover onSaveChange={handleRailSaveChange} saveCoordinator={railSaveCoordinator} />
+        <ClosingSoonRail events={events} savedIds={railSavedIds} onSaveChange={handleRailSaveChange} saveCoordinator={railSaveCoordinator} showViewAll />
+        <HorizontalSection title="By Govt. of India" events={govEvents} savedIds={railSavedIds} mobileLightTicket="government" onSaveChange={handleRailSaveChange} saveCoordinator={railSaveCoordinator} />
+        <HorizontalSection title="Workshops" events={workshops} savedIds={railSavedIds} mobileLightTicket="workshop" onSaveChange={handleRailSaveChange} saveCoordinator={railSaveCoordinator} />
+        <HorizontalSection title={CULTURAL_EVENTS_TITLE} events={cultural} savedIds={railSavedIds} mobileLightTicket="cultural" onSaveChange={handleRailSaveChange} saveCoordinator={railSaveCoordinator} />
+      </div>
+    );
+  }
 
   return (
     <div className="md:hidden overflow-x-hidden max-w-full" data-testid="mobile-event-feed">
